@@ -1,0 +1,41 @@
+import 'react-native-gesture-handler';
+import React, { useCallback, useMemo, useState } from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { Provider } from 'react-redux';
+import ModalDisconnect from './src/components/ModalDisconnect';
+import { StatusBar, View } from 'react-native';
+import Theme from './src/style/Theme';
+import { store } from './src/redux/reducer';
+import RootStack from './src/navigation';
+import { themes, ThemeContext } from './src/configs/Theme';
+
+export default function App() {
+  const [mode, setMode] = useState('dark');
+
+  const toggleTheme = useCallback(() => {
+    setMode((prevMode) => (prevMode === 'light' ? 'dark' : 'light'));
+  }, []);
+
+  const theme = useMemo(
+    () => (mode === 'light' ? themes.dark : themes.light),
+    [mode]
+  );
+
+  const isDisconnect = false;
+
+  return (
+    <View style={[Theme.flexOne, { backgroundColor: theme.background }]}>
+      <Provider store={store}>
+        <ThemeContext.Provider value={{ theme, toggleTheme }}>
+          <StatusBar
+            barStyle={mode === 'light' ? 'light-content' : 'dark-content'}
+          />
+          <NavigationContainer>
+            <RootStack />
+          </NavigationContainer>
+          {isDisconnect && <ModalDisconnect />}
+        </ThemeContext.Provider>
+      </Provider>
+    </View>
+  );
+}
