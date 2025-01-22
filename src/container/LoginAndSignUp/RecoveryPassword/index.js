@@ -13,9 +13,9 @@ import Container from '@components/Layout/Container';
 
 
 const RecoveryPassword = memo((props) => {
-  const [resetCode, setResetCode] = useState('123456');
-  const [newPassword, setNewPassword] = useState('12345678');
-  const [confirmPassword, setConfirmPassword] = useState('12345678');
+  const [resetCode, setResetCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [visibleNewPassword, setVisibleNewPassword] = useState(false);
   const [visibleConfirmPassword, setVisibleConfirmPassword] = useState(false);
 

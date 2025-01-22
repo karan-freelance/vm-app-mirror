@@ -1,5 +1,5 @@
 import React, { memo, useCallback } from 'react';
-import { View, StyleSheet, Image } from 'react-native';
+import { View, StyleSheet, Image, Platform } from 'react-native';
 import Text from '@components/Text';
 import Theme from '@style/Theme';
 import { Colors, Routes } from '@configs';
@@ -13,7 +13,7 @@ import Container from '@components/Layout/Container';
 const SignUpSuccessful = memo((props) => {
   const { navigate } = useNavigation();
   const onPressFillProfile = useCallback(() => {
-    navigate(Routes.BasicInformation);
+    navigate(Routes.MainTab);
   }, [navigate]);
 
   return (
@@ -23,15 +23,14 @@ const SignUpSuccessful = memo((props) => {
         style={styles.successImage}
       />
       <Text size={20} lineHeight={24} bold>
-        Welcome to Doctor Plus!
+        Welcome to Vaidyamanager!
       </Text>
       <Text size={15} lineHeight={24} center marginTop={16}>
-        Please fill out your work profile and verify your identity before
-        starting. Thanks!
+        Account Created Successfully. Enjoy your journey with us!
       </Text>
       <ButtonLinear
         white
-        title={'Fill Out My Work Profile'}
+        title={'Go to Dashboard'}
         onPress={onPressFillProfile}
         style={styles.buttonLinear}
       />
@@ -48,7 +47,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   buttonLinear: {
-    paddingHorizontal: 32,
+    paddingHorizontal:(Platform.OS === 'ios' ? (0) : (32)),
     marginTop: 32,
   },
   successImage: {

@@ -1,6 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import React, { memo, useMemo } from 'react';
-import { View, TouchableOpacity, Image, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, Image, StyleSheet, Dimensions } from 'react-native';
 import { Routes, Colors } from '@configs';
 import HomeStack from '@navigation/HomeStack';
 import MyWorkStack from '@navigation/MyWorkStack';
@@ -11,12 +11,20 @@ import Theme from '@style/Theme';
 import ModalVideoCall from '@components/ModalVideoCall';
 import HealthFeedStack from '@navigation/HealthFeedStack';
 import PrivateChatStack from '@navigation/PrivateChatStack';
+import PatientStack from '@navigation/PatientStack';
 import Container from '@components/Layout/Container';
 import { useTheme } from '@configs/Theme';
 import Layout from '@components/Layout/Layout';
-
+import Text from '@components/Text';
+import { ScrollView } from 'react-native-gesture-handler';
+import scale from '../utils/scale';
+import { useNavigation } from '@react-navigation/native';
+const SCREEN_WIDTH = Dimensions.get('window').width;
+const TABS_VISIBLE = 5; // Number of tabs visible on the screen at a time
+const TAB_WIDTH = SCREEN_WIDTH / TABS_VISIBLE; // Dynamic width for each tab
 const Tab = createBottomTabNavigator();
 const MainTab = memo(() => {
+  const { navigate } = useNavigation();
   return (
     <Container style={{ flex: 1 }}>
       <Tab.Navigator tabBar={(props) => <MyTabBar {...props} />} screenOptions={{
@@ -24,8 +32,19 @@ const MainTab = memo(() => {
       }}>
         <Tab.Screen name={Routes.HomeStack} component={HomeStack} />
         <Tab.Screen
-          name={Routes.PrivateChatStack}
-          component={PrivateChatStack}
+          name={Routes.PatientStack}
+          component={PatientStack}
+          options={{
+            headerTitle: 'Patients',
+            headerRight: () => (
+              <TouchableOpacity
+                style={styles.headerButton}
+                onPress={() => navigate(Routes.PatientCreate)}
+              >
+                <Text size={14} bold={true} style={styles.headerButtonText}>+ Add Patient</Text>
+              </TouchableOpacity>
+            ),
+          }}
         />
         <Tab.Screen name={Routes.HealthFeedStack} component={HealthFeedStack} />
         <Tab.Screen name={Routes.MyWorkStack} component={MyWorkStack} />
@@ -44,57 +63,74 @@ const MyTabBar = ({ state, descriptors, navigation }) => {
   }
   return useMemo(() => {
     return (
-      <Layout style={styles.container}>
-        {state.routes.map((route, index) => {
-          const { options } = descriptors[route.key];
-          const label =
-            options.tabBarLabel !== undefined
-              ? options.tabBarLabel
-              : options.title !== undefined
-                ? options.title
-                : route.name;
+      <View style={styles.container}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContainer}
+          contentInset={{ left: 20, right: 20 }}
+        >
+          {state.routes.map((route, index) => {
+            const { options } = descriptors[route.key];
+            const isFocused = state.index === index;
 
-          const isFocused = state.index === index;
+            const onPress = () => {
+              return navigation.navigate(route.name);
+            };
 
-          const onPress = () => {
-            return navigation.navigate(route.name);
-          };
+            const getNameIcon = () => {
+              switch (index) {
+                case 0:
+                  return isFocused ? 'home' : 'home-outline';
+                case 1:
+                  return isFocused ? 'patient-list-outline' : 'patient-list';
+                case 2:
+                  return isFocused ? 'new-feed' : 'new-feed-outline';
+                case 3:
+                  return isFocused ? 'new-feed' : 'my-work-outline';
+                case 4:
+                  return isFocused ? 'account' : 'account-outline';
+                default:
+                  return 'home';
+              }
+            };
 
-          const getNameIcon = () => {
-            switch (index) {
-              case 0:
-                return isFocused ? 'home' : 'home-outline';
-              case 1:
-                return isFocused ? 'notification' : 'notification-outline';
-              case 2:
-                return isFocused ? 'new-feed' : 'new-feed-outline';
-              case 3:
-                return isFocused ? 'new-feed' : 'my-work-outline';
-              case 4:
-                return isFocused ? 'account' : 'account-outline';
-              default:
-                return 'home';
-            }
-          };
-          return (
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel={options.tabBarAccessibilityLabel}
-              testID={options.tabBarTestID}
-              onPress={onPress}
-              style={styles.btn}
-              key={index}
-              activeOpacity={1}
-            >
-              <View
-                style={[styles.borderButton, isFocused && styles.borderActive]}
+            return (
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={options.tabBarAccessibilityLabel}
+                testID={options.tabBarTestID}
+                onPress={onPress}
+                style={[styles.btn, { width: TAB_WIDTH }]} // Dynamically set tab width
+                key={index}
+                activeOpacity={1}
               >
-                <Image source={SOURCE_ICON[getNameIcon()]} />
-              </View>
-            </TouchableOpacity>
-          );
-        })}
-      </Layout>
+                <View
+                  style={[
+                    styles.borderButton,
+                    isFocused && styles.borderActive,
+                  ]}
+                >
+                  <Image
+                    source={SOURCE_ICON[getNameIcon()]}
+                    style={styles.icon} // Style for image
+                    resizeMode="contain"
+                  />
+                  <Text
+                    bold={true}
+                    style={[
+                      styles.tabLabel,
+                      { color: isFocused ? Colors.TealBlue : Colors.GrayDark },
+                    ]}
+                  >
+                    {route.name}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
     );
   }, [state, descriptors, navigation]);
 };
@@ -107,18 +143,41 @@ const styles = StyleSheet.create({
     height: 52 + getBottomSpace(),
     paddingBottom: getBottomSpace(),
   },
+  headerButton: {
+    marginRight: scale(10), // Align the button to the right
+    paddingVertical: scale(8),
+    paddingHorizontal: scale(12),
+    backgroundColor: Colors.TiffanyBlue,
+    borderRadius: scale(8),
+  },
+  headerButtonText: {
+    color: '#FFF',
+  },
   container: {
     flexDirection: 'row',
-    // backgroundColor: "rgba(247, 247, 247, 0.9)",
+    backgroundColor: "rgba(247, 247, 247, 0.9)",
+  },
+  scrollContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   borderButton: {
-    width: 40,
-    height: 40,
+    width: 52,
+    height: 52,
     borderRadius: 12,
     ...Theme.center,
   },
   borderActive: {
     backgroundColor: Colors.TealBlue20,
+  },
+  icon: {
+    width: 24, // Adjust icon size
+    height: 24,
+    marginBottom: 4, // Space between image and text
+  },
+  tabLabel: {
+    fontSize: 12,
+    textAlign: 'center',
   },
 });
 
