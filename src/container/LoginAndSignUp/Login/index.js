@@ -1,5 +1,15 @@
 import React, { memo, useState, useCallback, useEffect } from 'react';
-import { View, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  Image,
+  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  ScrollView,
+  Platform,
+} from 'react-native';
 import Text from '@components/Text';
 import {
   getStatusBarHeight,
@@ -49,68 +59,74 @@ const Login = memo((props) => {
 
   return (
     <Container style={styles.container}>
-      <View style={styles.logoApp}>
-        <Image source={require('images/img_logo.png')} style={styles.logo} />
-        <Text type="H5" bold>
-          Welcome back, Dr!
-        </Text>
-      </View>
-      <View style={styles.inputLogin}>
-        <InputApp
-          backgroundColor={theme.backgroundItem}
-          title={'Email'}
-          value={email}
-          onChangeText={setEmail}
-          icon={
-            <Image
-              source={require('images/ic_accept.png')}
-              style={styles.icon}
+      <KeyboardAvoidingView
+        style={{flex: 1}}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}>
+        <ScrollView
+          contentContainerStyle={{flexGrow: 1}}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}>
+          <View style={styles.logoApp}>
+            <Image source={require('images/logo.png')} style={styles.logo} />
+          </View>
+          <View style={styles.inputLogin}>
+            <InputApp
+              backgroundColor={theme.backgroundItem}
+              title={'Mobile / Email'}
+              value={email}
+              onChangeText={setEmail}
+              icon={
+                <Image
+                  source={require('images/ic_accept.png')}
+                  style={styles.icon}
+                />
+              }
             />
-          }
-          isShowIcon={isValidEmail}
-        />
-        <InputApp
-          backgroundColor={theme.backgroundItem}
-          title={'Password'}
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry={!visiblePassword}
-          marginTop={24}
-          icon={
-            <Image
-              source={require('images/ic_eye_on.png')}
-              style={styles.icon}
+            <InputApp
+              backgroundColor={theme.backgroundItem}
+              title={'Password'}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry={!visiblePassword}
+              marginTop={24}
+              icon={
+                <Image
+                  source={require('images/ic_eye_on.png')}
+                  style={styles.icon}
+                />
+              }
+              isShowIcon
+              iconPress={onShowHidePassword}
             />
-          }
-          isShowIcon
-          iconPress={onShowHidePassword}
-        />
-      </View>
-      <ButtonLinear
-        white
-        title={'Log In'}
-        onPress={onLogin}
-        styleButton={styles.buttonLogin}
-      />
-      <TouchableOpacity style={styles.forgot} onPress={onForgotPassword}>
-        <Text type="H6" color={Colors.GrayBlue} style={styles.textUnderline}>
-          Forget Password?
-        </Text>
-      </TouchableOpacity>
-      <View style={styles.signUp}>
-        <Text type="H6" color={Colors.GrayBlue}>
-          Don't have an account?{' '}
-          <Text
-            blueLight
-            type="H6"
-            color={Colors.BlueCrayola}
-            semiBold
-            onPress={onSignUp}
-          >
-            Sign Up
-          </Text>
-        </Text>
-      </View>
+          </View>
+          <ButtonLinear
+            white
+            title={loading ? <ActivityIndicator color={Colors.White} /> : 'Log In'}
+            onPress={onLogin}
+            styleButton={styles.buttonLogin}
+            disabled={loading}
+          />
+          <TouchableOpacity style={styles.forgot} onPress={onForgotPassword}>
+            <Text type="H6" color={Colors.GrayBlue} style={styles.textUnderline}>
+              Forget Password?
+            </Text>
+          </TouchableOpacity>
+          <View style={styles.signUp}>
+            <Text type="H6" color={Colors.GrayBlue}>
+              Don't have an account?{' '}
+              <Text
+                blueLight
+                type="H6"
+                color={Colors.BlueCrayola}
+                semiBold
+                onPress={onSignUp}>
+                Sign Up
+              </Text>
+            </Text>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </Container>
   );
 });
@@ -137,9 +153,6 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
   },
-  margin24: {
-    marginTop: 24,
-  },
   forgot: {
     alignSelf: 'center',
     marginTop: 32,
@@ -148,6 +161,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     flex: 1,
     justifyContent: 'flex-end',
+    marginBottom: getBottomSpace(),
   },
   textUnderline: {
     textDecorationLine: 'underline',
