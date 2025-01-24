@@ -10,7 +10,8 @@ import {Routes} from '../../../configs';
 import {useNavigation} from '@react-navigation/native';
 import api from '@configs/api';
 import {useLoading} from '@context/LoadingContext';
-
+import {getStorageData, saveStorageData} from '@configs/authToken';
+import {AlertError} from '@configs/alert';
 import Theme from '@style/Theme';
 
 const SignupAddonItems = ({route}) => {
@@ -21,13 +22,57 @@ const SignupAddonItems = ({route}) => {
   const [PlanDetail, setPlanDetail] = useState({});
   const [PlanAmount, setPlanAmount] = useState(null);
   const is_number = value => !isNaN(parseFloat(value)) && isFinite(value);
-   
+  const GetAddonPlans = async id => {
+    setLoading(true);
+    try {
+      const data = await api.addonByPlans(id);
+      if (data.status === 200) {
+        setCartItems(data.data.data);
+        const isYearly = await getStorageData('isYearly');
+        const price = isYearly
+          ? data.data.plan.yearly_price
+          : data.data.plan.monthly_price;
+        setPlanAmount(is_number(price) ? price : 0);
+      } else {
+        AlertError('Error :', data.message);
+      }
+    } catch (error) {
+      AlertError('Error :', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchPlanIdAndData = async () => {
+    let id = planId;
+    if (!id) {
+      id = await getStorageData('plan_id');
+    }
+    if (id) {
+      /*const carts = await getStorageData('cartItems');
+      if (carts) {
+        setCartItems(carts);
+      } else {*/
+      GetAddonPlans(id);
+      //}
+    } else {
+      AlertError('Select Plan is missing.');
+    }
+  };
+
+  useEffect(() => {
+    fetchPlanIdAndData();
+  }, [planId]);
+
   const {navigate} = useNavigation();
 
-  const ContinueBtn = useCallback(async () => {    
+  const ContinueBtn = useCallback(async () => {
+    setLoading(true);
+    // await saveStorageData('signUpStep', Routes.SignupBasicInformation);
+    await saveStorageData('cartItems', cartItems);
     navigate(Routes.SignupBasicInformation);
-    
-  }, []);
+    setLoading(false);
+  }, [navigate, cartItems]);
 
   const calculateTotal = () =>
     cartItems.reduce(

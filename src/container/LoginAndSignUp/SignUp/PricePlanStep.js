@@ -16,7 +16,8 @@ import Text from '../../../components/Text';
 
 import PricePlanTable from './PricePlanTable';
 import scale from '../../../utils/scale';
-
+import {getStorageData, saveStorageData} from '@configs/authToken';
+import api from '@configs/api';
 import {useLoading} from '@context/LoadingContext';
 import Container from '@components/Layout/Container';
 const PricePlanStep = () => {
@@ -24,14 +25,41 @@ const PricePlanStep = () => {
   const {theme} = useTheme();
   const {navigate} = useNavigation();
   const [isYearly, setIsYearly] = useState(false);
-  const onBuyPlan = useCallback(    
-      navigate(Routes.SignupAddonItems, {planId});    
+  const onBuyPlan = useCallback(
+    async planId => {
+      // await saveStorageData('signUpStep', Routes.SignupAddonItems);
+      await saveStorageData('plan_id', planId);
+      await saveStorageData('isYearly', isYearly ? 1 : 0);
+      navigate(Routes.SignupAddonItems, {planId}); // Pass planId to the next screen
+    },
+    [navigate, isYearly],
   );
 
   const [plans, setPricePlan] = useState([]);
   const [columns, setcolumns] = useState([]);
   const [columnsID, setcolumnsID] = useState([]);
-  
+  const GetPlans = async () => {
+    setLoading(true);
+    try {
+      const data = await api.priceplans();
+      if (data.status === 200) {
+        setPricePlan(data.data.plans);
+        setcolumns(data.data.columns);
+        setcolumnsID(data.data.columnsID);
+      } else {
+        AlertError('Error :', data.message);
+      }
+    } catch (error) {
+      AlertError('Error :', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    GetPlans();
+  }, []);
+
+
   return (
     <Container style={styles.Maincontainer}>
       <HeaderButton /* route={Routes.SoftwareSelectionScreen}*/ />
