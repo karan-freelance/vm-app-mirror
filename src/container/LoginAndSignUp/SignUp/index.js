@@ -12,6 +12,10 @@ import {Routes} from '@configs';
 import ModalSlideBottom from '@components/ModalSlideBottom';
 import ModalChangePhoneCode from '@components/SignUp/ModalChangePhoneCode';
 import useModalAnimation from '@hooks/useModalAnimation';
+import api from '@configs/api';
+import {AlertError, AlertSuccess} from '@configs/alert';
+import {saveStorageData} from '@configs/authToken';
+import {useLoading} from '@context/LoadingContext';
 
 const SignUp = memo(() => {
   const [email, setEmail] = useState('dainitpatel@gmail.com');
@@ -26,21 +30,43 @@ const SignUp = memo(() => {
   const {setLoading, loading} = useLoading();
 
   const onShowHidePassword = useCallback(() => {
-    setVisiblePassword((prev) => !prev);
+    setVisiblePassword(prev => !prev);
   }, []);
 
-  const onSignUp = useCallback(() => {
-    navigate(Routes.MainTab);
-  }, [navigate]);
+  const onSignUp = useCallback(async () => {
+    if (!phoneNumber) {
+      return AlertError('Error', 'Please enter phone number');
+    }
+    setLoading(true);
+    try {
+      const res = await api.post('signup/Otp', {mobile_no: phoneNumber});
+      if (res.status === 200) {
+        AlertSuccess(res.data.message);
+        await saveStorageData('authid', res.data.auth_id);
+        navigate(Routes.VerifyPhoneNumber);
+      } else {
+        AlertError('Error ', res.data.message);
+        // console.log('Error:', res);
+      }
+    } catch (error) {
+      // console.log(error.message);
+      AlertError('Error', error.response?.data?.message || 'Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }, [phoneNumber, navigate]);
 
   const onGoToLogin = useCallback(() => {
     navigate(Routes.Login);
   }, [navigate]);
 
-  const onChangeCode = useCallback((item) => {
-    setCodeArea(item);
-    close();
-  }, [close]);
+  const onChangeCode = useCallback(
+    item => {
+      setCodeArea(item);
+      close();
+    },
+    [close],
+  );
 
   useEffect(() => {
     setIsValidEmail(validationEmail(email));

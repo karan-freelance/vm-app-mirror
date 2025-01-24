@@ -17,13 +17,13 @@ import {useNavigation} from '@react-navigation/native';
 import Uploaditem from '@components/UpdateProfile/BasicInformation/Uploaditem';
 import Container from '@components/Layout/Container';
 import {launchImageLibrary} from 'react-native-image-picker';
-
+import api from '@configs/api';
 import {getStorageData, saveStorageData} from '@configs/authToken';
 import InputApp from '@components/InputApp';
 import Dropdown from '@components/Dropdown'; // Assumed dropdown component
 import Routes from '@configs/Routes';
 import Colors from '@configs/Colors';
-
+import {AlertError, AlertSuccess} from '@configs/alert';
 import {useLoading} from '@context/LoadingContext';
 
 // Validation Schema
@@ -61,7 +61,42 @@ const SignupBasicInformation = memo(() => {
   const [cities, setCities] = useState([]);
 
   // Fetch Countries on Component Mount
-  
+  useEffect(() => {
+    const fetchCountries = async () => {
+      try {
+        const response = await api.country(); // Example endpoint
+        setCountries(response.data.data);
+      } catch (error) {
+        console.error('Error fetching country:', error);
+      }
+    };
+    fetchCountries();
+  }, []);
+
+  // Fetch States Based on Country
+  const fetchStates = async countryId => {
+    try {
+      const response = await api.state(countryId);
+      if (response.status === 200) {
+        setStates(response.data.data);
+        setCities([]);
+      }
+    } catch (error) {
+      console.error('Error fetching states:', error);
+    }
+  };
+
+  // Fetch Cities Based on State
+  const fetchCities = async stateId => {
+    try {
+      const response = await api.city(stateId);
+      if (response.status === 200) {
+        setCities(response.data.data);
+      }
+    } catch (error) {
+      console.error('Error fetching cities:', error);
+    }
+  };
 
   const onUploadAvatar = useCallback(setFieldValue => {
     launchImageLibrary(
@@ -79,9 +114,48 @@ const SignupBasicInformation = memo(() => {
   }, []);
 
   const onSubmit = async values => {
-    
+    setLoading(true);
+    try {
+      const dataArray = [];
+      let logo_file = {};
+      Object.entries(values).forEach(([key, value]) => {
+        if (key === 'logo_file' && value) {
+          logo_file = {
+            uri: value.uri,
+            type: value.type,
+            name: value.fileName,
+          };
+          // dataArray.push([
+          //   'logo_file',
+          //   {
+          //     uri: value.uri,
+          //     type: value.type,
+          //     name: value.fileName,
+          //   },
+          // ]);
+        } else {
+          dataArray.push([key, value]);
+        }
+      });
+      await saveStorageData('logo_file', logo_file);
+      /*const response = await api.post('signup/step-1', formData);
+      console.log(response.data);
+      if (response.status === 200) {
+        AlertSuccess('Success', 'Information saved successfully');*/
+      await saveStorageData('step1_data', dataArray);
+      // await saveStorageData('client_id', response.data.client_id);
+      // await saveStorageData('branch_id', response.data.branch_id);
+      // await saveStorageData('signUpStep', Routes.SignupStep2);
       navigate(Routes.SignupStep2);
-    
+      //} else {
+      // AlertError('Error', response.data.message || 'Something went wrong');
+      // }
+    } catch (error) {
+      console.error(error);
+      AlertError('Error', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

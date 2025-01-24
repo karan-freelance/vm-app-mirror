@@ -1,24 +1,51 @@
-import React, { memo, useState, useCallback } from 'react';
-import { View, StyleSheet, Image } from 'react-native';
+import React, {memo, useState, useCallback} from 'react';
+import {View, StyleSheet, Image, ActivityIndicator} from 'react-native';
 import Text from '@components/Text';
 import Theme from '@style/Theme';
-import { Colors, Routes } from '@configs';
+import {Colors, Routes} from '@configs';
 import HeaderButton from '@components/HeaderButton';
 import scale from '@utils/scale';
 import InputCodeOtp from '@components/VerifyPhoneNumber/InputCodeOtp';
 import ButtonLinear from '@components/Buttons/ButtonLinear';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import Layout from '@components/Layout/Layout';
 import Container from '@components/Layout/Container';
+import api from '@configs/api';
+import {
+  getStorageData,
+  removeStorageData,
+  saveStorageData,
+} from '@configs/authToken';
+import {AlertSuccess} from '@configs/alert';
+import {useLoading} from '@context/LoadingContext';
 
-
-const VerifyPhoneNumber = memo((props) => {
+const VerifyPhoneNumber = memo(props => {
   const [code, setCode] = useState('');
-  const { navigate } = useNavigation();
+  const {setLoading, loading} = useLoading();
+  const {navigate} = useNavigation();
   const onSendAgain = useCallback(() => {}, []);
-  const onVerify = useCallback(() => {
-    navigate(Routes.SignUpSuccessful);
-  }, [navigate]);
+  const onVerify = useCallback(async () => {
+    setLoading(true);
+    const authid = await getStorageData('authid');
+    try {
+      const res = await api.post('signup/verifyOtp', {
+        otp: code,
+        auth_id: authid,
+      });
+      if (res.status === 200) {
+        AlertSuccess(res.data.message);
+        // await saveStorageData('signUpStep', Routes.SoftwareSelectionScreen);
+        navigate(Routes.SoftwareSelectionScreen);
+      } else {
+        AlertError('Error ', res.data.message);
+      }
+    } catch (error) {
+      AlertError('Error', 'Please try again.');
+    } finally {
+      setLoading(false);
+    }
+    //
+  }, [code, navigate]);
 
   return (
     <Container style={styles.container}>
@@ -30,7 +57,7 @@ const VerifyPhoneNumber = memo((props) => {
         Please check you message for a six-digit security code and enter it
         below.
       </Text>
-      <InputCodeOtp autoFocus style={styles.enterCode} {...{ code, setCode }} />
+      <InputCodeOtp autoFocus style={styles.enterCode} {...{code, setCode}} />
       <Text size={13} lineHeight={22} center color={Colors.DarkJungleGreen}>
         Didn'nt get a code?{' '}
         <Text
@@ -38,8 +65,7 @@ const VerifyPhoneNumber = memo((props) => {
           size={13}
           lineHeight={22}
           color={Colors.BlueCrayola}
-          onPress={onSendAgain}
-        >
+          onPress={onSendAgain}>
           Send again
         </Text>
       </Text>
