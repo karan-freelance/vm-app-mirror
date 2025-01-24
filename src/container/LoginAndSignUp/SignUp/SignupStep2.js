@@ -21,6 +21,7 @@ import CheckBox from '@components/CheckBox';
 import {Routes} from '@configs';
 import {useLoading} from '@context/LoadingContext';
 import Colors from '@configs/Colors';
+import {saveStorageData} from '@configs/authToken';
 
 // Validation Schema
 const initialValues = {
@@ -45,8 +46,22 @@ const SignupStep2 = memo(() => {
   const {setLoading, loading} = useLoading();
   const {navigate} = useNavigation();
 
-  const onSubmit = async values => {    
-      navigate(Routes.SignupStep3);    
+  const onSubmit = async values => {
+    setLoading(true);
+    try {
+      const dataArray = [];
+      Object.entries(values).forEach(([key, value]) => {
+        dataArray.push([key, value]);
+      });
+      await saveStorageData('step2_data', dataArray);
+      // await saveStorageData('signUpStep', Routes.SignupStep3);
+      navigate(Routes.SignupStep3);
+    } catch (error) {
+      console.error(error);
+      AlertError('Error', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
