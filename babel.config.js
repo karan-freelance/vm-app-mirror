@@ -28,7 +28,6 @@ module.exports = {
           '@components': './src/components',
           '@container': './src/container',
           '@configs': './src/configs',
-          '@context': './src/context',
           '@hooks': './src/hooks',
           '@navigation': './src/navigation',
           '@images': './src/images',

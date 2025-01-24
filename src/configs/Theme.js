@@ -28,7 +28,7 @@ export const themes = {
     activeBackgroundColor: Colors.TealBlue,
     backgroundHeader: Colors.White,
     textCalender: Colors.RaisinBlack,
-    lineColor: Colors.Black34,
+    lineColor: Colors.Snow,
     innearColor: Colors.Platinum,
     userInfo: Colors.WhiteSmoke,
     searchBox: Colors.Isabelline,

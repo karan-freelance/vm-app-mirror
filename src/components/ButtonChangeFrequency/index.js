@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.Isabelline,
     backgroundColor: Colors.White,
     ...Theme.flexRow,
-    paddingHorizontal: 16,    
+    paddingHorizontal: 16,
   },
   phoneView: {
     ...Theme.flexRow,

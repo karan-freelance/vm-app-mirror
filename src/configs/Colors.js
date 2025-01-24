@@ -14,7 +14,6 @@ const Colors = {
   Snow: "#FAFAFA",
   Isabelline: "#F0F0F0",
   GrayBlue: "#9393AA",
-  GrayDark: "#A9A9A9",
   BlueCrayola: "#2574FF",
   Platinum: "#E0E0E0",
   DarkJungleGreen: "#1E1F20",
@@ -54,11 +53,6 @@ const Colors = {
   BottomSheetColor: "#1d1f1f",
   //White
   White20: "#FFFFFF20",
-  LogoColor: "#117d37",
-  LogoColorLightShade: "#b4c3b3",
-  LogoColor2: "#6cc094",
-  StatusBar: "#84bc97",
-  Gray: "#D3D3D3",
 };
 
 export default Colors;

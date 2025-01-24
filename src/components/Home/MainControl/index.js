@@ -8,7 +8,7 @@ import { useTheme } from "../../../configs/Theme";
 const mainFeature = [
   {
     img: require("../../../images/Home/img_schedule.png"),
-    title: "Appointment",
+    title: "Schedule",
     route: Routes.Schedule,
   },
   {
@@ -17,12 +17,12 @@ const mainFeature = [
     route: Routes.Consult,
   },
   {
-    img: require("../../../images/Home/img_free_question.png"),
-    title: "Alerts",
+    img: require("../../../images/Home/img_patient_management.png"),
+    title: "Patient Management",
   },
   {
-    img: require("../../../images/Home/img_patient_management.png"),
-    title: 'Waiting List',
+    img: require("../../../images/Home/img_free_question.png"),
+    title: Routes.FreeConsults,
     route: Routes.FreeConsults,
     numberNew: 1004,
   },

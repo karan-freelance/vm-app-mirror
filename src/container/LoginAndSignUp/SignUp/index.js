@@ -1,72 +1,45 @@
 // src/components/SignUp.js
-import React, {memo, useState, useCallback, useEffect} from 'react';
-import {View, StyleSheet, Modal} from 'react-native';
+import React, { memo, useState, useCallback, useEffect } from 'react';
+import { View, StyleSheet, Modal } from 'react-native';
 import * as Animatable from 'react-native-animatable';
 import Theme from '@style/Theme';
 import scale from '@utils/scale';
 import validationEmail from '@utils/validation/email';
-import {phonesAreaCodes} from '@configs/Data';
+import { phonesAreaCodes } from '@configs/Data';
 import SignUpUi from './UI/SignUpUi';
-import {useNavigation} from '@react-navigation/native';
-import {Routes} from '@configs';
+import { useNavigation } from '@react-navigation/native';
+import { Routes } from '@configs';
 import ModalSlideBottom from '@components/ModalSlideBottom';
 import ModalChangePhoneCode from '@components/SignUp/ModalChangePhoneCode';
 import useModalAnimation from '@hooks/useModalAnimation';
-import api from '@configs/api';
-import {AlertError, AlertSuccess} from '@configs/alert';
-import {saveStorageData} from '@configs/authToken';
-import {useLoading} from '@context/LoadingContext';
 
 const SignUp = memo(() => {
   const [email, setEmail] = useState('dainitpatel@gmail.com');
-  const [phoneNumber, setPhoneNumber] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('419-319-9837');
   const [password, setPassword] = useState('12345678');
   const [visiblePassword, setVisiblePassword] = useState(false);
   const [isValidEmail, setIsValidEmail] = useState(false);
   const [codeArea, setCodeArea] = useState(phonesAreaCodes[0]);
-  // const [loading, setLoading] = useState(false);
-  const {visible, open, close} = useModalAnimation();
-  const {navigate} = useNavigation();
-  const {setLoading, loading} = useLoading();
+  
+  const { visible, open, close } = useModalAnimation();
+  const { navigate } = useNavigation();
 
   const onShowHidePassword = useCallback(() => {
-    setVisiblePassword(prev => !prev);
+    setVisiblePassword((prev) => !prev);
   }, []);
 
-  const onSignUp = useCallback(async () => {
-    if (!phoneNumber) {
-      return AlertError('Error', 'Please enter phone number');
-    }
-    setLoading(true);
-    try {
-      const res = await api.post('signup/Otp', {mobile_no: phoneNumber});
-      if (res.status === 200) {
-        AlertSuccess(res.data.message);
-        await saveStorageData('authid', res.data.auth_id);
-        navigate(Routes.VerifyPhoneNumber);
-      } else {
-        AlertError('Error ', res.data.message);
-        // console.log('Error:', res);
-      }
-    } catch (error) {
-      // console.log(error.message);
-      AlertError('Error', error.response?.data?.message || 'Something went wrong. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  }, [phoneNumber, navigate]);
+  const onSignUp = useCallback(() => {
+    navigate(Routes.MainTab);
+  }, [navigate]);
 
   const onGoToLogin = useCallback(() => {
     navigate(Routes.Login);
   }, [navigate]);
 
-  const onChangeCode = useCallback(
-    item => {
-      setCodeArea(item);
-      close();
-    },
-    [close],
-  );
+  const onChangeCode = useCallback((item) => {
+    setCodeArea(item);
+    close();
+  }, [close]);
 
   useEffect(() => {
     setIsValidEmail(validationEmail(email));
@@ -90,8 +63,23 @@ const SignUp = memo(() => {
           onGoToLogin,
         }}
         openModalChange={open}
-        loading={loading}
       />
+      <Modal
+        visible={visible}
+        onRequestClose={close}
+        transparent
+        animationType="none"
+      >
+        <Animatable.View
+          animation={visible ? 'slideInUp' : 'slideOutDown'}
+          duration={500}
+          style={styles.modalContent}
+        >
+          <ModalSlideBottom onClose={close}>
+            <ModalChangePhoneCode onChangeCode={onChangeCode} />
+          </ModalSlideBottom>
+        </Animatable.View>
+      </Modal>
     </View>
   );
 });
@@ -99,7 +87,7 @@ const SignUp = memo(() => {
 export default SignUp;
 
 const styles = StyleSheet.create({
-  container: {flex: 1},
+  container: { flex: 1 },
   modalContent: {
     flex: 1,
     justifyContent: 'flex-end',

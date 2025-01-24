@@ -15,7 +15,7 @@ import { useTheme } from '@configs/Theme';
 
 
 const ForgetPassword = memo((props) => {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState('lehieuds@gmail.com');
   const [isValidEmail, setIsValidEmail] = useState(false);
   const { theme } = useTheme();
   useEffect(() => {

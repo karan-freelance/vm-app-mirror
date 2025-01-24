@@ -13,7 +13,6 @@ const config = {
       '@components': `${__dirname}/src/components`,
       '@container': `${__dirname}/src/container`,
       '@configs': `${__dirname}/src/configs`,
-      '@context': `${__dirname}/src/context`,
       '@hooks': `${__dirname}/src/hooks`,
       '@navigation': `${__dirname}/src/navigation`,
       '@images': `${__dirname}/src/images`,

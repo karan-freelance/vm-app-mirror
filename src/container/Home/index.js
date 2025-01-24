@@ -29,7 +29,7 @@ const Home = memo((props) => {
         <IconNotification style={styles.notification} />
         <Greeting />
         <SearchBox
-          placeholder={'Search patient ...'}
+          placeholder={'Search patient, health issue, ...'}
           value={searchKey}
           onChangeText={setSearchKey}
         />

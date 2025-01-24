@@ -54,7 +54,6 @@ export default ({
   black,
   placeholder,
   darkJungGreen,
-  LogoColor,
   ...props
 }) => {
   const { theme } = useTheme();
@@ -183,7 +182,6 @@ export default ({
             ? Colors.DarkJungleGreen
             : placeholder
             ? Colors.GrayBlue
-            : LogoColor ? Colors.LogoColor
             : theme.text || color,
           fontSize: textSize,
           lineHeight: lineHeight,

@@ -8,8 +8,6 @@ export const SOURCE_ICON = {
   'my-work-outline': require('images/ic_my_work_normal.png'),
   'my-work': require('images/ic_my_work_active.png'),
   'account-outline': require('images/ic_account_normal.png'),
-  'patient-list': require('images/patient.png'),
-  'patient-list-outline': require('images/patient_outline.png'),
   account: require('images/ic_account_active.png'),
   back: require('images/ic_back.png'),
   whiteArrow: require('images/ic_white_arrow.png'),

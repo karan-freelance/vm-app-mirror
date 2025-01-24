@@ -1,20 +1,3 @@
 {
-  "extends": "@react-native/typescript-config/tsconfig.json",
-  "compilerOptions": {
-    "baseUrl": ".",
-    "paths": {
-      "@style/*": ["src/style/*"],
-      "@components/*": ["src/components/*"],
-      "@container/*": ["src/container/*"],
-      "@configs/*": ["src/configs/*"],
-      "@context/*": ["src/context/*"],
-      "@hooks/*": ["src/hooks/*"],
-      "@navigation/*": ["src/navigation/*"],
-      "@images/*": ["src/images/*"],
-      "@store/*": ["src/store/*"],
-      "@redux/*": ["src/redux/*"],
-      "@utils/*": ["src/utils/*"],
-      "@lib/*": ["src/lib/*"]
-    }
-  }
+  "extends": "@react-native/typescript-config/tsconfig.json"
 }
