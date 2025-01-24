@@ -18,9 +18,10 @@ import {useTheme} from '@configs/Theme';
 import Text from '@components/Text';
 import SoftwareSelection from '@components/FeatureItem/SoftwareSelection';
 import scale from '@utils/scale';
-
+import api from '@configs/api';
 import {useLoading} from '@context/LoadingContext';
-
+import {AlertError} from '@configs/alert';
+import {saveStorageData} from '@configs/authToken';
 const SoftwarePricingScreen = () => {
   const {setLoading, loading} = useLoading();
   const [selectedSoftwareType, setSelectedSoftwareType] = useState(null);
@@ -28,12 +29,43 @@ const SoftwarePricingScreen = () => {
   const [Softselction, setSoftselction] = useState([]);
   const {theme} = useTheme();
   const {navigate} = useNavigation();
-  const onBuyPlan = useCallback(    
-      navigate(Routes.PricePlanStep);    
+  const onBuyPlan = useCallback(
+    async id => {
+      await saveStorageData('software_type', id);
+      // await saveStorageData('signUpStep', Routes.PricePlanStep);
+      setSelectedSoftwareType(id);
+      navigate(Routes.PricePlanStep);
+    },
+    [navigate],
   );
 
+  const GetSoftwareTypes = async () => {
+    setLoading(true);
+    try {
+      const data = await api.fetchsoftwaretype();
+      if (data.status === 200) {
+        setSoftselction(data.data.data);
+        setImagePath(data.data.image_url);
+      } else {
+        AlertError('Error :', data.message);
+      }
+    } catch (error) {
+      AlertError('Error :', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    GetSoftwareTypes();
+  }, []);
 
-  
+  if (loading) {
+    return (
+      <>
+        <Text>Loading...</Text>
+      </>
+    );
+  } else {
     return (
       <Container style={styles.Maincontainer}>
         <ScrollView contentContainerStyle={styles.container}>
@@ -71,7 +103,7 @@ const SoftwarePricingScreen = () => {
         </ScrollView>
       </Container>
     );
-   
+  }
 };
 
 export default SoftwarePricingScreen;
