@@ -9,6 +9,7 @@ import {store} from './src/redux/reducer';
 import RootStack from './src/navigation';
 import {themes, ThemeContext} from './src/configs/Theme';
 import {Colors} from './src/configs';
+import AuthProvider from './src/context/AuthContext';
 import {setNavigator} from '@configs/NavigationService';
 import Toast from 'react-native-toast-message';
 import {LoadingProvider} from '@context/LoadingContext';
@@ -33,7 +34,8 @@ export default function App() {
           <StatusBar
             backgroundColor={Colors.StatusBar}
             barStyle={mode === 'light' ? 'light-content' : 'dark-content'}
-          />          
+          />
+          <AuthProvider>
             <NavigationContainer
               ref={navigatorRef => setNavigator(navigatorRef)}>
               <LoadingProvider>
@@ -41,7 +43,8 @@ export default function App() {
                 <Toast />
               </LoadingProvider>
             </NavigationContainer>
-            {isDisconnect && <ModalDisconnect />}          
+            {isDisconnect && <ModalDisconnect />}
+          </AuthProvider>
         </ThemeContext.Provider>
       </Provider>
     </View>

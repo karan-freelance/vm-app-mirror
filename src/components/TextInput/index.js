@@ -1,4 +1,4 @@
-import React, { SetStateAction, Dispatch } from 'react';
+import React, {SetStateAction, Dispatch} from 'react';
 import {
   View,
   TextInput,
@@ -7,11 +7,10 @@ import {
   TouchableOpacity,
   ColorValue,
 } from 'react-native';
-import { Colors } from '@configs';
+import {Colors} from '@configs';
 import Theme from '@style/Theme';
-import { useTheme } from '@configs/Theme';
+import {useTheme} from '@configs/Theme';
 import Text from '@components/Text';
-
 
 export default ({
   value,
@@ -35,9 +34,10 @@ export default ({
   onFocus,
   onBlur,
   color,
+  errorMessage,
   ...props
 }) => {
-  const { theme } = useTheme();
+  const {theme} = useTheme();
 
   let lineHeight;
   if (props.multiline) {
@@ -55,14 +55,12 @@ export default ({
           backgroundColor: backgroundColor || theme.backgroundItem,
         },
         props.multiline && styles.muli,
-      ]}
-    >
+      ]}>
       {isShowIconLeft && !!iconLeft && (
         <TouchableOpacity
           style={styles.iconLeftView}
           onPress={iconPressLeft}
-          disabled={!iconPressLeft}
-        >
+          disabled={!iconPressLeft}>
           {iconLeft}
         </TouchableOpacity>
       )}
@@ -91,7 +89,7 @@ export default ({
           {...props}
         />
       ) : (
-        <Text size={15} lineHeight={24} semiBold style={{ flex: 1 }}>
+        <Text size={15} lineHeight={24} semiBold style={{flex: 1}}>
           {value}
         </Text>
       )}
@@ -99,11 +97,11 @@ export default ({
         <TouchableOpacity
           style={[styles.iconView, iconStyle]}
           onPress={iconPress}
-          disabled={!iconPress}
-        >
+          disabled={!iconPress}>
           {icon}
         </TouchableOpacity>
       )}
+      {errorMessage && <Text style={styles.errorText}>{errorMessage}</Text>}
     </View>
   );
 };
@@ -138,5 +136,11 @@ const styles = StyleSheet.create({
     height: '100%',
     color: Colors.DarkJungleGreen,
     fontFamily: 'Mulish-SemiBold',
+  },
+  errorText: {
+    marginTop: 4,
+    fontSize: 12,
+    color: Colors.Red,
+    fontFamily: 'Mulish-Regular',
   },
 });

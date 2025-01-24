@@ -1,6 +1,6 @@
 const Routes = {
   MainTab: "MainTab",
-  HomeStack: "HomeStack",
+  HomeStack: "Home",
   Chat: "Chat",
   //Onboading
   OnBoarding: "OnBoarding",
@@ -10,7 +10,15 @@ const Routes = {
   RecoveryPassword: "RecoveryPassword",
   ChangePasswordSuccessful: "ChangePasswordSuccessful",
   SignUp: "SignUp",
+  PatientList: "PatientList",
   VerifyPhoneNumber: "VerifyPhoneNumber",
+  SoftwareSelectionScreen: "SoftwareSelectionScreen",
+  PricePlanStep: "PricePlanStep",
+  SignupBasicInformation: "SignupBasicInformation",
+  SignupStep2: "SignupStep2",
+  SignupStep3: "SignupStep3",
+  SignupAddonItems: "SignupAddonItems",
+  SignupBasicDetails: "SignupBasicDetails",
   SignUpSuccessful: "SignUpSuccessful",
   BasicInformation: "BasicInformation",
   WorkProfile: "WorkProfile",
@@ -62,17 +70,21 @@ const Routes = {
   //Search - Specials
   //
   //Private Chat
-  PrivateChatStack: "PrivateChatStack",
+  PatientStack: "Patient",
+  PatientCreate: "Create Patient",
+  PatientStep2: "Patient Registration Step 2",
+  PatientStep3: "Patient Registration Step 3",
+  PrivateChatStack: "Private Chat",
   PrivateChat: "PrivateChat",
   ChatDetail: "ChatDetail",
   //Health Feed
   HealthFeed: "HealthFeed",
-  HealthFeedStack: "HealthFeedStack",
+  HealthFeedStack: "Health",
   TipDetail: "TipDetail",
   TopicDetail: "TopicDetail",
   TopicDetailConditions: "TopicDetailConditions",
   //My Work
-  MyWorkStack: "MyWorkStack",
+  MyWorkStack: "Work",
   //My Work - Finance Report
   MyWork: "MyWork",
   FinanceReport: "FinanceReport",
@@ -103,7 +115,7 @@ const Routes = {
   SetWorkingDay: "SetWorkingDay",
   SetWorkingTime: "SetWorkingTime",
   //Account
-  AccountStack: "AccountStack",
+  AccountStack: "Acc..",
   Account: "Account",
   BankDeposit: "BankDeposit",
   BankDepositAddNew: "BankDepositAddNew",

@@ -1,4 +1,4 @@
-import React, { memo, useState, useCallback, useEffect } from 'react';
+import React, {memo, useState, useCallback, useEffect, useContext} from 'react';
 import {
   View,
   StyleSheet,
@@ -11,46 +11,81 @@ import {
   Platform,
 } from 'react-native';
 import Text from '@components/Text';
-import {
-  getStatusBarHeight,
-  getBottomSpace,
-} from 'react-native-iphone-x-helper';
+import {getStatusBarHeight, getBottomSpace} from 'react-native-iphone-x-helper';
 import scale from '@utils/scale';
-import { Colors, Routes } from '@configs';
-import TextInput from '@components/TextInput';
+import {Colors, Routes} from '@configs';
 import InputApp from '@components/InputApp';
-import LinearColors from '@components/LinearColors';
 import Theme from '@style/Theme';
 import ButtonLinear from '@components/Buttons/ButtonLinear';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import validationEmail from '@utils/validation/email';
 import Container from '@components/Layout/Container';
-import { useTheme } from '@configs/Theme';
+import {useTheme} from '@configs/Theme';
+import {AuthContext} from '../../../context/AuthContext';
+import api from '../../../configs/api';
+import RNRestart from 'react-native-restart';
 
-
-const Login = memo((props) => {
-  const { theme } = useTheme();
-  const { navigate } = useNavigation();
-  const [email, setEmail] = useState('lehieuds@gmail.com');
-  const [password, setPassword] = useState('12345678');
+const Login = memo(props => {
+  const {theme} = useTheme();
+  const {login} = useContext(AuthContext);
+  const {navigate} = useNavigation();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [visiblePassword, setVisiblePassword] = useState(false);
   const [isValidEmail, setIsValidEmail] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const onShowHidePassword = useCallback(() => {
-    setVisiblePassword((prev) => !prev);
+    setVisiblePassword(prev => !prev);
   }, []);
 
   const onSignUp = useCallback(() => {
     navigate(Routes.SignUp);
   }, [navigate]);
 
-  const onLogin = useCallback(() => {
-    navigate(Routes.MainTab);
-  }, []);
-
   const onForgotPassword = useCallback(() => {
     navigate(Routes.ForgetPassword);
   }, [navigate]);
+
+  const handleLogin = async uData => {
+    setLoading(true);
+    try {
+      const response = await api.post('login', uData);
+      const userData = response.data;
+      if (response.status === 200) {
+        await login(userData);
+        RNRestart.Restart();
+      }
+    } catch (error) {
+      console.log('Login error:', error);
+      Alert.alert('Error', 'Invalid credentials. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onLogin = useCallback(async () => {
+    if (!email || !password) {
+      Alert.alert('Error', 'Please fill in all fields.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const userData = {
+        identifier: email,
+        password: password,
+      };
+      await handleLogin(userData);
+    } catch (error) {
+      console.error('Login error:', error);
+      Alert.alert(
+        'Login Failed',
+        error?.response?.data?.message || 'Something went wrong.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [email, password, login, navigate]);
 
   useEffect(() => {
     const validation = validationEmail(email);
