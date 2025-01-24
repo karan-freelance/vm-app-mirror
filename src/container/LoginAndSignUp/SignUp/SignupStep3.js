@@ -20,6 +20,7 @@ import Container from '@components/Layout/Container';
 import CheckBox from '@components/CheckBox';
 import {useLoading} from '@context/LoadingContext';
 import Colors from '@configs/Colors';
+import {AlertError, AlertSuccess} from '@configs/alert';
 
 // Validation Schema
 const initialValues = {
