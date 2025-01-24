@@ -1,28 +1,29 @@
 // src/components/SignUp.js
-import React, { memo, useState, useCallback, useEffect } from 'react';
-import { View, StyleSheet, Modal } from 'react-native';
+import React, {memo, useState, useCallback, useEffect} from 'react';
+import {View, StyleSheet, Modal} from 'react-native';
 import * as Animatable from 'react-native-animatable';
 import Theme from '@style/Theme';
 import scale from '@utils/scale';
 import validationEmail from '@utils/validation/email';
-import { phonesAreaCodes } from '@configs/Data';
+import {phonesAreaCodes} from '@configs/Data';
 import SignUpUi from './UI/SignUpUi';
-import { useNavigation } from '@react-navigation/native';
-import { Routes } from '@configs';
+import {useNavigation} from '@react-navigation/native';
+import {Routes} from '@configs';
 import ModalSlideBottom from '@components/ModalSlideBottom';
 import ModalChangePhoneCode from '@components/SignUp/ModalChangePhoneCode';
 import useModalAnimation from '@hooks/useModalAnimation';
 
 const SignUp = memo(() => {
   const [email, setEmail] = useState('dainitpatel@gmail.com');
-  const [phoneNumber, setPhoneNumber] = useState('419-319-9837');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [password, setPassword] = useState('12345678');
   const [visiblePassword, setVisiblePassword] = useState(false);
   const [isValidEmail, setIsValidEmail] = useState(false);
   const [codeArea, setCodeArea] = useState(phonesAreaCodes[0]);
-  
-  const { visible, open, close } = useModalAnimation();
-  const { navigate } = useNavigation();
+  // const [loading, setLoading] = useState(false);
+  const {visible, open, close} = useModalAnimation();
+  const {navigate} = useNavigation();
+  const {setLoading, loading} = useLoading();
 
   const onShowHidePassword = useCallback(() => {
     setVisiblePassword((prev) => !prev);
@@ -63,23 +64,8 @@ const SignUp = memo(() => {
           onGoToLogin,
         }}
         openModalChange={open}
+        loading={loading}
       />
-      <Modal
-        visible={visible}
-        onRequestClose={close}
-        transparent
-        animationType="none"
-      >
-        <Animatable.View
-          animation={visible ? 'slideInUp' : 'slideOutDown'}
-          duration={500}
-          style={styles.modalContent}
-        >
-          <ModalSlideBottom onClose={close}>
-            <ModalChangePhoneCode onChangeCode={onChangeCode} />
-          </ModalSlideBottom>
-        </Animatable.View>
-      </Modal>
     </View>
   );
 });
@@ -87,7 +73,7 @@ const SignUp = memo(() => {
 export default SignUp;
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: {flex: 1},
   modalContent: {
     flex: 1,
     justifyContent: 'flex-end',
