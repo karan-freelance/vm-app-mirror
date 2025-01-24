@@ -19,8 +19,16 @@ import {useNavigation} from '@react-navigation/native';
 import Container from '@components/Layout/Container';
 import CheckBox from '@components/CheckBox';
 import {useLoading} from '@context/LoadingContext';
+import {
+  AllSignupremoveStorage,
+  getStorageData,
+  saveStorageData,
+} from '@configs/authToken';
 import Colors from '@configs/Colors';
 import {AlertError, AlertSuccess} from '@configs/alert';
+import api from '@configs/api';
+import {AuthContext} from '@context/AuthContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Validation Schema
 const initialValues = {
@@ -62,13 +70,58 @@ const validationSchema = Yup.object().shape({
     ),
 });
 
-const SignupStep3 = memo(() => {  
+const SignupStep3 = memo(() => {
+  const {login} = useContext(AuthContext);
   const {setLoading, loading} = useLoading();
   const {navigate} = useNavigation();
 
   // Submit Function
-  const onSubmit = async values => {    
+  const onSubmit = async values => {
+    setLoading(true);
+    try {
+      const formData = new FormData();
+      Object.entries(values).forEach(([key, value]) => {
+        formData.append(key, value);
+      });
+      const auth_id = await getStorageData('authid');
+      const step1_data = await getStorageData('step1_data');
+      const step2_data = await getStorageData('step2_data');
+      const software_type = await getStorageData('software_type');
+      const plan_id = await getStorageData('plan_id');
+      const isYearly = await getStorageData('isYearly');
+      const cartItems = await getStorageData('cartItems');
+      const logo_file = await getStorageData('logo_file');
+      formData.append('auth_id', auth_id);
+      formData.append('software_type', software_type);
+      formData.append('is_yearly', isYearly);
+
+      formData.append('step1_data', JSON.stringify(step1_data));
+      formData.append('step2_data', JSON.stringify(step2_data));
+      formData.append('addon_items', JSON.stringify(cartItems));
+      formData.append('plan_id', plan_id);
+      if (logo_file?.uri) {
+        formData.append('logo_file', {
+          uri: logo_file.uri,
+          type: logo_file.type,
+          name: logo_file.name,
+        });
+      }
+      const response = await api.post('signup/final', formData);
+      if (response.status === 200) {
+        AlertSuccess('Success', 'Signup successfully');
+        await AllSignupremoveStorage('all');
+        console.log(response.data);
+        await login(response.data);
         navigate(Routes.SignUpSuccessful);
+      } else {
+        AlertError('Error', response.data.message || 'Something went wrong');
+      }
+    } catch (error) {
+      console.error(error);
+      AlertError('Error', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
