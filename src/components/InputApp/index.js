@@ -26,7 +26,12 @@ const InputApp = memo(
     editable = true,
     backgroundColor,
     onPress,
+    maxLength,
     styleInput,
+    errorMessage,
+    keyboardType,
+    autoCapitalize,
+    returnKeyType,
   }) => {
     return (
       <TouchableOpacity
@@ -55,6 +60,11 @@ const InputApp = memo(
             multiline,
             editable,
             backgroundColor: backgroundColor,
+            maxLength,
+            errorMessage,
+            keyboardType,
+            autoCapitalize,
+            returnKeyType,
           }}
           style={{ marginTop: 4, ...style }}
         />

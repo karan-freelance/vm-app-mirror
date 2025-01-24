@@ -69,6 +69,7 @@ import TopicDetail from "@container/HealthFeed/TopicDetail";
 import TopicDetailConditions from "@container/HealthFeed/TopicDetailConditions";
 import ChatDetail from "@container/PrivateChat/ChatDetail";
 
+import { label } from '@configs/label';
 
 const Stack = createStackNavigator();
 
