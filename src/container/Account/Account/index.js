@@ -1,25 +1,24 @@
-import React, { memo, useCallback, useState } from 'react';
-import { View, StyleSheet, Image, ScrollView } from 'react-native';
+import React, {memo, useCallback, useContext, useState} from 'react';
+import {View, StyleSheet, Image, ScrollView} from 'react-native';
 import Text from '@components/Text';
-import { Colors, Routes } from '@configs';
+import {Colors, Routes} from '@configs';
 import Theme from '@style/Theme';
-import { AVATAR } from '@images/avatar';
-import { SOURCE_ICON } from '@images';
-import {
-  getBottomSpace,
-  getStatusBarHeight,
-} from 'react-native-iphone-x-helper';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import {AVATAR} from '@images/avatar';
+import {SOURCE_ICON} from '@images';
+import {getBottomSpace, getStatusBarHeight} from 'react-native-iphone-x-helper';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import ButtonIcon from '@components/Buttons/ButtonIcon';
-import { ACCOUNT_IMAGE } from '@images/Account';
+import {ACCOUNT_IMAGE} from '@images/Account';
 import ButtonText from '@components/Buttons/ButtonText';
 import AccountItem from '@components/AccountItem/Index';
-import { useTheme } from '@configs/Theme';
+import {useTheme} from '@configs/Theme';
 import Content from '@components/Layout/Content';
 import Container from '@components/Layout/Container';
 import Layout from '@components/Layout/Layout';
 import scale from '@utils/scale';
-
+import {AuthContext} from '@context/AuthContext';
+import api from '@configs/api';
+import RNRestart from 'react-native-restart';
 export const ACCOUNT_SAMPLE = {
   id: 1,
   name: 'Martin Wallace',
@@ -27,12 +26,12 @@ export const ACCOUNT_SAMPLE = {
   accountType: 'Prime Account',
 };
 
-
 const Account = memo(() => {
-  const { navigate } = useNavigation();
+  const {navigate} = useNavigation();
+  const {logout, user} = useContext(AuthContext);
   const [account, setAccount] = useState([]);
   const [darkMode, setDarkMode] = useState(false);
-  const { theme, toggleTheme } = useTheme();
+  const {theme, toggleTheme} = useTheme();
 
   const toggleDarkMode = () => {
     setDarkMode(!darkMode);
@@ -52,6 +51,14 @@ const Account = memo(() => {
   const onInviteExpert = () => {
     navigate(Routes.AccountInviteExpert);
   };
+  const onLogout = async () => {
+    try {
+      const response = await api.post('logout');
+      await logout();
+    } catch (error) {
+      console.error('Error during logout:', error);
+    }
+  };
 
   const onEditButton = () => {};
 
@@ -61,16 +68,15 @@ const Account = memo(() => {
       scrollEventThrottle={16}
       bounces={false}
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.contentContainerStyle}
-    >
+      contentContainerStyle={styles.contentContainerStyle}>
       <Container style={styles.infoView}>
         <View style={Theme.flexRow}>
           <Image source={AVATAR.wallace} style={styles.avatar} />
           <View>
             <Text size={15} bold marginBottom={4}>
-              {account.name}
+              {user?.name}
             </Text>
-            <Text style={styles.email}>{account.email}</Text>
+            <Text style={styles.email}>{user?.email}</Text>
             <Text style={styles.type}>{account.accountType}</Text>
           </View>
         </View>
@@ -118,6 +124,13 @@ const Account = memo(() => {
           lineBottom
           icon={SOURCE_ICON.term}
           name="Privacy and Policy"
+        />
+        <AccountItem
+          style={styles.middleView}
+          lineBottom
+          icon={SOURCE_ICON.sideEffect}
+          name="Logout"
+          onPress={onLogout}
         />
         <View style={styles.lastItem}>
           <View style={Theme.flexRow}>
