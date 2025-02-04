@@ -120,6 +120,8 @@ const Routes = {
   BankDeposit: "BankDeposit",
   BankDepositAddNew: "BankDepositAddNew",
   AccountInviteExpert: "AccountInviteExpert",
+
+  Waitinglist: "Waiting list",
 };
 
 export default Routes;

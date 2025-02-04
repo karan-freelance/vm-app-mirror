@@ -1,35 +1,44 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import React, { memo, useMemo } from 'react';
-import { View, TouchableOpacity, Image, StyleSheet, Dimensions } from 'react-native';
-import { Routes, Colors } from '@configs';
+import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import React, {memo, useMemo} from 'react';
+import {
+  View,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+  Dimensions,
+} from 'react-native';
+import {Routes, Colors} from '@configs';
 import HomeStack from '@navigation/HomeStack';
 import MyWorkStack from '@navigation/MyWorkStack';
 import AccountStack from '@navigation/AccountStack';
-import { getBottomSpace } from 'react-native-iphone-x-helper';
-import { SOURCE_ICON } from '@images';
+import {getBottomSpace} from 'react-native-iphone-x-helper';
+import {SOURCE_ICON} from '@images';
 import Theme from '@style/Theme';
 import ModalVideoCall from '@components/ModalVideoCall';
 import HealthFeedStack from '@navigation/HealthFeedStack';
 import PrivateChatStack from '@navigation/PrivateChatStack';
 import PatientStack from '@navigation/PatientStack';
 import Container from '@components/Layout/Container';
-import { useTheme } from '@configs/Theme';
+import {useTheme} from '@configs/Theme';
 import Layout from '@components/Layout/Layout';
 import Text from '@components/Text';
-import { ScrollView } from 'react-native-gesture-handler';
+import {ScrollView} from 'react-native-gesture-handler';
 import scale from '../utils/scale';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const TABS_VISIBLE = 5; // Number of tabs visible on the screen at a time
 const TAB_WIDTH = SCREEN_WIDTH / TABS_VISIBLE; // Dynamic width for each tab
 const Tab = createBottomTabNavigator();
 const MainTab = memo(() => {
-  const { navigate } = useNavigation();
+  const {navigate} = useNavigation();
   return (
-    <Container style={{ flex: 1 }}>
-      <Tab.Navigator tabBar={(props) => <MyTabBar {...props} />} screenOptions={{
-        lazy: true,
-      }}>
+    <Container style={{flex: 1}}>
+      <Tab.Navigator
+        tabBar={props => <MyTabBar {...props} />}
+        screenOptions={{
+          lazy: true,
+        }}>
         <Tab.Screen name={Routes.HomeStack} component={HomeStack} />
         <Tab.Screen
           name={Routes.PatientStack}
@@ -39,9 +48,10 @@ const MainTab = memo(() => {
             headerRight: () => (
               <TouchableOpacity
                 style={styles.headerButton}
-                onPress={() => navigate(Routes.PatientCreate)}
-              >
-                <Text size={14} bold={true} style={styles.headerButtonText}>+ Add Patient</Text>
+                onPress={() => navigate(Routes.PatientCreate)}>
+                <Text size={14} bold={true} style={styles.headerButtonText}>
+                  + Add Patient
+                </Text>
               </TouchableOpacity>
             ),
           }}
@@ -55,7 +65,7 @@ const MainTab = memo(() => {
   );
 });
 
-const MyTabBar = ({ state, descriptors, navigation }) => {
+const MyTabBar = ({state, descriptors, navigation}) => {
   const focusedOptions = descriptors[state.routes[state.index].key].options;
 
   if (focusedOptions.tabBarVisible === false) {
@@ -68,10 +78,9 @@ const MyTabBar = ({ state, descriptors, navigation }) => {
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.scrollContainer}
-          contentInset={{ left: 20, right: 20 }}
-        >
+          contentInset={{left: 20, right: 20}}>
           {state.routes.map((route, index) => {
-            const { options } = descriptors[route.key];
+            const {options} = descriptors[route.key];
             const isFocused = state.index === index;
 
             const onPress = () => {
@@ -81,15 +90,15 @@ const MyTabBar = ({ state, descriptors, navigation }) => {
             const getNameIcon = () => {
               switch (index) {
                 case 0:
-                  return isFocused ? 'home' : 'home-outline';
+                  return 'home';
                 case 1:
-                  return isFocused ? 'patient-list-outline' : 'patient-list';
+                  return 'user';
                 case 2:
-                  return isFocused ? 'new-feed' : 'new-feed-outline';
+                  return 'pie-chart';
                 case 3:
-                  return isFocused ? 'new-feed' : 'my-work-outline';
+                  return 'server';
                 case 4:
-                  return isFocused ? 'account' : 'account-outline';
+                  return 'vcard';
                 default:
                   return 'home';
               }
@@ -101,28 +110,33 @@ const MyTabBar = ({ state, descriptors, navigation }) => {
                 accessibilityLabel={options.tabBarAccessibilityLabel}
                 testID={options.tabBarTestID}
                 onPress={onPress}
-                style={[styles.btn, { width: TAB_WIDTH }]} // Dynamically set tab width
+                style={[styles.btn, {width: TAB_WIDTH}]} // Dynamically set tab width
                 key={index}
-                activeOpacity={1}
-              >
+                activeOpacity={1}>
                 <View
                   style={[
                     styles.borderButton,
                     isFocused && styles.borderActive,
-                  ]}
-                >
-                  <Image
+                  ]}>
+                  {/* <Image
                     source={SOURCE_ICON[getNameIcon()]}
                     style={styles.icon} // Style for image
                     resizeMode="contain"
+                  /> */}
+                  <FontAwesome
+                    name={getNameIcon()}
+                    size={24}
+                    color={
+                      isFocused ? Colors.TealBlue : Colors.LogoColorLightShade
+                    }
+                    style={styles.icon}
                   />
                   <Text
                     bold={true}
                     style={[
                       styles.tabLabel,
-                      { color: isFocused ? Colors.TealBlue : Colors.GrayDark },
-                    ]}
-                  >
+                      {color: isFocused ? Colors.TealBlue : Colors.GrayDark},
+                    ]}>
                     {route.name}
                   </Text>
                 </View>
@@ -155,7 +169,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flexDirection: 'row',
-    backgroundColor: "rgba(247, 247, 247, 0.9)",
+    backgroundColor: 'rgba(247, 247, 247, 0.9)',
   },
   scrollContainer: {
     flexDirection: 'row',

@@ -81,12 +81,12 @@ import PatientList from '@container/PatientList';
 import PatientCreate from '@container/PatientCreate';
 import PatientStep2 from '@container/PatientCreate/PatientStep2';
 import PatientStep3 from '@container/PatientCreate/PatientStep3';
-import {AuthContext} from '../context/AuthContext';
+import {AuthContext} from '@context/AuthContext';
 import {ActivityIndicator, StyleSheet, View} from 'react-native';
-import {Colors} from '../configs';
+import {Colors} from '@configs';
 import {getStorageData} from '@configs/authToken';
 import { label } from '@configs/label';
-
+import Waitinglist from '@container/Dashboard/Waitinglist';
 const Stack = createStackNavigator();
 
 const RootStack = memo(() => {
@@ -389,6 +389,7 @@ const RootStack = memo(() => {
       />
       <Stack.Screen name={Routes.DoctorFilter} component={DoctorFilter} />
       <Stack.Screen name={Routes.ChatDetail} component={ChatDetail} />
+      <Stack.Screen name={Routes.Waitinglist} component={Waitinglist}  />
     </Stack.Navigator>
   );
 });

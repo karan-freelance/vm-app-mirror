@@ -23,7 +23,7 @@ const mainFeature = [
   {
     img: require("../../../images/Home/img_patient_management.png"),
     title: 'Waiting List',
-    route: Routes.FreeConsults,
+    route: Routes.Waitinglist,
     numberNew: 1004,
   },
 ];
