@@ -10,7 +10,7 @@ const TaskstForToday = memo((props) => {
     <View style={[styles.container, props.style]}>
       <View>
         <Text size={24} lineHeight={28} bold={true}>
-          Tasks
+          Consultation
           <Text size={24} lineHeight={28}>
             {' '}
             for today

@@ -5,7 +5,7 @@ import { width, ConsultsType, ConsultsStatus } from '@configs/Const';
 import Theme from '@style/Theme';
 import scale from '@utils/scale';
 import { Colors } from '@configs';
-import PastConsultsItem from '@components/PastConsultsItem';
+import OldPatient from '@components/PastConsultsItem/OldPatient';
 
 
 export const fakeData = [
@@ -16,14 +16,14 @@ export const fakeData = [
       gender: 'Female',
       age: 24,
       phone: '753-140-5210',
-      img: require('images/avatar/avatar-5.png'),
+      // img: require('images/avatar/avatar-5.png'),
     },
-    status: ConsultsStatus.completed,
+    status: 'OPD/123456',
     time: {
       date: 'Today, Jan 5, 2020',
       timeRange: '09:30 AM - 10:00 AM',
     },
-    type: ConsultsType.VideoCall,
+    type: 'UHID/123456',
     details: {
       askFor: 'For her daughter, 3 years old',
       question:
@@ -46,7 +46,7 @@ export const fakeData = [
   {
     id: 1,
     user: {
-      img: require('images/avatar/avatar-8.png'),
+      // img: require('images/avatar/avatar-8.png'),
       name: 'Carolyn Goodwin',
       gender: 'Female',
       age: 24,
@@ -84,7 +84,7 @@ export const fakeData = [
       gender: 'Male',
       age: 30,
       phone: '968-926-0227',
-      img: require('images/avatar/avatar-7.png'),
+      // img: require('images/avatar/avatar-7.png'),
     },
     status: ConsultsStatus.patientCanceled,
     type: ConsultsType.VoiceCall,
@@ -118,7 +118,7 @@ export const fakeData = [
       gender: 'Male',
       age: 28,
       phone: '542-430-3167',
-      img: require('images/avatar/avatar-6.png'),
+      // img: require('images/avatar/avatar-6.png'),
     },
     status: ConsultsStatus.completed,
     type: ConsultsType.LiveChat,
@@ -166,7 +166,7 @@ const PastConsults = memo((props) => {
             </Text>
             
             {fakeData.map((item) => (
-              <PastConsultsItem {...item} key={item.id.toString()} />
+              <OldPatient {...item} key={item.id.toString()} />
             ))}
           </View>
         </ScrollView>
