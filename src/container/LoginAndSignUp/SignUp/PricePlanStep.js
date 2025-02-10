@@ -59,10 +59,9 @@ const PricePlanStep = () => {
     GetPlans();
   }, []);
 
-
   return (
     <Container style={styles.Maincontainer}>
-      <HeaderButton /* route={Routes.SoftwareSelectionScreen}*/ />
+      <HeaderButton route={Routes.SoftwareSelectionScreen} />
       <ScrollView contentContainerStyle={styles.container}>
         {/* Pricing Plans Section */}
         <Text style={styles.sectionTitle}>Our Subscription Plans</Text>

@@ -110,7 +110,7 @@ const SignupStep3 = memo(() => {
       if (response.status === 200) {
         AlertSuccess('Success', 'Signup successfully');
         await AllSignupremoveStorage('all');
-        console.log(response.data);
+        // console.log(response.data);
         await login(response.data);
         navigate(Routes.SignUpSuccessful);
       } else {

@@ -110,7 +110,7 @@ const OldPatient = memo(props => {
     <TouchableOpacity
       ref={itemRef}
       style={[styles.container, {backgroundColor: theme.backgroundItem}]}
-      onPress={onPressItem}>
+      onPress={onMenuPress}>
       {/* Profile Image & Icon */}
       {props.user.img && (
         <View style={{width: 56, height: 56}}>
@@ -198,7 +198,8 @@ const styles = StyleSheet.create({
     width: Constants.width - 48,
     ...Theme.shadow,
     ...Theme.flexRow,
-    marginBottom: 16,
+    marginBottom: 5,
+    marginTop: 10,
     position: 'relative',
   },
   iconContainer: {

@@ -1,12 +1,13 @@
-import React, { memo, useCallback } from 'react';
-import { View, StyleSheet, ScrollView, Image } from 'react-native';
+import React, {memo, useCallback} from 'react';
+import {View, StyleSheet, ScrollView, Image} from 'react-native';
 import Text from '@components/Text';
-import { width, ConsultsType, ConsultsStatus } from '@configs/Const';
+import {width, ConsultsType, ConsultsStatus} from '@configs/Const';
 import Theme from '@style/Theme';
 import scale from '@utils/scale';
-import { Colors } from '@configs';
+import {Colors} from '@configs';
 import OldPatient from '@components/PastConsultsItem/OldPatient';
-
+import InputApp from '@components/InputApp';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
 
 export const fakeData = [
   {
@@ -143,38 +144,35 @@ export const fakeData = [
   },
 ];
 
-const PastConsults = memo((props) => {
+const PastConsults = memo(props => {
   return (
     <View style={styles.container}>
       {fakeData.length !== 0 ? (
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
-            paddingTop: 40,
+            paddingTop: 20,
             paddingHorizontal: 24,
-          }}
-        >
-          <View style={Theme.paddingBottom}>
-            <Text
-              size={13}
-              lineHeight={16}
-              semiBold
-              marginBottom={23}
-              color={Colors.GrayBlue}
-            >
-              All Patient [{fakeData.length}]
-            </Text>
-            
-            {fakeData.map((item) => (
+          }}>
+          <View style={Theme.paddingBottom}>            
+            <InputApp
+              title={'Search Patient'}              
+              styleView={Theme.flexOne}
+              icon={
+                <FontAwesome name="search" size={24} color={Colors.GrayBlue} />
+              }
+              isShowIcon
+            />
+            {fakeData.map(item => (
               <OldPatient {...item} key={item.id.toString()} />
             ))}
           </View>
         </ScrollView>
       ) : (
-        <View style={{ height: '70%', ...Theme.center }}>
+        <View style={{height: '70%', ...Theme.center}}>
           <Image
             source={require('images/Consults/img_no_upcoming.png')}
-            style={{ width: scale(160, true), height: scale(160, true) }}
+            style={{width: scale(160, true), height: scale(160, true)}}
           />
           <Text size={15} lineHeight={24} marginTop={scale(56, true)}>
             No upcoming consults!

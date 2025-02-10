@@ -25,6 +25,7 @@ import ButtonChangeCode from '@components/ButtonChangeCode';
 import Container from '@components/Layout/Container';
 import {useTheme} from '@configs/Theme';
 import {useLoading} from '@context/LoadingContext';
+import Routes from '@configs/Routes';
 const SignUpUi = memo(
   ({
     email,
@@ -48,7 +49,7 @@ const SignUpUi = memo(
 
     return (
       <Container style={styles.container}>
-        <HeaderButton />
+        <HeaderButton route={Routes.OnBoarding} />
         <Text size={24} lineHeight={28} bold marginTop={scale(40)}>
           Welcome to Vaidyamanager!
         </Text>
