@@ -127,7 +127,7 @@ const MyTabBar = ({state, descriptors, navigation}) => {
                     name={getNameIcon()}
                     size={24}
                     color={
-                      isFocused ? Colors.TealBlue : Colors.LogoColorLightShade
+                      isFocused ? Colors.LogoColor : Colors.LogoColorLightShade
                     }
                     style={styles.icon}
                   />
@@ -135,7 +135,7 @@ const MyTabBar = ({state, descriptors, navigation}) => {
                     bold={true}
                     style={[
                       styles.tabLabel,
-                      {color: isFocused ? Colors.TealBlue : Colors.GrayDark},
+                      {color: isFocused ? Colors.LogoColor : Colors.GrayDark},
                     ]}>
                     {route.name}
                   </Text>

@@ -137,13 +137,18 @@ const Login = memo(props => {
           </View>
           <ButtonLinear
             white
-            title={loading ? <ActivityIndicator color={Colors.White} /> : 'Log In'}
+            title={
+              loading ? <ActivityIndicator color={Colors.White} /> : 'Log In'
+            }
             onPress={onLogin}
             styleButton={styles.buttonLogin}
             disabled={loading}
           />
           <TouchableOpacity style={styles.forgot} onPress={onForgotPassword}>
-            <Text type="H6" color={Colors.GrayBlue} style={styles.textUnderline}>
+            <Text
+              type="H6"
+              color={Colors.GrayBlue}
+              style={styles.textUnderline}>
               Forget Password?
             </Text>
           </TouchableOpacity>
@@ -196,7 +201,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     flex: 1,
     justifyContent: 'flex-end',
-    marginBottom: getBottomSpace(),
+    marginBottom:
+      Platform.OS === 'ios' ? getBottomSpace() : getBottomSpace() + scale(100),
   },
   textUnderline: {
     textDecorationLine: 'underline',

@@ -30,7 +30,14 @@ const PricePlanStep = () => {
       // await saveStorageData('signUpStep', Routes.SignupAddonItems);
       await saveStorageData('plan_id', planId);
       await saveStorageData('isYearly', isYearly ? 1 : 0);
-      navigate(Routes.SignupAddonItems, {planId}); // Pass planId to the next screen
+
+      const hasAddon = await api.addonByPlans(planId);
+      if (hasAddon.data.data.length > 0) {
+        navigate(Routes.SignupAddonItems, {planId}); // Pass planId to the next screen
+      } else {
+        await saveStorageData('cartItems', hasAddon.data.data);
+        navigate(Routes.SignupBasicInformation);
+      }
     },
     [navigate, isYearly],
   );
@@ -43,6 +50,7 @@ const PricePlanStep = () => {
     try {
       const data = await api.priceplans();
       if (data.status === 200) {
+        // console.log(data.data);
         setPricePlan(data.data.plans);
         setcolumns(data.data.columns);
         setcolumnsID(data.data.columnsID);
@@ -94,7 +102,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flexGrow: 1,
-    padding: scale(0),
+    // padding: scale(0),
     // backgroundColor: Colors.Isabelline,
   },
   sectionTitle: {

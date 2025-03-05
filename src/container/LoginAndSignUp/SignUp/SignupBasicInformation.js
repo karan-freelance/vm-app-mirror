@@ -1,12 +1,7 @@
-import React, {memo, useEffect, useState, useCallback} from 'react';
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  Image,
-  Alert,
-  ActivityIndicator,
-} from 'react-native';
+'use client';
+
+import {memo, useEffect, useState, useCallback, useMemo} from 'react';
+import {View, StyleSheet, ScrollView} from 'react-native';
 import {Formik} from 'formik';
 import * as Yup from 'yup';
 import Text from '@components/Text';
@@ -22,11 +17,9 @@ import {getStorageData, saveStorageData} from '@configs/authToken';
 import InputApp from '@components/InputApp';
 import Dropdown from '@components/Dropdown'; // Assumed dropdown component
 import Routes from '@configs/Routes';
-import Colors from '@configs/Colors';
-import {AlertError, AlertSuccess} from '@configs/alert';
+import {AlertError} from '@configs/alert';
 import {useLoading} from '@context/LoadingContext';
 
-// Validation Schema
 const initialValues = {
   name: '',
   legal_name: '',
@@ -40,25 +33,88 @@ const initialValues = {
   logo_file: null,
 };
 
-const validationSchema = Yup.object().shape({
-  name: Yup.string().required('Name is required'),
-  legal_name: Yup.string().required('Legal Name is required'),
-  trade_name: Yup.string().required('Trade Name is required'),
-  addressline1: Yup.string().required('Address is required'),
-  country_id: Yup.string().required('Country is required'),
-  state_id: Yup.string().required('State is required'),
-  city_id: Yup.string().required('City is required'),
-  pincode: Yup.string()
-    .required('Pincode is required')
-    .matches(/^\d{6}$/, 'Pincode must be 6 digits'),
-});
-
 const SignupBasicInformation = memo(() => {
   const {setLoading, loading} = useLoading();
   const {navigate} = useNavigation();
   const [countries, setCountries] = useState([]);
+  const [SoftwareType, setSoftwareType] = useState(1);
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
+
+  // Define global labels based on SoftwareType
+  const labels = useMemo(() => {
+    // Default labels
+    const defaultLabels = {
+      nameLabel: 'Name',
+      tradeNameLabel: 'Trade Name',
+      nameError: 'Name is required',
+      tradeNameError: 'Trade Name is required',
+    };
+
+    // Return appropriate labels based on SoftwareType
+    switch (SoftwareType) {
+      case 1:
+        return {
+          nameLabel: 'Doctor Name',
+          tradeNameLabel: 'Clinic Name',
+          nameError: 'Doctor Name is required',
+          tradeNameError: 'Clinic Name is required',
+        };
+      case 2:
+        return {
+          nameLabel: 'Primary Doctor Name',
+          tradeNameLabel: 'Hospital Name',
+          nameError: 'Primary Doctor Name is required',
+          tradeNameError: 'Hospital Name is required',
+        };
+      case 3:
+        return {
+          nameLabel: 'Primary Doctor Name',
+          tradeNameLabel: 'Brand Name',
+          nameError: 'Primary Doctor Name is required',
+          tradeNameError: 'Brand Name is required',
+        };
+      case 4:
+        return {
+          nameLabel: 'Admin/Principal Name',
+          tradeNameLabel: 'College/Institution Name',
+          nameError: 'Admin/Principal Name is required',
+          tradeNameError: 'College/Institution Name is required',
+        };
+      case 5:
+        return {
+          nameLabel: 'Admin/Owner Name',
+          tradeNameLabel: 'Resort Name',
+          nameError: 'Admin/Owner Name is required',
+          tradeNameError: 'Resort Name is required',
+        };
+      case 6:
+        return {
+          nameLabel: 'Therapist/Doctor Name',
+          tradeNameLabel: 'Center Name',
+          nameError: 'Therapist/Doctor Name is required',
+          tradeNameError: 'Center Name is required',
+        };
+      default:
+        return defaultLabels;
+    }
+  }, [SoftwareType]);
+
+  // Define dynamic validation schema based on SoftwareType
+  const validationSchema = useMemo(() => {
+    return Yup.object().shape({
+      name: Yup.string().required(labels.nameError),
+      legal_name: Yup.string().required('Legal Name is required'),
+      trade_name: Yup.string().required(labels.tradeNameError),
+      addressline1: Yup.string().required('Address is required'),
+      country_id: Yup.string().required('Country is required'),
+      state_id: Yup.string().required('State is required'),
+      city_id: Yup.string().required('City is required'),
+      pincode: Yup.string()
+        .required('Pincode is required')
+        .matches(/^\d{6}$/, 'Pincode must be 6 digits'),
+    });
+  }, [labels]);
 
   // Fetch Countries on Component Mount
   useEffect(() => {
@@ -70,7 +126,13 @@ const SignupBasicInformation = memo(() => {
         console.error('Error fetching country:', error);
       }
     };
+
+    const software_type = async () => {
+      const software_type = await getStorageData('software_type');
+      setSoftwareType(Number.parseInt(software_type) || 1);
+    };
     fetchCountries();
+    software_type(); // Make sure to call this function to set SoftwareType
   }, []);
 
   // Fetch States Based on Country
@@ -125,31 +187,13 @@ const SignupBasicInformation = memo(() => {
             type: value.type,
             name: value.fileName,
           };
-          // dataArray.push([
-          //   'logo_file',
-          //   {
-          //     uri: value.uri,
-          //     type: value.type,
-          //     name: value.fileName,
-          //   },
-          // ]);
         } else {
           dataArray.push([key, value]);
         }
       });
       await saveStorageData('logo_file', logo_file);
-      /*const response = await api.post('signup/step-1', formData);
-      console.log(response.data);
-      if (response.status === 200) {
-        AlertSuccess('Success', 'Information saved successfully');*/
       await saveStorageData('step1_data', dataArray);
-      // await saveStorageData('client_id', response.data.client_id);
-      // await saveStorageData('branch_id', response.data.branch_id);
-      // await saveStorageData('signUpStep', Routes.SignupStep2);
       navigate(Routes.SignupStep2);
-      //} else {
-      // AlertError('Error', response.data.message || 'Something went wrong');
-      // }
     } catch (error) {
       console.error(error);
       AlertError('Error', error);
@@ -184,7 +228,7 @@ const SignupBasicInformation = memo(() => {
                 Basic Information
               </Text>
               <InputApp
-                title="Name"
+                title={labels.nameLabel}
                 marginTop={38}
                 value={values.name}
                 onChangeText={handleChange('name')}
@@ -192,7 +236,7 @@ const SignupBasicInformation = memo(() => {
                 errorMessage={touched.name && errors.name}
               />
               <InputApp
-                title="Trade Name"
+                title={labels.tradeNameLabel}
                 marginTop={38}
                 value={values.trade_name}
                 onChangeText={handleChange('trade_name')}
@@ -200,7 +244,7 @@ const SignupBasicInformation = memo(() => {
                 errorMessage={touched.trade_name && errors.trade_name}
               />
               <InputApp
-                title="Legal Name"
+                title="Legal Name (As per Pan Card)"
                 marginTop={38}
                 value={values.legal_name}
                 onChangeText={handleChange('legal_name')}

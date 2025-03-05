@@ -30,10 +30,11 @@ const SoftwarePricingScreen = () => {
   const {theme} = useTheme();
   const {navigate} = useNavigation();
   const onBuyPlan = useCallback(
-    async id => {
-      await saveStorageData('software_type', id);
+    async item => {
+      await saveStorageData('software_type_id', item.id);
+      await saveStorageData('software_type', item.software_type);
       // await saveStorageData('signUpStep', Routes.PricePlanStep);
-      setSelectedSoftwareType(id);
+      setSelectedSoftwareType(item.id);
       navigate(Routes.PricePlanStep);
     },
     [navigate],
@@ -83,7 +84,7 @@ const SoftwarePricingScreen = () => {
                     {backgroundColor: theme.backgroundItem},
                     selectedSoftwareType === item.id && styles.selectedBox,
                   ]}
-                  onPress={() => onBuyPlan(item.id)}
+                  onPress={() => onBuyPlan(item)}
                 />
               ))}
           </View>

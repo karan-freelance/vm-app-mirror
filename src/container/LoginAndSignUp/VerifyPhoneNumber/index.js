@@ -12,82 +12,94 @@ import Layout from '@components/Layout/Layout';
 import Container from '@components/Layout/Container';
 import api from '@configs/api';
 import {
-getStorageData,
-removeStorageData,
-saveStorageData,
+  getStorageData,
+  removeStorageData,
+  saveStorageData,
 } from '@configs/authToken';
 import {AlertSuccess} from '@configs/alert';
 import {useLoading} from '@context/LoadingContext';
 
 const VerifyPhoneNumber = memo(props => {
-const [code, setCode] = useState('');
-const {setLoading, loading} = useLoading();
-const {navigate} = useNavigation();
-const onSendAgain = useCallback(() => {}, []);
-const onVerify = useCallback(async () => {
-setLoading(true);
-const authid = await getStorageData('authid');
-try {
-const res = await api.post('signup/verifyOtp', {
-otp: code,
-auth_id: authid,
-});
-if (res.status === 200) {
-AlertSuccess(res.data.message);
-// await saveStorageData('signUpStep', Routes.SoftwareSelectionScreen);
-navigate(Routes.SoftwareSelectionScreen);
-} else {
-AlertError('Error ', res.data.message);
-}
-} catch (error) {
-AlertError('Error', 'Please try again.');
-} finally {
-setLoading(false);
-}
-//
-}, [code, navigate]);
-
-return (
-<Container style={styles.container}>
-    <HeaderButton route={Routes.SignUp} />
-    <Text size={24} lineHeight={28} bold marginTop={scale(40)}>
-        Verification
-    </Text>
-    <Text size={13} lineHeight={22} marginTop={16}>
-        Please check you message for a six-digit security code and enter it
-        below.
-    </Text>
-    <InputCodeOtp autoFocus style={styles.enterCode} {...{code, setCode}} />
-    <Text size={13} lineHeight={22} center color={Colors.DarkJungleGreen}>
-        Didn'nt get a code?{' '}
-        <Text blueLight size={13} lineHeight={22} color={Colors.BlueCrayola} onPress={onSendAgain}>
-            Send again
-        </Text>
-    </Text>
-    <ButtonLinear white title={'Verify'} style={styles.buttonLinear} children={ <Image
-        source={require('images/ic_next.png')} style={styles.buttonChildren} />
+  const [code, setCode] = useState('');
+  const {setLoading, loading} = useLoading();
+  const {navigate} = useNavigation();
+  const onSendAgain = useCallback(() => {}, []);
+  const onVerify = useCallback(async () => {
+    setLoading(true);
+    const authid = await getStorageData('authid');
+    try {
+      const res = await api.post('signup/verifyOtp', {
+        otp: code,
+        auth_id: authid,
+      });
+      if (res.status === 200) {
+        AlertSuccess(res.data.message);
+        // await saveStorageData('signUpStep', Routes.SoftwareSelectionScreen);
+        navigate(Routes.SoftwareSelectionScreen);
+      } else {
+        AlertError('Error ', res.data.message);
+      }
+    } catch (error) {
+      AlertError('Error', 'Please try again.');
+    } finally {
+      setLoading(false);
     }
-    onPress={onVerify}
-    />
-</Container>
-);
+    //
+  }, [code, navigate]);
+
+  return (
+    <Container style={styles.container}>
+      <HeaderButton route={Routes.SignUp} />
+      <Text size={24} lineHeight={28} bold marginTop={scale(40)}>
+        Verification
+      </Text>
+      <Text size={13} lineHeight={22} marginTop={16}>
+        Please check your message for a six-digit security code and enter it
+        below.
+      </Text>
+      <InputCodeOtp autoFocus style={styles.enterCode} {...{code, setCode}} />
+      <Text size={13} lineHeight={22} center color={Colors.DarkJungleGreen}>
+        Didn't get a code?{' '}
+        <Text
+          blueLight
+          size={13}
+          lineHeight={22}
+          color={Colors.BlueCrayola}
+          onPress={onSendAgain}>
+          Send again
+        </Text>
+      </Text>
+      <ButtonLinear
+        white
+        title={'Verify'}
+        style={styles.buttonLinear}
+        children={
+          <Image
+            source={require('images/ic_next.png')}
+            style={styles.buttonChildren}
+          />
+        }
+        onPress={onVerify}
+      />
+    </Container>
+  );
 });
 
 export default VerifyPhoneNumber;
 
 const styles = StyleSheet.create({
-container: {
-...Theme.container,
-},
-enterCode: {
-marginTop: scale(56),
-marginBottom: 32,
-},
-buttonChildren: {
-...Theme.icons,
-marginLeft: 8,
-},
-buttonLinear: {
-marginTop: 32,
-},
+  container: {
+    ...Theme.container,
+  },
+  enterCode: {
+    marginTop: scale(56),
+    marginBottom: 32,
+  },
+  buttonChildren: {
+    ...Theme.icons,
+    marginLeft: 8,
+  },
+  buttonLinear: {
+    marginTop: 32,
+  },
 });

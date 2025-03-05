@@ -1,7 +1,7 @@
 import React from 'react';
-import { Platform, StyleSheet, TouchableOpacity, ViewStyle } from 'react-native';
+import {Platform, StyleSheet, TouchableOpacity, ViewStyle} from 'react-native';
 import Theme from '../../../style/Theme';
-import { Colors } from '../../../configs';
+import {Colors} from '../../../configs';
 import ButtonBorder from '../ButtonBorder';
 import LinearColors from '../../LinearColors';
 import Text from '../../Text';
@@ -33,16 +33,17 @@ const ButtonLinear = ({
   }
   return (
     <TouchableOpacity
-      style={[styleButton, (Platform.OS === 'ios' && { alignSelf: 'center', width: '100%' })]}
+      style={[
+        styleButton,
+        Platform.OS === 'ios' && {alignSelf: 'center', width: '100%'},
+      ]}
       activeOpacity={0.54}
-      onPress={onPress}
-    >
+      onPress={onPress}>
       <LinearColors
-        style={{ ...styles.container, ...style }}
+        style={{...styles.container, ...style}}
         vertical
         locations={[0, 0.75]}
-        colors={colors || [Colors.LogoColor2, Colors.LogoColor2]}
-      >
+        colors={colors || [Colors.LogoColor, Colors.LogoColor]}>
         {leftChildren}
         <Text marginLeft={8} white={white} type="H5" bold>
           {title}
@@ -60,6 +61,6 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 12,
     ...Theme.flexRowCenter,
-    width:'auto'
+    width: 'auto',
   },
 });

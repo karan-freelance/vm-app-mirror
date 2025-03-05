@@ -58,7 +58,7 @@ const SignUpUi = memo(
           lineHeight={22}
           marginTop={16}
           color={Colors.DarkJungleGreen}>
-          Join 1M+ top doctors today, for free!
+          Join 300+ Ayush doctors today.
         </Text>
 
         <InputApp

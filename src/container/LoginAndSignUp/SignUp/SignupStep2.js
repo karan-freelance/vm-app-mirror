@@ -1,4 +1,4 @@
-import React, {memo, useCallback} from 'react';
+import React, {memo, useCallback, useEffect, useMemo, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -21,7 +21,7 @@ import CheckBox from '@components/CheckBox';
 import {Routes} from '@configs';
 import {useLoading} from '@context/LoadingContext';
 import Colors from '@configs/Colors';
-import {saveStorageData} from '@configs/authToken';
+import {getStorageData, saveStorageData} from '@configs/authToken';
 
 // Validation Schema
 const initialValues = {
@@ -29,8 +29,8 @@ const initialValues = {
   mobile_no: '',
   password: '',
   email: '',
-  register_no: '',
-  is_doctor: true,
+  // register_no: '',
+  // is_doctor: true,
 };
 const validationSchema = Yup.object().shape({
   name: Yup.string().required('Name is required'),
@@ -39,12 +39,56 @@ const validationSchema = Yup.object().shape({
     .required('Mobile No is required')
     .matches(/^\d{10}$/, 'Mobile No must be 10 digits'),
   email: Yup.string().email('Invalid email').required('Email is required'),
-  register_no: Yup.string().required('Reg. No is required'),
+  // register_no: Yup.string().required('Reg. No is required'),
 });
 
 const SignupStep2 = memo(() => {
   const {setLoading, loading} = useLoading();
   const {navigate} = useNavigation();
+  const [SoftwareType, setSoftwareType] = useState(1);
+  useEffect(() => {
+    const software_type = async () => {
+      const software_type = await getStorageData('software_type');
+      setSoftwareType(Number.parseInt(software_type) || 1);
+    };
+    software_type();
+  }, []);
+  const labels = useMemo(() => {
+    // Default labels
+    const defaultLabels = {
+      nameLabel: 'Owner / Doctor Details',
+    };
+
+    // Return appropriate labels based on SoftwareType
+    switch (SoftwareType) {
+      case 1:
+        return {
+          nameLabel: 'Owner / Doctor Details',
+        };
+      case 2:
+        return {
+          nameLabel: 'Hospital / Primary Doctor Details',
+        };
+      case 3:
+        return {
+          nameLabel: 'Hospital / Primary Doctor Details',
+        };
+      case 4:
+        return {
+          nameLabel: 'Admin / Principal Details',
+        };
+      case 5:
+        return {
+          nameLabel: 'Admin / Owner Details',
+        };
+      case 6:
+        return {
+          nameLabel: 'Therapist / Doctor Details',
+        };
+      default:
+        return defaultLabels;
+    }
+  }, [SoftwareType]);
 
   const onSubmit = async values => {
     setLoading(true);
@@ -86,9 +130,9 @@ const SignupStep2 = memo(() => {
                 Step 2 of 3
               </Text>
               <Text size={24} lineHeight={28} bold marginTop={16}>
-                Owner / Doctor Details
+                {labels.nameLabel}
               </Text>
-              <View style={[Theme.flexDirection, {marginTop: 20}]}>
+              {/* <View style={[Theme.flexDirection, {marginTop: 20}]}>
                 <CheckBox
                   isCheck={values.is_doctor}
                   onPress={() => setFieldValue('is_doctor', !values.is_doctor)}
@@ -99,7 +143,7 @@ const SignupStep2 = memo(() => {
                     Owner is Doctor
                   </Text>
                 </TouchableOpacity>
-              </View>
+              </View> */}
               <InputApp
                 title={'Name'}
                 marginTop={20}
@@ -135,14 +179,14 @@ const SignupStep2 = memo(() => {
                 onBlur={handleBlur('password')}
                 errorMessage={touched.password && errors.password}
               />
-              <InputApp
+              {/* <InputApp
                 title={'Reg. No'}
                 marginTop={38}
                 value={values.register_no}
                 onChangeText={handleChange('register_no')}
                 onBlur={handleBlur('register_no')}
                 errorMessage={touched.register_no && errors.register_no}
-              />
+              /> */}
               <ButtonLinear
                 white
                 title={'Continue'}
