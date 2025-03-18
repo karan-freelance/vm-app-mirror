@@ -1,4 +1,4 @@
-import React, {memo, useState} from 'react';
+import React, {memo, useState, useEffect} from 'react';
 import {
   View,
   Text,
@@ -6,13 +6,178 @@ import {
   StyleSheet,
   Switch,
   Platform,
+  TouchableOpacity,
 } from 'react-native';
 import {Colors} from '../../../configs';
 import scale from '../../../utils/scale';
 import ButtonLinear from '@components/Buttons/ButtonLinear';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const PricePlanTable = memo(props => {
-  // const [isYearly, setIsYearly] = useState(false);
+  // State to track which features are checked for each plan
+  const [checkedFeatures, setCheckedFeatures] = useState({});
+  // State to track the updated prices for each plan
+  const [updatedPrices, setUpdatedPrices] = useState({});
+
+  // Recalculate prices when switching between monthly and yearly
+  useEffect(() => {
+    recalculatePrices();
+  }, [props.isYearly, checkedFeatures]);
+
+  // Initialize the base prices from the plans data
+  useEffect(() => {
+    if (props.plans && props.plans.length > 0) {
+      recalculatePrices();
+    }
+  }, [props.plans]);
+
+  // Function to recalculate all prices based on current checked state
+  const recalculatePrices = () => {
+    if (!props.plans || props.plans.length === 0) return;
+
+    const priceRow = props.plans.find(plan => plan.feature === 'Price');
+    if (!priceRow) return;
+
+    // Get base prices
+    const basePrices = {};
+    const priceArray = props.isYearly ? priceRow.yearly : priceRow.monthly;
+
+    priceArray.forEach((price, index) => {
+      const columnId = props.columnsID[index];
+      basePrices[columnId] = price !== '-' ? parseFloat(price) || 0 : 0;
+    });
+
+    // Add prices for checked features
+    const finalPrices = {...basePrices};
+
+    Object.keys(checkedFeatures).forEach(key => {
+      if (!checkedFeatures[key]) return;
+
+      const [featureIndex, columnId] = key.split('-');
+      const feature = props.plans[parseInt(featureIndex)];
+
+      if (!feature) return;
+
+      const priceAdjustment = props.isYearly
+        ? parseFloat(feature.yearly_price) || 0
+        : parseFloat(feature.monthly_price) || 0;
+
+      finalPrices[columnId] = (finalPrices[columnId] || 0) + priceAdjustment;
+    });
+
+    setUpdatedPrices(finalPrices);
+  };
+
+  // Function to toggle checkbox and update price
+  const toggleCheckbox = (featureIndex, columnIndex, columnId) => {
+    const featureKey = `${featureIndex}-${columnId}`;
+
+    // Toggle the checked state
+    setCheckedFeatures(prev => ({
+      ...prev,
+      [featureKey]: !prev[featureKey],
+    }));
+
+    // Prices will be recalculated by the useEffect
+  };
+
+  // Function to handle plan selection with checked features
+  const handlePlanSelection = columnId => {
+    // Get all checked features for this column
+    const selectedFeatures = [];
+
+    Object.keys(checkedFeatures).forEach(key => {
+      if (!checkedFeatures[key]) return;
+
+      const [featureIndex, keyColumnId] = key.split('-');
+
+      // Only include features for the selected column
+      if (parseInt(keyColumnId) === columnId) {
+        const feature = props.plans[parseInt(featureIndex)];
+        if (feature) {
+          selectedFeatures.push({
+            featureId: parseInt(featureIndex),
+            featureName: feature.feature,
+            price: props.isYearly
+              ? feature.yearly_price
+              : feature.monthly_price,
+          });
+        }
+      }
+    });
+
+    // Get the final price for this plan
+    const finalPrice = updatedPrices[columnId] || 0;
+
+    // Call the parent's onBuyPlan with the column ID, checked features, and final price
+    props.onBuyPlan(columnId, {
+      selectedFeatures,
+      finalPrice,
+      isYearly: props.isYearly,
+    });
+  };
+
+  // Function to render cell content based on value
+  const renderCellContent = (value, rowIndex, colIndex) => {
+    const columnId = props.columnsID[colIndex];
+
+    if (value === 'checkbox') {
+      const featureKey = `${rowIndex}-${columnId}`;
+      const isChecked = checkedFeatures[featureKey] || false;
+
+      return (
+        <TouchableOpacity
+          onPress={() => toggleCheckbox(rowIndex, colIndex, columnId)}
+          style={styles.checkboxContainer}>
+          <Icon
+            name={isChecked ? 'checkbox-marked' : 'checkbox-blank-outline'}
+            size={20}
+            color={isChecked ? Colors.LogoColor : Colors.Gray}
+          />
+        </TouchableOpacity>
+      );
+    } else if (value === '?') {
+      return <Text style={styles.BodycellText}>?</Text>;
+    } else if (value === '?') {
+      return <Text style={styles.BodycellText}>?</Text>;
+    } else {
+      return <Text style={styles.BodycellText}>{value}</Text>;
+    }
+  };
+
+  // Render the price row separately
+  const renderPriceRow = () => {
+    const priceRow = props.plans.find(plan => plan.feature === 'Price');
+    if (!priceRow) return null;
+
+    const priceValues = props.isYearly ? priceRow.yearly : priceRow.monthly;
+
+    return (
+      <View style={styles.scrollRow}>
+        {priceValues.map((value, colIndex) => {
+          const columnId = props.columnsID[colIndex];
+          const basePrice = value !== '-' ? value : '0';
+          const updatedPrice = updatedPrices[columnId];
+
+          // Display the updated price if available, otherwise show base price
+          const displayPrice =
+            updatedPrice !== undefined
+              ? `?${updatedPrice}`
+              : value !== '-'
+              ? `?${basePrice}`
+              : '-';
+
+          return (
+            <View key={colIndex} style={styles.scrollCell}>
+              <Text style={[styles.BodycellText, styles.priceText]}>
+                {displayPrice}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -50,25 +215,35 @@ const PricePlanTable = memo(props => {
             </View>
 
             <ScrollView>
-              {props.plans.map((plan, rowIndex) => (
-                <View key={rowIndex} style={styles.scrollRow}>
-                  {(props.isYearly && plan.yearly
-                    ? plan.yearly
-                    : plan.monthly || plan.values
-                  ).map((value, colIndex) => (
-                    <View key={colIndex} style={styles.scrollCell}>
-                      <Text style={styles.BodycellText}>{value}</Text>
+              {renderPriceRow()}
+
+              {props.plans
+                .filter(plan => plan.feature !== 'Price')
+                .map((plan, rowIndex) => {
+                  // Adjust rowIndex to account for the filtered array
+                  const actualRowIndex = props.plans.findIndex(
+                    p => p.feature === plan.feature,
+                  );
+
+                  return (
+                    <View key={actualRowIndex} style={styles.scrollRow}>
+                      {plan.values &&
+                        plan.values.map((value, colIndex) => (
+                          <View key={colIndex} style={styles.scrollCell}>
+                            {renderCellContent(value, actualRowIndex, colIndex)}
+                          </View>
+                        ))}
                     </View>
-                  ))}
-                </View>
-              ))}
+                  );
+                })}
+
               <View style={styles.scrollRow}>
                 {props.columnsID.map((col, index) => (
                   <View key={index} style={styles.scrollCell}>
                     <ButtonLinear
                       white
                       title="Select"
-                      onPress={() => props.onBuyPlan(col)}
+                      onPress={() => handlePlanSelection(col)}
                       style={styles.buyButton}
                     />
                   </View>
@@ -86,7 +261,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: scale(0),
-    backgroundColor: Colors.White,
+    // backgroundColor: Colors.White,
   },
   switchContainer: {
     flexDirection: 'row',
@@ -163,6 +338,10 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     color: Colors.White,
   },
+  priceText: {
+    fontWeight: 'bold',
+    fontSize: scale(14),
+  },
   cellText: {
     fontSize: scale(12),
     textAlign: 'center',
@@ -178,6 +357,10 @@ const styles = StyleSheet.create({
   buyButton: {
     paddingVertical: scale(Platform.OS === 'ios' ? 0 : 6),
     paddingHorizontal: scale(Platform.OS === 'ios' ? 0 : 20),
+  },
+  checkboxContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 

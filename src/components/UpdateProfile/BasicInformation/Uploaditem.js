@@ -19,7 +19,7 @@ const Uploaditem = props => {
 
       <View style={Theme.flexOne}>
         <TouchableOpacity style={styles.buttonUpload} onPress={props.onPress}>
-          <Text white size={13} lineHeight={16} bold>
+          <Text black size={13} lineHeight={16} bold>
             {props.title}
           </Text>
         </TouchableOpacity>
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   buttonUpload: {
     height: 36,
     marginRight: 19,
-    backgroundColor: Colors.TealBlue,
+    backgroundColor: Colors.Gray,
     ...Theme.center,
     borderRadius: 8,
   },

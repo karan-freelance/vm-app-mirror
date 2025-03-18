@@ -72,7 +72,6 @@ import DoctorFilter from '@container/DoctorFilter';
 import TopicDetail from '@container/HealthFeed/TopicDetail';
 import TopicDetailConditions from '@container/HealthFeed/TopicDetailConditions';
 import ChatDetail from '@container/PrivateChat/ChatDetail';
-import SignupBasicDetails from '@container/LoginAndSignUp/SignUp/SignupBasicDetails';
 import TaskstForToday from '../components/Home/ConsultForToday';
 import PricePlanStep from '@container/LoginAndSignUp/SignUp/PricePlanStep';
 import SignupAddonItems from '@container/LoginAndSignUp/SignUp/SignupAddonItems';
@@ -85,7 +84,7 @@ import {AuthContext} from '@context/AuthContext';
 import {ActivityIndicator, StyleSheet, View} from 'react-native';
 import {Colors} from '@configs';
 import {getStorageData} from '@configs/authToken';
-import { label } from '@configs/label';
+import {label} from '@configs/label';
 import Waitinglist from '@container/Dashboard/Waitinglist';
 const Stack = createStackNavigator();
 
@@ -110,8 +109,7 @@ const RootStack = memo(() => {
       try {
         const route = await getInitialRoute();
         setInitialRoute(route);
-      } catch (error) {
-      }
+      } catch (error) {}
     };
 
     fetchInitialRoute();
@@ -195,11 +193,6 @@ const RootStack = memo(() => {
       <Stack.Screen
         name={Routes.SignupAddonItems}
         component={SignupAddonItems}
-        options={{headerShown: false}}
-      />
-      <Stack.Screen
-        name={Routes.SignupBasicDetails}
-        component={SignupBasicDetails}
         options={{headerShown: false}}
       />
       <Stack.Screen
@@ -389,7 +382,7 @@ const RootStack = memo(() => {
       />
       <Stack.Screen name={Routes.DoctorFilter} component={DoctorFilter} />
       <Stack.Screen name={Routes.ChatDetail} component={ChatDetail} />
-      <Stack.Screen name={Routes.Waitinglist} component={Waitinglist}  />
+      <Stack.Screen name={Routes.Waitinglist} component={Waitinglist} />
     </Stack.Navigator>
   );
 });

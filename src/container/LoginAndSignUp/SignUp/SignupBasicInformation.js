@@ -4,7 +4,6 @@ import {memo, useEffect, useState, useCallback, useMemo} from 'react';
 import {View, StyleSheet, ScrollView} from 'react-native';
 import {Formik} from 'formik';
 import * as Yup from 'yup';
-import Text from '@components/Text';
 import HeaderButton from '@components/HeaderButton';
 import Theme from '@style/Theme';
 import ButtonLinear from '@components/Buttons/ButtonLinear';
@@ -15,10 +14,13 @@ import {launchImageLibrary} from 'react-native-image-picker';
 import api from '@configs/api';
 import {getStorageData, saveStorageData} from '@configs/authToken';
 import InputApp from '@components/InputApp';
-import Dropdown from '@components/Dropdown'; // Assumed dropdown component
+import Dropdown from '@components/Dropdown';
+import CityAutocomplete from '@components/Autocomplete/CityAutocomplete';
 import Routes from '@configs/Routes';
 import {AlertError} from '@configs/alert';
 import {useLoading} from '@context/LoadingContext';
+import FloatingInputApp from '@components/FloatingInputApp';
+import FloatingDropdownApp from '@components/FloatingDropdownApp';
 
 const initialValues = {
   name: '',
@@ -29,6 +31,7 @@ const initialValues = {
   country_id: '',
   state_id: '',
   city_id: '',
+  city_name: '', // Added for display purposes
   pincode: '',
   logo_file: null,
 };
@@ -40,6 +43,7 @@ const SignupBasicInformation = memo(() => {
   const [SoftwareType, setSoftwareType] = useState(1);
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
+  const [selectedCity, setSelectedCity] = useState(null);
 
   // Define global labels based on SoftwareType
   const labels = useMemo(() => {
@@ -120,7 +124,7 @@ const SignupBasicInformation = memo(() => {
   useEffect(() => {
     const fetchCountries = async () => {
       try {
-        const response = await api.country(); // Example endpoint
+        const response = await api.country();
         setCountries(response.data.data);
       } catch (error) {
         console.error('Error fetching country:', error);
@@ -132,8 +136,23 @@ const SignupBasicInformation = memo(() => {
       setSoftwareType(Number.parseInt(software_type) || 1);
     };
     fetchCountries();
-    software_type(); // Make sure to call this function to set SoftwareType
+    software_type();
   }, []);
+
+  // Fetch State and Country based on City
+  const fetchLocationByCity = async cityId => {
+    try {
+      const response = await api.cityDetails(cityId);
+      if (response.status === 200 && response.data.data) {
+        const {state_id, country_id} = response.data.data;
+        return {state_id, country_id};
+      }
+      return null;
+    } catch (error) {
+      console.error('Error fetching location by city:', error);
+      return null;
+    }
+  };
 
   // Fetch States Based on Country
   const fetchStates = async countryId => {
@@ -141,22 +160,29 @@ const SignupBasicInformation = memo(() => {
       const response = await api.state(countryId);
       if (response.status === 200) {
         setStates(response.data.data);
-        setCities([]);
       }
     } catch (error) {
       console.error('Error fetching states:', error);
     }
   };
 
-  // Fetch Cities Based on State
-  const fetchCities = async stateId => {
-    try {
-      const response = await api.city(stateId);
-      if (response.status === 200) {
-        setCities(response.data.data);
-      }
-    } catch (error) {
-      console.error('Error fetching cities:', error);
+  // Handle city selection and auto-populate state and country
+  const handleCitySelect = async (city, setFieldValue) => {
+    setSelectedCity(city);
+    setFieldValue('city_id', city.id);
+    setFieldValue('city_name', city.name);
+
+    // Fetch state and country based on selected city
+    const locationData = await api.fetchLocationByCity(city.id);
+    if (locationData) {
+      const {state_id, country_id} = locationData.data.data;
+
+      // Set country first to load states
+      setFieldValue('country_id', country_id);
+      await fetchStates(country_id);
+
+      // Then set state
+      setFieldValue('state_id', state_id);
     }
   };
 
@@ -193,6 +219,7 @@ const SignupBasicInformation = memo(() => {
       });
       await saveStorageData('logo_file', logo_file);
       await saveStorageData('step1_data', dataArray);
+      await saveStorageData('legal_name', values.legal_name);
       navigate(Routes.SignupStep2);
     } catch (error) {
       console.error(error);
@@ -204,7 +231,10 @@ const SignupBasicInformation = memo(() => {
 
   return (
     <Container style={styles.container}>
-      <HeaderButton route={Routes.SignupAddonItems} />
+      <HeaderButton
+        route={Routes.SignupAddonItems}
+        headertitle="Basic Information"
+      />
       <ScrollView showsVerticalScrollIndicator={false}>
         <Formik
           initialValues={initialValues}
@@ -221,54 +251,69 @@ const SignupBasicInformation = memo(() => {
             isSubmitting,
           }) => (
             <>
-              <Text size={13} lineHeight={16} bold marginTop={32}>
-                Step 1 of 3
-              </Text>
-              <Text size={24} lineHeight={28} bold marginTop={16}>
-                Basic Information
-              </Text>
-              <InputApp
-                title={labels.nameLabel}
+              <FloatingInputApp
+                placeholder={labels.nameLabel}
                 marginTop={38}
                 value={values.name}
                 onChangeText={handleChange('name')}
                 onBlur={handleBlur('name')}
                 errorMessage={touched.name && errors.name}
               />
-              <InputApp
-                title={labels.tradeNameLabel}
-                marginTop={38}
+              <FloatingInputApp
+                placeholder={labels.tradeNameLabel}
+                marginTop={15}
                 value={values.trade_name}
                 onChangeText={handleChange('trade_name')}
                 onBlur={handleBlur('trade_name')}
                 errorMessage={touched.trade_name && errors.trade_name}
               />
-              <InputApp
-                title="Legal Name (As per Pan Card)"
-                marginTop={38}
+              <FloatingInputApp
+                placeholder="Legal Name (As per Pan Card)"
+                marginTop={15}
                 value={values.legal_name}
                 onChangeText={handleChange('legal_name')}
                 onBlur={handleBlur('legal_name')}
                 errorMessage={touched.legal_name && errors.legal_name}
               />
-              <InputApp
-                title="Address"
-                marginTop={38}
+              <FloatingInputApp
+                placeholder="Address Line 1"
+                marginTop={15}
                 value={values.addressline1}
                 onChangeText={handleChange('addressline1')}
                 onBlur={handleBlur('addressline1')}
                 errorMessage={touched.addressline1 && errors.addressline1}
               />
-              <InputApp
-                title=""
-                marginTop={10}
+              <FloatingInputApp
+                placeholder="Address Line 2"
+                marginTop={15}
                 value={values.addressline2}
                 onChangeText={handleChange('addressline2')}
                 onBlur={handleBlur('addressline2')}
                 errorMessage={touched.addressline2 && errors.addressline2}
               />
-              <Dropdown
-                title="Country"
+
+              <CityAutocomplete
+                title="City"
+                marginTop={15}
+                value={values.city_name}
+                onSelectCity={city => handleCitySelect(city, setFieldValue)}
+                errorMessage={touched.city_id && errors.city_id}
+              />
+
+              <FloatingDropdownApp
+                placeholder="State"
+                data={states}
+                marginTop={15}
+                containerStyle={styles.dropdownContainer}
+                selectedValue={values.state_id}
+                onValueChange={value => setFieldValue('state_id', value)}
+                errorMessage={touched.state_id && errors.state_id}
+                disabled={true}
+              />
+
+              <FloatingDropdownApp
+                placeholder="Country"
+                marginTop={15}
                 data={countries}
                 containerStyle={styles.dropdownContainer}
                 selectedValue={values.country_id}
@@ -277,30 +322,11 @@ const SignupBasicInformation = memo(() => {
                   fetchStates(value);
                 }}
                 errorMessage={touched.country_id && errors.country_id}
+                disabled={true}
               />
-              <View style={styles.dropdownRow}>
-                <Dropdown
-                  title="State"
-                  data={states}
-                  containerStyle={styles.dropdownContainer}
-                  selectedValue={values.state_id}
-                  onValueChange={value => {
-                    setFieldValue('state_id', value);
-                    fetchCities(value); // Fetch cities based on state
-                  }}
-                  errorMessage={touched.state_id && errors.state_id}
-                />
-                <Dropdown
-                  title="City"
-                  data={cities}
-                  containerStyle={styles.dropdownContainer}
-                  selectedValue={values.city_id}
-                  onValueChange={value => setFieldValue('city_id', value)}
-                  errorMessage={touched.city_id && errors.city_id}
-                />
-              </View>
-              <InputApp
-                title="Pincode"
+
+              <FloatingInputApp
+                placeholder="Pincode"
                 marginTop={24}
                 value={values.pincode}
                 onChangeText={handleChange('pincode')}

@@ -36,6 +36,7 @@ module.exports = {
           '@redux': './src/redux',
           '@utils': './src/utils',
           '@lib': './src/lib',
+          '@services': './src/services',
         },
       },
     ],

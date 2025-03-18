@@ -24,6 +24,7 @@ import {useTheme} from '@configs/Theme';
 import {AuthContext} from '../../../context/AuthContext';
 import api from '../../../configs/api';
 import RNRestart from 'react-native-restart';
+import FloatingInputApp from '@components/FloatingInputApp';
 
 const Login = memo(props => {
   const {theme} = useTheme();
@@ -106,9 +107,9 @@ const Login = memo(props => {
             <Image source={require('images/logo.png')} style={styles.logo} />
           </View>
           <View style={styles.inputLogin}>
-            <InputApp
+            <FloatingInputApp
               backgroundColor={theme.backgroundItem}
-              title={'Mobile / Email'}
+              placeholder={'Mobile / Email'}
               value={email}
               onChangeText={setEmail}
               icon={
@@ -118,9 +119,9 @@ const Login = memo(props => {
                 />
               }
             />
-            <InputApp
+            <FloatingInputApp
               backgroundColor={theme.backgroundItem}
-              title={'Password'}
+              placeholder={'Password'}
               value={password}
               onChangeText={setPassword}
               secureTextEntry={!visiblePassword}

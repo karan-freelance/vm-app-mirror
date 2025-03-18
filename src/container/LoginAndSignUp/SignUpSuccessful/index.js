@@ -1,17 +1,16 @@
-import React, { memo, useCallback } from 'react';
-import { View, StyleSheet, Image, Platform } from 'react-native';
+import React, {memo, useCallback} from 'react';
+import {View, StyleSheet, Image, Platform} from 'react-native';
 import Text from '@components/Text';
 import Theme from '@style/Theme';
-import { Colors, Routes } from '@configs';
+import {Colors, Routes} from '@configs';
 import scale from '@utils/scale';
 import ButtonLinear from '@components/Buttons/ButtonLinear';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import Layout from '@components/Layout/Layout';
 import Container from '@components/Layout/Container';
 
-
-const SignUpSuccessful = memo((props) => {
-  const { navigate } = useNavigation();
+const SignUpSuccessful = memo(props => {
+  const {navigate} = useNavigation();
   const onPressFillProfile = useCallback(() => {
     navigate(Routes.MainTab);
   }, [navigate]);
@@ -26,7 +25,7 @@ const SignUpSuccessful = memo((props) => {
         Welcome to Vaidyamanager!
       </Text>
       <Text size={15} lineHeight={24} center marginTop={16}>
-        Account Created Successfully. Enjoy your journey with us!
+        Account Setup Successfully. Enjoy your journey with us!
       </Text>
       <ButtonLinear
         white
@@ -47,7 +46,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   buttonLinear: {
-    paddingHorizontal:(Platform.OS === 'ios' ? (0) : (32)),
+    paddingHorizontal: Platform.OS === 'ios' ? 0 : 32,
     marginTop: 32,
   },
   successImage: {

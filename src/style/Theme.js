@@ -1,9 +1,6 @@
-import { StyleSheet } from 'react-native';
+import {StyleSheet} from 'react-native';
 import Colors from '@configs/Colors';
-import {
-  getBottomSpace,
-  getStatusBarHeight,
-} from 'react-native-iphone-x-helper';
+import {getBottomSpace, getStatusBarHeight} from 'react-native-iphone-x-helper';
 import scale from '../utils/scale';
 
 export default StyleSheet.create({
@@ -36,7 +33,8 @@ export default StyleSheet.create({
     // backgroundColor: Colors.Snow,
     paddingHorizontal: 24,
     paddingBottom: getBottomSpace() + 16,
-    paddingTop: getStatusBarHeight() + 22,
+    // paddingTop: getStatusBarHeight() + 22,
+    paddingTop: getStatusBarHeight() - 25,
   },
   icons: {
     width: 24,

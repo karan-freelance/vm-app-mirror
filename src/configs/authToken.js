@@ -68,6 +68,7 @@ const removeStorageData = async name => {
 const AllSignupremoveStorage = async name => {
   try {
     await AsyncStorage.removeItem('authid');
+    await AsyncStorage.removeItem('signup_mobile_no');
     await AsyncStorage.removeItem('signUpStep');
     await AsyncStorage.removeItem('software_type_id');
     await AsyncStorage.removeItem('software_type');

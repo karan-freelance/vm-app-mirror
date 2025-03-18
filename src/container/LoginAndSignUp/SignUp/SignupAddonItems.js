@@ -21,6 +21,7 @@ const SignupAddonItems = ({route}) => {
   const [visibleAddonIds, setVisibleAddonIds] = useState([]);
   const [planDetail, setPlanDetail] = useState({});
   const [planAmount, setPlanAmount] = useState(0);
+  const [IsYearly, setIsYearly] = useState(false);
   const [categorizedAddons, setCategorizedAddons] = useState({});
 
   const is_number = value => !isNaN(parseFloat(value)) && isFinite(value);
@@ -50,6 +51,8 @@ const SignupAddonItems = ({route}) => {
         setCategorizedAddons(categorizeAddons(addonItems));
 
         const isYearly = await getStorageData('isYearly');
+        setIsYearly(isYearly);
+        const finalPrice = await getStorageData('finalPrice');
         let price = 0;
         if (data.data.plan.is_prepaid === 1) {
           price = data.data.plan.min_reacharge_amount;
@@ -58,7 +61,11 @@ const SignupAddonItems = ({route}) => {
             ? data.data.plan.yearly_price
             : data.data.plan.monthly_price;
         }
-        setPlanAmount(is_number(price) ? Number(price) : 0);
+        if (finalPrice) {
+          setPlanAmount(is_number(finalPrice) ? Number(finalPrice) : 0);
+        } else {
+          setPlanAmount(is_number(price) ? Number(price) : 0);
+        }
         setPlanDetail(data.data.plan);
       } else {
         AlertError('Error :', data.message);
@@ -97,7 +104,12 @@ const SignupAddonItems = ({route}) => {
 
   const calculateTotal = () =>
     cartItems.reduce(
-      (acc, item) => acc + Number(item.addons.price) * item.qty,
+      (acc, item) =>
+        acc +
+        Number(
+          IsYearly ? item.addons.yearly_price : item.addons.monthly_price,
+        ) *
+          item.qty,
       0,
     );
 
@@ -106,15 +118,12 @@ const SignupAddonItems = ({route}) => {
     const updatedCartItems = cartItems.map(item => {
       const newQty = item.id === id ? item.qty + delta : item.qty;
       if (item.id === id && newQty < 1) {
-        // Remove the ID from the visible array
         setVisibleAddonIds(prevIds =>
           prevIds.filter(addonId => addonId !== id),
         );
-        return {...item, qty: 0}; // Reset the quantity to 0
+        return {...item, qty: 0};
       }
-      return item.id === id
-        ? {...item, qty: Math.max(newQty, 0)} // Prevent negative quantities
-        : item;
+      return item.id === id ? {...item, qty: Math.max(newQty, 0)} : item;
     });
 
     setCartItems(updatedCartItems);
@@ -139,7 +148,12 @@ const SignupAddonItems = ({route}) => {
 
   const calculateTotalWithPlan = () => {
     const addonTotal = cartItems.reduce(
-      (acc, item) => acc + (Number(item.addons.price) || 0) * (item.qty || 0),
+      (acc, item) =>
+        acc +
+        (Number(
+          IsYearly ? item.addons.yearly_price : item.addons.monthly_price,
+        ) || 0) *
+          (item.qty || 0),
       0,
     );
     return Number(addonTotal) + Number(planAmount);
@@ -152,7 +166,10 @@ const SignupAddonItems = ({route}) => {
           {item.addons.name}
         </Text>
         <Text size={scale(12)} marginTop={scale(5)} color={Colors.GrayDark}>
-          ₹{Number(item.addons.price).toFixed(2)}
+          ₹
+          {Number(
+            IsYearly ? item.addons.yearly_price : item.addons.monthly_price,
+          ).toFixed(2)}
         </Text>
       </View>
 
@@ -204,7 +221,7 @@ const SignupAddonItems = ({route}) => {
 
   return (
     <Container style={styles.Maincontainer}>
-      <HeaderButton route={Routes.PricePlanStep} />
+      <HeaderButton route={Routes.PricePlanStep} headertitle="Addons" />
       <ScrollView style={styles.container}>
         {/* Categories and Addons */}
         {Object.entries(categorizedAddons).map(([category, items]) => (
@@ -215,7 +232,9 @@ const SignupAddonItems = ({route}) => {
               marginTop={scale(15)}
               marginBottom={scale(10)}
               style={styles.categoryTitle}>
-              {category}
+              {category === 'Addons'
+                ? 'Pricing Per ' + (IsYearly ? 'Year' : 'Month')
+                : category}
             </Text>
             <View style={styles.addonGrid}>
               {items.map(item => renderAddonCard(item))}
@@ -279,8 +298,8 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: Colors.White,
-    padding: scale(15),
+    // backgroundColor: Colors.White,
+    padding: scale(0),
   },
   categorySection: {
     marginBottom: scale(20),

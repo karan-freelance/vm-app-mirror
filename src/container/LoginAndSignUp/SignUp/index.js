@@ -41,7 +41,8 @@ const SignUp = memo(() => {
     try {
       const res = await api.post('signup/Otp', {mobile_no: phoneNumber});
       if (res.status === 200) {
-        AlertSuccess(res.data.message);
+        // AlertSuccess(res.data.message);
+        await saveStorageData('signup_mobile_no', phoneNumber);
         await saveStorageData('authid', res.data.auth_id);
         navigate(Routes.VerifyPhoneNumber);
       } else {
@@ -50,7 +51,11 @@ const SignUp = memo(() => {
       }
     } catch (error) {
       // console.log(error.message);
-      AlertError('Error', error.response?.data?.message || 'Something went wrong. Please try again.');
+      AlertError(
+        'Error',
+        error.response?.data?.message ||
+          'Something went wrong. Please try again.',
+      );
     } finally {
       setLoading(false);
     }

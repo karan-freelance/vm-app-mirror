@@ -10,8 +10,11 @@ import {useNavigation} from '@react-navigation/native';
 import Theme from '../../style/Theme';
 import {Colors} from '../../configs';
 import {useTheme} from '../../configs/Theme';
+import Text from '@components/Text';
+import scale from '@utils/scale';
+import {getStatusBarHeight} from 'react-native-iphone-x-helper';
 
-const HeaderButton = memo(({tintColor, route}) => {
+const HeaderButton = memo(({tintColor, route, headertitle}) => {
   const {theme} = useTheme();
   const navigation = useNavigation();
   const handlePress = () => {
@@ -29,6 +32,7 @@ const HeaderButton = memo(({tintColor, route}) => {
           style={{tintColor: tintColor ? tintColor : theme.activeTincolor}}
         />
       </TouchableOpacity>
+      {headertitle && <Text style={styles.sectionTitle}>{headertitle}</Text>}
     </View>
   );
 });
@@ -37,7 +41,10 @@ export default HeaderButton;
 
 const styles = StyleSheet.create({
   container: {
-    ...Theme.flexRowSpace,
+    ...Theme.flexRowCenter,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: '100%',
   },
   backButton: {
     width: 40,
@@ -46,5 +53,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.Platinum,
     ...Theme.center,
+    marginBottom: scale(10),
+  },
+  sectionTitle: {
+    fontSize: scale(20),
+    fontWeight: 'bold',
+    textAlign: 'center',
+    color: Colors.DarkJungleGreen,
+    flex: 1,
   },
 });

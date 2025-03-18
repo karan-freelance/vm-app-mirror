@@ -70,9 +70,12 @@ const SoftwarePricingScreen = () => {
     return (
       <Container style={styles.Maincontainer}>
         <ScrollView contentContainerStyle={styles.container}>
-          <HeaderButton route={Routes.VerifyPhoneNumber} />
+          <HeaderButton
+            route={Routes.VerifyPhoneNumber}
+            headertitle="Select Software Type"
+          />
           {/* Software Type Section */}
-          <Text style={styles.sectionTitle}>Select Software Type</Text>
+          {/* <Text style={styles.sectionTitle}>Select Software Type</Text> */}
           <View style={styles.containerSoftware}>
             {Array.isArray(Softselction) &&
               Softselction.map((item, index) => (
@@ -121,7 +124,7 @@ const styles = StyleSheet.create({
     ...Theme.flexDirection,
     justifyContent: 'space-between',
     flexWrap: 'wrap',
-    marginTop: scale(45),
+    marginTop: scale(30),
   },
   container: {
     flexGrow: 1,
@@ -129,12 +132,12 @@ const styles = StyleSheet.create({
     // backgroundColor: Colors.Isabelline,
   },
   sectionTitle: {
-    fontSize: scale(24),
+    fontSize: scale(20),
     fontWeight: 'bold',
     textAlign: 'center',
-    marginTop: scale(20),
+    marginTop: scale(-30),
     color: Colors.DarkJungleGreen,
-    marginBottom: scale(10),
+    marginBottom: scale(0),
   },
   grid: {
     flexDirection: 'row',

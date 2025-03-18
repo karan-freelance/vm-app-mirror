@@ -61,6 +61,7 @@ export const api = {
   country: () => apiClient.get('country'),
   state: id => apiClient.post('state', {country_id: id}),
   city: id => apiClient.post('city', {state_id: id}),
+  fetchLocationByCity: id => apiClient.get(`city/detail/${id}`),
   put: (url, data) => apiClient.put(url, data),
   patch: (url, data) => apiClient.patch(url, data),
   delete: (url, data) => apiClient.delete(url, {data}),

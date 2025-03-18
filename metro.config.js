@@ -21,6 +21,7 @@ const config = {
       '@redux': `${__dirname}/src/redux`,
       '@utils': `${__dirname}/src/utils`,
       '@lib': `${__dirname}/src/lib`,
+      '@services': `${__dirname}/src/services`,
     },
   },
 };

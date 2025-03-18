@@ -26,6 +26,7 @@ import Container from '@components/Layout/Container';
 import {useTheme} from '@configs/Theme';
 import {useLoading} from '@context/LoadingContext';
 import Routes from '@configs/Routes';
+import FloatingInputApp from '@components/FloatingInputApp';
 const SignUpUi = memo(
   ({
     email,
@@ -61,11 +62,11 @@ const SignUpUi = memo(
           Join 300+ Ayush doctors today.
         </Text>
 
-        <InputApp
+        <FloatingInputApp
           backgroundColor={theme.backgroundItem}
           value={phoneNumber}
           onChangeText={setPhoneNumber}
-          title={'Mobile'}
+          // title={'Mobile'}
           marginTop={scale(32)}
           placeholder={'Mobile'}
           maxLength={10}

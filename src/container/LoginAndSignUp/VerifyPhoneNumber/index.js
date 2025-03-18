@@ -23,7 +23,29 @@ const VerifyPhoneNumber = memo(props => {
   const [code, setCode] = useState('');
   const {setLoading, loading} = useLoading();
   const {navigate} = useNavigation();
-  const onSendAgain = useCallback(() => {}, []);
+  const onSendAgain = useCallback(async () => {
+    setLoading(true);
+
+    setTimeout(async () => {
+      /* Uncomment below lines for actual API call
+    const authid = await getStorageData('authid');
+    try {
+      const res = await api.post('signup/resendOtp', {auth_id: authid});
+      if (res.status === 200) {
+        AlertSuccess('Success', 'A new OTP has been sent to your phone.');
+      } else {
+        AlertError('Error', res.data.message);
+      }
+    } catch (error) {
+      AlertError('Error', 'Failed to resend OTP. Please try again.');
+    } 
+    */
+
+      setLoading(false);
+      AlertSuccess('Success', 'A new OTP has been sent to your phone.');
+    }, 2000); // 2-second delay
+  }, [setLoading]);
+
   const onVerify = useCallback(async () => {
     setLoading(true);
     const authid = await getStorageData('authid');
@@ -33,7 +55,7 @@ const VerifyPhoneNumber = memo(props => {
         auth_id: authid,
       });
       if (res.status === 200) {
-        AlertSuccess(res.data.message);
+        // AlertSuccess(res.data.message);
         // await saveStorageData('signUpStep', Routes.SoftwareSelectionScreen);
         navigate(Routes.SoftwareSelectionScreen);
       } else {

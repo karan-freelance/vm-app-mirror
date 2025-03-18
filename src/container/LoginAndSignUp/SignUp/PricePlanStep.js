@@ -20,20 +20,39 @@ import {getStorageData, saveStorageData} from '@configs/authToken';
 import api from '@configs/api';
 import {useLoading} from '@context/LoadingContext';
 import Container from '@components/Layout/Container';
+
 const PricePlanStep = () => {
   const {setLoading, loading} = useLoading();
   const {theme} = useTheme();
   const {navigate} = useNavigation();
   const [isYearly, setIsYearly] = useState(false);
+
   const onBuyPlan = useCallback(
-    async planId => {
-      // await saveStorageData('signUpStep', Routes.SignupAddonItems);
+    async (planId, planDetails) => {
+      // Save plan ID
       await saveStorageData('plan_id', planId);
+      // Save yearly/monthly selection
       await saveStorageData('isYearly', isYearly ? 1 : 0);
+
+      // Save selected features if any
+      if (
+        planDetails &&
+        planDetails.selectedFeatures &&
+        planDetails.selectedFeatures.length > 0
+      ) {
+        console.log(planDetails.selectedFeatures);
+        await saveStorageData('selectedFeatures', planDetails.selectedFeatures);
+        // You can also save the final price if needed
+      }
+      await saveStorageData('finalPrice', planDetails.finalPrice.toString());
 
       const hasAddon = await api.addonByPlans(planId);
       if (hasAddon.data.data.length > 0) {
-        navigate(Routes.SignupAddonItems, {planId}); // Pass planId to the next screen
+        navigate(Routes.SignupAddonItems, {
+          planId,
+          selectedFeatures: planDetails?.selectedFeatures || [],
+          finalPrice: planDetails?.finalPrice || 0,
+        });
       } else {
         await saveStorageData('cartItems', hasAddon.data.data);
         navigate(Routes.SignupBasicInformation);
@@ -45,6 +64,7 @@ const PricePlanStep = () => {
   const [plans, setPricePlan] = useState([]);
   const [columns, setcolumns] = useState([]);
   const [columnsID, setcolumnsID] = useState([]);
+
   const GetPlans = async () => {
     setLoading(true);
     try {
@@ -63,16 +83,20 @@ const PricePlanStep = () => {
       setLoading(false);
     }
   };
+
   useEffect(() => {
     GetPlans();
   }, []);
 
   return (
     <Container style={styles.Maincontainer}>
-      <HeaderButton route={Routes.SoftwareSelectionScreen} />
       <ScrollView contentContainerStyle={styles.container}>
+        <HeaderButton
+          route={Routes.SoftwareSelectionScreen}
+          headertitle="Our Subscription Plans"
+        />
         {/* Pricing Plans Section */}
-        <Text style={styles.sectionTitle}>Our Subscription Plans</Text>
+        {/* <Text style={styles.sectionTitle}>Our Subscription Plans</Text> */}
         {loading ? (
           <View style={Theme.center}>
             <Text>Loading...</Text>
@@ -80,7 +104,7 @@ const PricePlanStep = () => {
         ) : (
           <>
             <PricePlanTable
-              onBuyPlan={planId => onBuyPlan(planId)}
+              onBuyPlan={onBuyPlan}
               isYearly={isYearly}
               setIsYearly={isYearly => setIsYearly(isYearly)}
               columns={columns}
@@ -106,11 +130,11 @@ const styles = StyleSheet.create({
     // backgroundColor: Colors.Isabelline,
   },
   sectionTitle: {
-    fontSize: scale(24),
+    fontSize: scale(20),
     fontWeight: 'bold',
     textAlign: 'center',
-    marginTop: scale(20),
+    marginTop: scale(-20),
     color: Colors.DarkJungleGreen,
-    marginBottom: scale(10),
+    marginBottom: scale(0),
   },
 });
