@@ -42,7 +42,15 @@ const SignupStep3 = () => {
         }
       });
 
-       
+      // Submit data to API
+      const response = await api.post('signup/basic-setting', formData);
+      console.log(response);
+      if (response.status === 200) {
+        await AllSignupremoveStorage('all');
+        navigate(Routes.SignUpSuccessful);
+      } else {
+        AlertError('Error', response.data.message || 'Something went wrong');
+      }
     } catch (error) {
       console.error(error);
       AlertError('Error', error.message || 'An error occurred');
