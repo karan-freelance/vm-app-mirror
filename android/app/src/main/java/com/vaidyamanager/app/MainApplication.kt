@@ -1,4 +1,4 @@
-package com.vaidyamanager
+package com.vaidyamanager.app
 
 import android.app.Application
 import com.facebook.react.PackageList

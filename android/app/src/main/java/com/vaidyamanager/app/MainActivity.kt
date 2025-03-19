@@ -1,4 +1,4 @@
-package com.vaidyamanager
+package com.vaidyamanager.app
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
