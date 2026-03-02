@@ -93,6 +93,7 @@ const OPDTab = ({values, handleChange, handleBlur, touched, errors}) => {
   return (
     <View style={styles.tabContent}>
       <FloatingInputApp
+        marginTop={16}
         placeholder={'Fees'}
         value={values.opd_fees}
         onChangeText={handleChange('opd_fees')}

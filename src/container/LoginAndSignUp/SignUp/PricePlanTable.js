@@ -81,6 +81,16 @@ const PricePlanTable = memo(props => {
     // Prices will be recalculated by the useEffect
   };
 
+  const getBasePriceByColumnId = columnId => {
+    const priceRow = props.plans.find(p => p.feature === 'Price');
+    if (!priceRow) return 0;
+    const priceArray = props.isYearly ? priceRow.yearly : priceRow.monthly;
+    const idx = props.columnsID.indexOf(columnId);
+    if (idx === -1) return 0;
+    const raw = priceArray[idx];
+    return raw !== '-' ? parseFloat(raw) || 0 : 0;
+  };
+
   // Function to handle plan selection with checked features
   const handlePlanSelection = columnId => {
     // Get all checked features for this column
@@ -136,10 +146,10 @@ const PricePlanTable = memo(props => {
           />
         </TouchableOpacity>
       );
-    } else if (value === '?') {
-      return <Text style={styles.BodycellText}>?</Text>;
-    } else if (value === '?') {
-      return <Text style={styles.BodycellText}>?</Text>;
+    } else if (value === '✔') {
+      return <Text style={styles.BodycellText}>✔</Text>;
+    } else if (value === '✖') {
+      return <Text style={styles.BodycellText}>✖</Text>;
     } else {
       return <Text style={styles.BodycellText}>{value}</Text>;
     }
@@ -162,9 +172,9 @@ const PricePlanTable = memo(props => {
           // Display the updated price if available, otherwise show base price
           const displayPrice =
             updatedPrice !== undefined
-              ? `?${updatedPrice}`
+              ? `₹${updatedPrice}`
               : value !== '-'
-              ? `?${basePrice}`
+              ? `₹${basePrice}`
               : '-';
 
           return (
@@ -179,18 +189,20 @@ const PricePlanTable = memo(props => {
     );
   };
 
+  const isSubscriptionActive = props.currentPlanId && props.currentPlanId !== 0;
+
   return (
     <View style={styles.container}>
-      <View style={styles.switchContainer}>
+      {/* <View style={styles.switchContainer}>
         <Text style={styles.switchLabel}>Monthly</Text>
         <Switch
           value={props.isYearly}
           onValueChange={value => props.setIsYearly(value)}
-          thumbColor={props.isYearly ? Colors.LogoColor : Colors.Gray}
-          trackColor={{false: Colors.Gray, true: Colors.LogoColor2}}
+          thumbColor={props.isYearly ? Colors.LogoColor : '#FFFFFF'}
+          trackColor={{false: '#D1D5DB', true: Colors.LogoColor2}}
         />
         <Text style={styles.switchLabel}>Yearly</Text>
-      </View>
+      </View> */}
 
       <View style={styles.tableContainer}>
         <View style={styles.fixedColumn}>
@@ -238,16 +250,58 @@ const PricePlanTable = memo(props => {
                 })}
 
               <View style={styles.scrollRow}>
-                {props.columnsID.map((col, index) => (
-                  <View key={index} style={styles.scrollCell}>
-                    <ButtonLinear
-                      white
-                      title="Select"
-                      onPress={() => handlePlanSelection(col)}
-                      style={styles.buyButton}
-                    />
-                  </View>
-                ))}
+                {props.columnsID.map((colId, index) => {
+                  const isCurrentPlan = props.currentPlanId === colId;
+                  const isFreePlan = getBasePriceByColumnId(colId) === 0;
+
+                  let button = null;
+
+                  if (isSubscriptionActive) {
+                    if (isCurrentPlan) {
+                      // Already active plan → show disabled "Current Plan"
+                      button = (
+                        <ButtonLinear
+                          white
+                          title="Active"
+                          style={styles.buyButton}
+                          disabled
+                        />
+                      );
+                    } else if (isFreePlan) {
+                      button = null;
+                    } else {
+                      button = (
+                        <ButtonLinear
+                          white
+                          title="Select"
+                          onPress={() => handlePlanSelection(colId)}
+                          style={styles.buyButton}
+                        />
+                      );
+                    }
+                  } else {
+                    // No active paid subscription → show all buttons
+                    button = (
+                      <ButtonLinear
+                        white
+                        title={'Select'}
+                        onPress={
+                          !isCurrentPlan
+                            ? () => handlePlanSelection(colId)
+                            : undefined
+                        }
+                        style={styles.buyButton}
+                        disabled={isCurrentPlan}
+                      />
+                    );
+                  }
+
+                  return (
+                    <View key={index} style={styles.scrollCell}>
+                      {button}
+                    </View>
+                  );
+                })}
               </View>
             </ScrollView>
           </View>
@@ -322,7 +376,7 @@ const styles = StyleSheet.create({
   },
   scrollCell: {
     height: scale(65),
-    padding: scale(6),
+    padding: scale(0),
     width: scale(100),
     borderBottomWidth: scale(1),
     borderBottomColor: '#DDD',

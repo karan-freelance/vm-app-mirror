@@ -4,6 +4,7 @@ import Text from '../Text';
 import FloatingTimePicker from '@components/FloatingTimePicker';
 import {Colors} from '@configs';
 import {useTheme} from '@configs/Theme';
+import scale from '@utils/scale';
 
 const FloatingTimePickerApp = memo(
   ({
@@ -23,6 +24,7 @@ const FloatingTimePickerApp = memo(
     marginTop,
     backgroundColor,
     errorMessage,
+    defaultPeriod = 'AM',
   }) => {
     const {theme} = useTheme();
 
@@ -55,6 +57,7 @@ const FloatingTimePickerApp = memo(
           borderColor={borderColor}
           backgroundColor={bgColor}
           style={[styles.input, style]}
+          defaultPeriod={defaultPeriod}
         />
       </View>
     );
@@ -66,11 +69,11 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   title: {
-    marginBottom: 8,
+    marginBottom: scale(8),
   },
   input: {
     marginTop: 0,
-    height: 56,
+    height: scale(56),
   },
 });
 

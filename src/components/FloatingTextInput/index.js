@@ -9,10 +9,12 @@ import {
   TouchableOpacity,
   Text,
   Platform,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import {Colors} from '@configs';
 import Theme from '@style/Theme';
 import {useTheme} from '@configs/Theme';
+import scale from '@utils/scale';
 
 export default ({
   value,
@@ -37,13 +39,13 @@ export default ({
   onBlur,
   color,
   errorMessage,
+  numberOfLines = 1,
   ...props
 }) => {
   const {theme} = useTheme();
   const [isFocused, setIsFocused] = useState(false);
   const animatedValue = useRef(new Animated.Value(value ? 1 : 0)).current;
 
-  // Use the provided backgroundColor or fall back to theme background
   const bgColor =
     backgroundColor || theme.backgroundItem || theme.background || '#F8F9FA';
 
@@ -55,19 +57,19 @@ export default ({
     }).start();
   }, [isFocused, value, animatedValue]);
 
-  // Platform-specific position adjustments
   const labelPosition = animatedValue.interpolate({
     inputRange: [0, 1],
-    // iOS needs slightly different positioning than Android
-    outputRange: Platform.OS === 'ios' ? [16, -9] : [16, -9],
+    outputRange:
+      Platform.OS === 'ios'
+        ? [scale(12), scale(-9)]
+        : [scale(14, true), scale(-9)],
   });
 
   const labelSize = animatedValue.interpolate({
     inputRange: [0, 1],
-    outputRange: [16, 12],
+    outputRange: [scale.font(16), scale.font(12)],
   });
 
-  // Fixed color handling - no interpolation for colors
   const getLabelColor = () => {
     if (errorMessage) return Colors.Red;
     if (isFocused) return theme.primary;
@@ -92,124 +94,132 @@ export default ({
 
   let lineHeight;
   if (props.multiline) {
-    lineHeight = 24;
+    lineHeight = scale(24);
   }
 
-  // Platform-specific text input styles
   const textInputStyle = {
     flex: 1,
-    fontSize: 15,
-    height: '100%',
+    fontSize: scale.font(15),
+    height: scale(41),
     color: theme.text,
     fontFamily: 'Mulish-SemiBold',
-    paddingTop: 16,
-    paddingLeft: isShowIconLeft ? 0 : 16,
-    // iOS needs slightly different padding
+    paddingTop: scale(8),
+    paddingBottom: scale(8),
+    paddingLeft: isShowIconLeft ? 0 : scale(12),
     ...Platform.select({
       ios: {
-        paddingTop: 18, // Slightly more top padding on iOS
+        paddingTop: scale(8),
       },
     }),
   };
+  const inputRef = useRef();
 
   return (
-    <View style={[styles.container, style]}>
-      <View
-        style={[
-          styles.inputContainer,
-          {
-            borderColor: getBorderColor(),
-            backgroundColor: bgColor,
-          },
-          props.multiline && styles.multi,
-          // iOS-specific border adjustments
-          Platform.OS === 'ios' && {
-            borderWidth: StyleSheet.hairlineWidth * 2, // Thinner border on iOS for a more native look
-          },
-        ]}>
-        {/* Floating Label */}
-        <Animated.View
+    <TouchableWithoutFeedback onPress={() => inputRef?.current?.focus()}>
+      <View style={[styles.container, style]}>
+        <View
           style={[
-            styles.labelContainer,
+            styles.inputContainer,
             {
-              top: labelPosition,
-              zIndex: 2,
-              // iOS-specific label container adjustments
-              ...Platform.select({
-                ios: {
-                  left: 10, // Slightly different positioning on iOS
-                },
-              }),
+              borderColor: getBorderColor(),
+              backgroundColor: bgColor,
+            },
+            props.multiline && styles.multi,
+            Platform.OS === 'ios' && {
+              borderWidth: StyleSheet.hairlineWidth * 2,
             },
           ]}>
-          <Animated.Text
+          <Animated.View
             style={[
-              styles.label,
+              styles.labelContainer,
               {
-                fontSize: labelSize,
-                color: getLabelColor(),
-                backgroundColor: bgColor,
-                // iOS-specific label padding
+                top: labelPosition,
+                zIndex: 2,
                 ...Platform.select({
                   ios: {
-                    paddingHorizontal: 5,
-                  },
-                  android: {
-                    paddingHorizontal: 4,
+                    left: scale(10),
                   },
                 }),
               },
             ]}>
-            {placeholder}
-          </Animated.Text>
-        </Animated.View>
+            <Animated.Text
+              style={[
+                styles.label,
+                {
+                  fontSize: labelSize,
+                  color: getLabelColor(),
+                  backgroundColor: bgColor,
+                  ...Platform.select({
+                    ios: {
+                      paddingHorizontal: scale(5),
+                    },
+                    android: {
+                      paddingHorizontal: scale(4),
+                    },
+                  }),
+                },
+              ]}>
+              {placeholder}
+            </Animated.Text>
+          </Animated.View>
 
-        {isShowIconLeft && !!iconLeft && (
-          <TouchableOpacity
-            style={styles.iconLeftView}
-            onPress={iconPressLeft}
-            disabled={!iconPressLeft}>
-            {iconLeft}
-          </TouchableOpacity>
-        )}
+          {isShowIconLeft && !!iconLeft && (
+            <TouchableOpacity
+              style={styles.iconLeftView}
+              onPress={iconPressLeft}
+              disabled={!iconPressLeft}>
+              {iconLeft}
+            </TouchableOpacity>
+          )}
 
-        {props.editable ? (
-          <TextInput
-            numberOfLines={1}
-            value={value}
-            onChangeText={onChangeText}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
-            onSubmitEditing={onSubmitEditing}
-            onEndEditing={onEndEditing}
-            onSelectionChange={onSelectionChange}
-            style={[styles.textInput, textInputStyle]}
-            secureTextEntry={secureTextEntry}
-            editable={props.editable}
-            placeholderTextColor="transparent"
-            autoFocus={autoFocus}
-            {...props}
-          />
-        ) : (
-          <Text
-            style={{
-              ...textInputStyle,
-            }}>
-            {value}
-          </Text>
-        )}
+          {props.editable ? (
+            <TextInput
+              ref={inputRef}
+              numberOfLines={numberOfLines}
+              value={value}
+              onChangeText={onChangeText}
+              onFocus={handleFocus}
+              onBlur={handleBlur}
+              onSubmitEditing={onSubmitEditing}
+              onEndEditing={onEndEditing}
+              onSelectionChange={onSelectionChange}
+              style={[
+                styles.textInput,
+                textInputStyle,
+                props.multiline && {
+                  height: numberOfLines * 24,
+                  textAlignVertical: 'top',
+                },
+              ]}
+              secureTextEntry={secureTextEntry}
+              editable={props.editable}
+              placeholderTextColor="transparent"
+              autoFocus={autoFocus}
+              multiline={props.multiline}
+              scrollEnabled={props.multiline}
+              {...props}
+            />
+          ) : (
+            <Text
+              style={{
+                ...textInputStyle,
+              }}>
+              {value}
+            </Text>
+          )}
 
-        {isShowIcon && !!icon && (
-          <TouchableOpacity
-            style={[styles.iconView, iconStyle]}
-            onPress={iconPress}
-            disabled={!iconPress}>
-            {icon}
-          </TouchableOpacity>
-        )}
+          {isShowIcon && !!icon && (
+            <TouchableOpacity
+              style={[styles.iconView, iconStyle]}
+              onPress={iconPress}
+              disabled={!iconPress}>
+              {icon}
+            </TouchableOpacity>
+          )}
+        </View>
+        {errorMessage && <Text style={styles.errorText}>{errorMessage}</Text>}
       </View>
-      {errorMessage && <Text style={styles.errorText}>{errorMessage}</Text>}
-    </View>
+    </TouchableWithoutFeedback>
   );
 };
 
@@ -218,44 +228,44 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   inputContainer: {
-    minHeight: 56,
+    minHeight: scale(46),
     justifyContent: 'center',
-    borderRadius: 8,
+    borderRadius: scale(8),
     borderWidth: 1,
     ...Theme.flexRow,
-    paddingRight: 16,
+    paddingRight: scale(12),
     paddingLeft: 0,
   },
   labelContainer: {
     position: 'absolute',
-    left: 12,
-    paddingHorizontal: 4,
+    left: scale(12),
+    paddingHorizontal: scale(4),
     backgroundColor: 'transparent',
+    zIndex: 2,
   },
   label: {
     fontFamily: 'Mulish-SemiBold',
+    lineHeight: scale(16),
   },
   iconView: {
-    width: 24,
-    height: 24,
+    width: scale(24),
+    height: scale(24),
     ...Theme.center,
   },
   iconLeftView: {
-    width: 24,
-    height: 24,
+    width: scale(24),
+    height: scale(24),
     ...Theme.center,
-    marginLeft: 16,
-    marginRight: 8,
+    marginLeft: scale(16),
+    marginRight: scale(8),
   },
   multi: {
-    paddingBottom: 11,
+    paddingBottom: scale(11),
   },
-  textInput: {
-    // Base styles moved to textInputStyle in the component
-  },
+  textInput: {},
   errorText: {
-    marginTop: 4,
-    fontSize: 12,
+    marginTop: scale(4),
+    fontSize: scale.font(12),
     color: Colors.Red,
     fontFamily: 'Mulish-Regular',
   },

@@ -1,8 +1,8 @@
 import React from 'react';
-import { ColorValue, StyleSheet, Text, TextStyle } from 'react-native';
-import { Colors } from '@configs';
-import { ThemeContext, themes, useTheme } from '@configs/Theme';
-
+import {ColorValue, StyleSheet, Text, TextStyle} from 'react-native';
+import {Colors} from '@configs';
+import {ThemeContext, themes, useTheme} from '@configs/Theme';
+import scale from '@utils/scale';
 
 const FontSize = {
   H1: 30,
@@ -57,13 +57,13 @@ export default ({
   LogoColor,
   ...props
 }) => {
-  const { theme } = useTheme();
+  const {theme} = useTheme();
 
   let style = {};
   if (Array.isArray(_style)) {
-    style = { ...StyleSheet.flatten(_style) };
+    style = {...StyleSheet.flatten(_style)};
   } else {
-    style = { ..._style };
+    style = {..._style};
   }
 
   let fontStyle = 'Regular';
@@ -183,10 +183,11 @@ export default ({
             ? Colors.DarkJungleGreen
             : placeholder
             ? Colors.GrayBlue
-            : LogoColor ? Colors.LogoColor
+            : LogoColor
+            ? Colors.LogoColor
             : theme.text || color,
-          fontSize: textSize,
-          lineHeight: lineHeight,
+          fontSize: scale.font(textSize),
+          lineHeight: scale.font(lineHeight),
           textAlign: textAlign,
           marginBottom: marginBottom,
           marginLeft: marginLeft,
@@ -200,8 +201,7 @@ export default ({
         style,
       ]}
       numberOfLines={numberOfLines}
-      onPress={onPress}
-    >
+      onPress={onPress}>
       {_children || children}
     </Text>
   );

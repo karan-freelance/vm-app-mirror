@@ -1,3 +1,5 @@
+'use client';
+
 import {useState, useRef, useEffect} from 'react';
 import {
   View,
@@ -6,11 +8,13 @@ import {
   TouchableOpacity,
   Animated,
   Platform,
+  Modal,
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import {Colors} from '@configs';
 import Theme from '@style/Theme';
 import {useTheme} from '@configs/Theme';
+import scale from '@utils/scale';
 
 const FloatingTimePicker = ({
   value,
@@ -28,11 +32,25 @@ const FloatingTimePicker = ({
   iconLeft,
   iconPressLeft,
   marginTop,
+  defaultPeriod = 'AM',
   ...props
 }) => {
   const {theme} = useTheme();
   const [isFocused, setIsFocused] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
+  const [tempTime, setTempTime] = useState(() => {
+    if (value) {
+      return new Date(`2000-01-01T${value}:00`);
+    } else if (defaultPeriod === 'PM') {
+      // Default to 12:00 PM (noon) for PM period
+      const date = new Date();
+      date.setHours(12, 0, 0, 0);
+      return date;
+    } else {
+      // Default to current time for AM period
+      return new Date();
+    }
+  });
   const animatedValue = useRef(new Animated.Value(value ? 1 : 0)).current;
 
   // Use the provided backgroundColor or fall back to theme background
@@ -48,6 +66,18 @@ const FloatingTimePicker = ({
   }, [isFocused, value, animatedValue]);
 
   useEffect(() => {
+    // Update tempTime when value prop changes
+    if (value) {
+      setTempTime(new Date(`2000-01-01T${value}:00`));
+    } else if (defaultPeriod === 'PM' && !showTimePicker) {
+      // Update to PM default only if not currently showing picker
+      const date = new Date();
+      date.setHours(12, 0, 0, 0);
+      setTempTime(date);
+    }
+  }, [value, defaultPeriod]);
+
+  useEffect(() => {
     // Update animation when value changes
     if (value) {
       Animated.timing(animatedValue, {
@@ -61,12 +91,14 @@ const FloatingTimePicker = ({
   // Platform-specific position adjustments
   const labelPosition = animatedValue.interpolate({
     inputRange: [0, 1],
-    outputRange: Platform.OS === 'ios' ? [16, -9] : [16, -9],
+    // outputRange: Platform.OS === 'ios' ? [16, -9] : [16, -9],
+    outputRange:
+      Platform.OS === 'ios' ? [scale(12), scale(-9)] : [scale(12), scale(-9)],
   });
 
   const labelSize = animatedValue.interpolate({
     inputRange: [0, 1],
-    outputRange: [16, 12],
+    outputRange: [scale.font(16), scale.font(12)],
   });
 
   // Fixed color handling - no interpolation for colors
@@ -84,30 +116,54 @@ const FloatingTimePicker = ({
 
   const handlePress = () => {
     setIsFocused(true);
+    if (value) {
+      setTempTime(new Date(`2000-01-01T${value}:00`));
+    } else if (defaultPeriod === 'PM') {
+      const date = new Date();
+      date.setHours(12, 0, 0, 0);
+      setTempTime(date);
+    } else {
+      setTempTime(new Date());
+    }
     setShowTimePicker(true);
   };
 
   const handleTimeChange = (event, selectedTime) => {
-    setShowTimePicker(Platform.OS === 'ios');
-    setIsFocused(Platform.OS === 'ios');
-
-    if (event.type === 'dismissed') {
+    if (Platform.OS === 'ios') {
+      // On iOS, just update the temp time without closing the picker
+      if (selectedTime) {
+        setTempTime(selectedTime);
+      }
+    } else {
+      // On Android, close the picker and update the time
+      setShowTimePicker(false);
       setIsFocused(false);
-      return;
-    }
 
-    if (selectedTime) {
-      const hours = selectedTime.getHours();
-      const minutes = selectedTime.getMinutes();
-      const formattedHours = hours < 10 ? `0${hours}` : hours;
-      const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
-      const timeString = `${formattedHours}:${formattedMinutes}`;
-      onChangeTime(timeString);
-
-      if (Platform.OS !== 'ios') {
-        setIsFocused(false);
+      if (event.type !== 'dismissed' && selectedTime) {
+        const hours = selectedTime.getHours();
+        const minutes = selectedTime.getMinutes();
+        const formattedHours = hours < 10 ? `0${hours}` : hours;
+        const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
+        const timeString = `${formattedHours}:${formattedMinutes}`;
+        onChangeTime(timeString);
       }
     }
+  };
+
+  const handleIOSConfirm = () => {
+    const hours = tempTime.getHours();
+    const minutes = tempTime.getMinutes();
+    const formattedHours = hours < 10 ? `0${hours}` : hours;
+    const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
+    const timeString = `${formattedHours}:${formattedMinutes}`;
+    onChangeTime(timeString);
+    setShowTimePicker(false);
+    setIsFocused(false);
+  };
+
+  const handleIOSCancel = () => {
+    setShowTimePicker(false);
+    setIsFocused(false);
   };
 
   const formatTimeForDisplay = timeString => {
@@ -126,8 +182,46 @@ const FloatingTimePicker = ({
 
   // Default clock icon (simple text-based fallback)
   const defaultClockIcon = (
-    <Text style={{fontSize: 18, color: Colors.GrayBlue}}>🕒</Text>
+    <Text style={{fontSize: scale.font(18), color: Colors.GrayBlue}}>🕒</Text>
   );
+
+  // Render iOS time picker as a modal
+  const renderIOSTimePicker = () => {
+    if (!showTimePicker || Platform.OS !== 'ios') return null;
+
+    return (
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={showTimePicker}
+        onRequestClose={handleIOSCancel}>
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <TouchableOpacity
+                onPress={handleIOSCancel}
+                style={styles.modalButton}>
+                <Text style={styles.cancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={handleIOSConfirm}
+                style={styles.modalButton}>
+                <Text style={styles.confirmText}>Confirm</Text>
+              </TouchableOpacity>
+            </View>
+            <DateTimePicker
+              value={tempTime}
+              mode="time"
+              is24Hour={false}
+              display="spinner"
+              onChange={handleTimeChange}
+              style={styles.iosPicker}
+            />
+          </View>
+        </View>
+      </Modal>
+    );
+  };
 
   return (
     <View style={[styles.container, {marginTop}, style]}>
@@ -151,7 +245,7 @@ const FloatingTimePicker = ({
               // iOS-specific label container adjustments
               ...Platform.select({
                 ios: {
-                  left: 10,
+                  left: scale(10),
                 },
               }),
             },
@@ -166,10 +260,10 @@ const FloatingTimePicker = ({
                 // iOS-specific label padding
                 ...Platform.select({
                   ios: {
-                    paddingHorizontal: 5,
+                    paddingHorizontal: scale(5),
                   },
                   android: {
-                    paddingHorizontal: 4,
+                    paddingHorizontal: scale(4),
                   },
                 }),
               },
@@ -193,7 +287,7 @@ const FloatingTimePicker = ({
               styles.valueText,
               {
                 color: value ? theme.text : Colors.GrayBlue,
-                paddingLeft: isShowIconLeft ? 0 : 16,
+                paddingLeft: isShowIconLeft ? scale(0) : scale(16),
               },
             ]}>
             {value ? formatTimeForDisplay(value) : ''}
@@ -209,12 +303,16 @@ const FloatingTimePicker = ({
 
       {errorMessage && <Text style={styles.errorText}>{errorMessage}</Text>}
 
-      {showTimePicker && (
+      {/* Render iOS time picker as modal */}
+      {renderIOSTimePicker()}
+
+      {/* Render Android time picker inline */}
+      {showTimePicker && Platform.OS === 'android' && (
         <DateTimePicker
-          value={value ? new Date(`2000-01-01T${value}:00`) : new Date()}
+          value={tempTime}
           mode="time"
           is24Hour={false}
-          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+          display="default"
           onChange={handleTimeChange}
         />
       )}
@@ -227,18 +325,18 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   inputContainer: {
-    height: 56,
+    height: scale(46),
     justifyContent: 'center',
-    borderRadius: 8,
+    borderRadius: scale(8),
     borderWidth: 1,
     ...Theme.flexRow,
-    paddingRight: 16,
+    paddingRight: scale(16),
     paddingLeft: 0,
   },
   labelContainer: {
     position: 'absolute',
-    left: 12,
-    paddingHorizontal: 4,
+    left: scale(12),
+    paddingHorizontal: scale(4),
     backgroundColor: 'transparent',
   },
   label: {
@@ -246,31 +344,68 @@ const styles = StyleSheet.create({
   },
   valueContainer: {
     flex: 1,
-    height: 56,
+    height: scale(46),
     justifyContent: 'center',
   },
   valueText: {
-    fontSize: 15,
+    fontSize: scale.font(15),
     fontFamily: 'Mulish-SemiBold',
-    paddingTop: 8,
+    paddingTop: scale(6),
+    paddingBottom: scale(6),
   },
   iconView: {
-    width: 24,
-    height: 24,
+    width: scale(24),
+    height: scale(24),
     ...Theme.center,
   },
   iconLeftView: {
-    width: 24,
-    height: 24,
+    width: scale(24),
+    height: scale(24),
     ...Theme.center,
-    marginLeft: 16,
-    marginRight: 8,
+    marginLeft: scale(16),
+    marginRight: scale(8),
   },
   errorText: {
-    marginTop: 4,
-    fontSize: 12,
+    marginTop: scale(4),
+    fontSize: scale.font(12),
     color: Colors.Red,
     fontFamily: 'Mulish-Regular',
+  },
+  // iOS Modal styles
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    borderTopLeftRadius: scale(12),
+    borderTopRightRadius: scale(12),
+    paddingBottom: scale(20),
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: scale(16),
+    borderBottomWidth: 1,
+    borderBottomColor: '#EEEEEE',
+  },
+  modalButton: {
+    paddingHorizontal: scale(12),
+    paddingVertical: scale(8),
+  },
+  cancelText: {
+    color: Colors.GrayBlue,
+    fontSize: scale.font(16),
+    fontFamily: 'Mulish-SemiBold',
+  },
+  confirmText: {
+    color: Colors.LogoColor || '#007AFF',
+    fontSize: scale.font(16),
+    fontFamily: 'Mulish-SemiBold',
+  },
+  iosPicker: {
+    height: scale(200),
   },
 });
 

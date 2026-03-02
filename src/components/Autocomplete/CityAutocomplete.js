@@ -12,19 +12,24 @@ import Text from '@components/Text';
 import Theme from '@style/Theme';
 import api from '@configs/api';
 import FloatingInputApp from '@components/FloatingInputApp';
+import Colors from '@configs/Colors';
+import scale from '@utils/scale';
 
 const CityAutocomplete = ({
   title,
   marginTop = 0,
-  value,
+  value = '',
   onSelectCity,
   errorMessage,
+  editable = true,
 }) => {
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
-
+  useEffect(() => {
+    setQuery(value || '');
+  }, [value]);
   useEffect(() => {
     const fetchCitySuggestions = async () => {
       if (query.length < 2) {
@@ -46,7 +51,7 @@ const CityAutocomplete = ({
     const debounceTimer = setTimeout(() => {
       fetchCitySuggestions();
     }, 300);
-
+    // console.log('Fetching suggestions for:', query);
     return () => clearTimeout(debounceTimer);
   }, [query]);
 
@@ -130,9 +135,10 @@ const CityAutocomplete = ({
           setShowSuggestions(true);
         }}
         placeholder="City"
-        onFocus={() => setShowSuggestions(true)}
+        onFocus={() => editable && setShowSuggestions(true)}
         autoCorrect={false}
         autoCapitalize="words"
+        editable={editable}
       />
       {/* <TextInput
         style={styles.input}
@@ -147,11 +153,7 @@ const CityAutocomplete = ({
         autoCapitalize="words"
       /> */}
 
-      {errorMessage ? (
-        <Text size={12} color={Theme.colors.red} marginTop={8}>
-          {errorMessage}
-        </Text>
-      ) : null}
+      {errorMessage && <Text style={styles.errorText}>{errorMessage}</Text>}
 
       {renderSuggestions()}
 
@@ -228,6 +230,12 @@ const styles = StyleSheet.create({
   loadingContainer: {
     padding: 12,
     alignItems: 'center',
+  },
+  errorText: {
+    marginTop: scale(4),
+    fontSize: scale.font(12),
+    color: Colors.Red,
+    fontFamily: 'Mulish-Regular',
   },
 });
 

@@ -2,10 +2,10 @@
 
 import {memo} from 'react';
 import {TouchableOpacity, StyleSheet} from 'react-native';
-import Text from '../Text';
 import FloatingDropdown from '@components/FloatingDropdown';
 import {Colors} from '../../configs';
 import {useTheme} from '@configs/Theme';
+import scale from '@utils/scale';
 
 const FloatingDropdownApp = memo(
   ({
@@ -27,6 +27,10 @@ const FloatingDropdownApp = memo(
     backgroundColor,
     styleInput,
     errorMessage,
+    hideDefaultIcon,
+    disabled = false,
+    maxHeight = 250,
+    testID,
   }) => {
     const {theme} = useTheme();
 
@@ -36,12 +40,8 @@ const FloatingDropdownApp = memo(
     return (
       <TouchableOpacity
         style={[styles.container, styleView, {marginTop: marginTop}]}
-        activeOpacity={1}>
-        {/* {title && (
-          <Text type="H6" semiBold style={styles.title}>
-            {title}
-          </Text>
-        )} */}
+        activeOpacity={1}
+        disabled={disabled}>
         <FloatingDropdown
           data={data}
           selectedValue={selectedValue}
@@ -56,6 +56,10 @@ const FloatingDropdownApp = memo(
           iconPressLeft={iconPressLeft}
           borderColor={borderColor}
           backgroundColor={bgColor}
+          hideDefaultIcon={hideDefaultIcon}
+          disabled={disabled}
+          maxHeight={maxHeight}
+          testID={testID}
           style={[styles.input, style]}
         />
       </TouchableOpacity>
@@ -68,7 +72,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   title: {
-    marginBottom: 8,
+    marginBottom: scale(8),
   },
   input: {
     marginTop: 0,

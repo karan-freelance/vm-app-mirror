@@ -1,5 +1,5 @@
 import Colors from './Colors.js';
-import React, { useContext } from 'react';
+import React, {useContext} from 'react';
 
 export const themes = {
   dark: {
@@ -42,7 +42,7 @@ export const ThemeContext = React.createContext({
 });
 
 export const useTheme = () => {
-  const { theme, toggleTheme } = useContext(ThemeContext);
+  const {theme, toggleTheme} = useContext(ThemeContext);
   return {
     theme,
     toggleTheme,

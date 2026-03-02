@@ -1,6 +1,8 @@
 import Routes from './Routes';
 import Colors from './Colors';
 import Constants from './Const';
-const BaseURL = 'http://apidev.ayushmanager.com/';
-// const BaseURL = 'http://192.168.1.5/vm-backend/';
+// const BaseURL = 'https://api.vaidyamanager.com/';
+const BaseURL = __DEV__
+  ? 'http://192.168.1.2/vm-backend/'
+  : 'https://api.vaidyamanager.com/';
 export {Routes, Colors, Constants, BaseURL};

@@ -3,13 +3,86 @@
   "reactNativePath": "C:\\Android\\vaidyamanager\\node_modules\\react-native",
   "reactNativeVersion": "0.76",
   "dependencies": {
+    "@code-push-next/react-native-code-push": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\@code-push-next\\react-native-code-push",
+      "name": "@code-push-next/react-native-code-push",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\@code-push-next\\react-native-code-push\\CodePush.podspec",
+          "version": "10.4.0",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\@code-push-next\\react-native-code-push\\android\\app",
+          "packageImportPath": "import com.microsoft.codepush.react.CodePush;",
+          "packageInstance": "CodePush.getInstance(getResources().getString(R.string.CodePushDeploymentKey), getApplicationContext(), BuildConfig.DEBUG)",
+          "buildTypes": [],
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/@code-push-next/react-native-code-push/android/app/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
+    "@react-native-async-storage/async-storage": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\@react-native-async-storage\\async-storage",
+      "name": "@react-native-async-storage/async-storage",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\@react-native-async-storage\\async-storage\\RNCAsyncStorage.podspec",
+          "version": "2.2.0",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\@react-native-async-storage\\async-storage\\android",
+          "packageImportPath": "import com.reactnativecommunity.asyncstorage.AsyncStoragePackage;",
+          "packageInstance": "new AsyncStoragePackage()",
+          "buildTypes": [],
+          "libraryName": "rnasyncstorage",
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/@react-native-async-storage/async-storage/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
+    "@react-native-community/checkbox": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\@react-native-community\\checkbox",
+      "name": "@react-native-community/checkbox",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\@react-native-community\\checkbox\\RNCCheckbox.podspec",
+          "version": "0.5.17",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\@react-native-community\\checkbox\\android",
+          "packageImportPath": "import com.reactnativecommunity.checkbox.ReactCheckBoxPackage;",
+          "packageInstance": "new ReactCheckBoxPackage()",
+          "buildTypes": [],
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/@react-native-community/checkbox/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
     "@react-native-community/datetimepicker": {
       "root": "C:\\Android\\vaidyamanager\\node_modules\\@react-native-community\\datetimepicker",
       "name": "@react-native-community/datetimepicker",
       "platforms": {
         "ios": {
           "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\@react-native-community\\datetimepicker\\RNDateTimePicker.podspec",
-          "version": "8.2.0",
+          "version": "8.3.0",
           "configurations": [],
           "scriptPhases": []
         },
@@ -28,13 +101,238 @@
         }
       }
     },
+    "@react-native-google-signin/google-signin": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\@react-native-google-signin\\google-signin",
+      "name": "@react-native-google-signin/google-signin",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\@react-native-google-signin\\google-signin\\RNGoogleSignin.podspec",
+          "version": "16.0.0",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\@react-native-google-signin\\google-signin\\android",
+          "packageImportPath": "import com.reactnativegooglesignin.RNGoogleSigninPackage;",
+          "packageInstance": "new RNGoogleSigninPackage()",
+          "buildTypes": [],
+          "libraryName": "RNGoogleSignInCGen",
+          "componentDescriptors": [
+            "RNGoogleSigninButtonComponentDescriptor"
+          ],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/@react-native-google-signin/google-signin/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
+    "@react-native-masked-view/masked-view": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\@react-native-masked-view\\masked-view",
+      "name": "@react-native-masked-view/masked-view",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\@react-native-masked-view\\masked-view\\RNCMaskedView.podspec",
+          "version": "0.3.2",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\@react-native-masked-view\\masked-view\\android",
+          "packageImportPath": "import org.reactnative.maskedview.RNCMaskedViewPackage;",
+          "packageInstance": "new RNCMaskedViewPackage()",
+          "buildTypes": [],
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/@react-native-masked-view/masked-view/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
+    "@react-native-picker/picker": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\@react-native-picker\\picker",
+      "name": "@react-native-picker/picker",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\@react-native-picker\\picker\\RNCPicker.podspec",
+          "version": "2.11.0",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\@react-native-picker\\picker\\android",
+          "packageImportPath": "import com.reactnativecommunity.picker.RNCPickerPackage;",
+          "packageInstance": "new RNCPickerPackage()",
+          "buildTypes": [],
+          "libraryName": "rnpicker",
+          "componentDescriptors": [
+            "RNCAndroidDialogPickerComponentDescriptor",
+            "RNCAndroidDropdownPickerComponentDescriptor"
+          ],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/@react-native-picker/picker/android/src/main/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
+    "react-native-audio-record": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-audio-record",
+      "name": "react-native-audio-record",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-audio-record\\RNAudioRecord.podspec",
+          "version": "0.2.2",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\react-native-audio-record\\android",
+          "packageImportPath": "import com.goodatlas.audiorecord.RNAudioRecordPackage;",
+          "packageInstance": "new RNAudioRecordPackage()",
+          "buildTypes": [],
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/react-native-audio-record/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
+    "react-native-blob-util": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-blob-util",
+      "name": "react-native-blob-util",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-blob-util\\react-native-blob-util.podspec",
+          "version": "0.24.4",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\react-native-blob-util\\android",
+          "packageImportPath": "import com.ReactNativeBlobUtil.ReactNativeBlobUtilPackage;",
+          "packageInstance": "new ReactNativeBlobUtilPackage()",
+          "buildTypes": [],
+          "libraryName": "ReactNativeBlobUtilSpec",
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/react-native-blob-util/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
+    "react-native-device-info": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-device-info",
+      "name": "react-native-device-info",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-device-info\\RNDeviceInfo.podspec",
+          "version": "14.1.1",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\react-native-device-info\\android",
+          "packageImportPath": "import com.learnium.RNDeviceInfo.RNDeviceInfo;",
+          "packageInstance": "new RNDeviceInfo()",
+          "buildTypes": [],
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/react-native-device-info/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
+    "react-native-document-picker": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-document-picker",
+      "name": "react-native-document-picker",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-document-picker\\react-native-document-picker.podspec",
+          "version": "9.3.1",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\react-native-document-picker\\android",
+          "packageImportPath": "import com.reactnativedocumentpicker.RNDocumentPickerPackage;",
+          "packageInstance": "new RNDocumentPickerPackage()",
+          "buildTypes": [],
+          "libraryName": "rndocumentpicker",
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/react-native-document-picker/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
+    "react-native-file-viewer": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-file-viewer",
+      "name": "react-native-file-viewer",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-file-viewer\\RNFileViewer.podspec",
+          "version": "2.1.5",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\react-native-file-viewer\\android",
+          "packageImportPath": "import com.vinzscam.reactnativefileviewer.RNFileViewerPackage;",
+          "packageInstance": "new RNFileViewerPackage()",
+          "buildTypes": [],
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/react-native-file-viewer/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
+    "react-native-fs": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-fs",
+      "name": "react-native-fs",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-fs\\RNFS.podspec",
+          "version": "2.20.0",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\react-native-fs\\android",
+          "packageImportPath": "import com.rnfs.RNFSPackage;",
+          "packageInstance": "new RNFSPackage()",
+          "buildTypes": [],
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/react-native-fs/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
     "react-native-gesture-handler": {
       "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-gesture-handler",
       "name": "react-native-gesture-handler",
       "platforms": {
         "ios": {
           "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-gesture-handler\\RNGestureHandler.podspec",
-          "version": "2.20.2",
+          "version": "2.27.1",
           "configurations": [],
           "scriptPhases": []
         },
@@ -49,6 +347,31 @@
             "RNGestureHandlerRootViewComponentDescriptor"
           ],
           "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/react-native-gesture-handler/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
+    "react-native-image-picker": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-image-picker",
+      "name": "react-native-image-picker",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-image-picker\\react-native-image-picker.podspec",
+          "version": "7.2.3",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\react-native-image-picker\\android",
+          "packageImportPath": "import com.imagepicker.ImagePickerPackage;",
+          "packageInstance": "new ImagePickerPackage()",
+          "buildTypes": [],
+          "libraryName": "RNImagePickerSpec",
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/react-native-image-picker/android/build/generated/source/codegen/jni/CMakeLists.txt",
           "cxxModuleCMakeListsModuleName": null,
           "cxxModuleCMakeListsPath": null,
           "cxxModuleHeaderName": null,
@@ -86,7 +409,7 @@
       "platforms": {
         "ios": {
           "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-maps\\react-native-maps.podspec",
-          "version": "1.18.2",
+          "version": "1.20.1",
           "configurations": [],
           "scriptPhases": []
         },
@@ -104,13 +427,88 @@
         }
       }
     },
+    "react-native-otp-verify": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-otp-verify",
+      "name": "react-native-otp-verify",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-otp-verify\\react-native-otp-verify.podspec",
+          "version": "1.1.8",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\react-native-otp-verify\\android",
+          "packageImportPath": "import com.faizal.OtpVerify.OtpVerifyPackage;",
+          "packageInstance": "new OtpVerifyPackage()",
+          "buildTypes": [],
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/react-native-otp-verify/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
+    "react-native-pdf": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-pdf",
+      "name": "react-native-pdf",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-pdf\\react-native-pdf.podspec",
+          "version": "7.0.3",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\react-native-pdf\\android",
+          "packageImportPath": "import org.wonday.pdf.RNPDFPackage;",
+          "packageInstance": "new RNPDFPackage()",
+          "buildTypes": [],
+          "libraryName": "rnpdf",
+          "componentDescriptors": [
+            "RNPDFPdfViewComponentDescriptor"
+          ],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/react-native-pdf/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
+    "react-native-razorpay": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-razorpay",
+      "name": "react-native-razorpay",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-razorpay\\react-native-razorpay.podspec",
+          "version": "2.3.0",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\react-native-razorpay\\android",
+          "packageImportPath": "import com.razorpay.rn.RazorpayPackage;",
+          "packageInstance": "new RazorpayPackage()",
+          "buildTypes": [],
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/react-native-razorpay/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
     "react-native-reanimated": {
       "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-reanimated",
       "name": "react-native-reanimated",
       "platforms": {
         "ios": {
           "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-reanimated\\RNReanimated.podspec",
-          "version": "3.16.1",
+          "version": "3.17.1",
           "configurations": [],
           "scriptPhases": []
         },
@@ -129,13 +527,50 @@
         }
       }
     },
+    "react-native-render-html": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-render-html",
+      "name": "react-native-render-html",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-render-html\\react-native-render-html.podspec",
+          "version": "6.3.4",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": null
+      }
+    },
+    "react-native-restart": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-restart",
+      "name": "react-native-restart",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-restart\\react-native-restart.podspec",
+          "version": "0.0.27",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\react-native-restart\\android",
+          "packageImportPath": "import com.reactnativerestart.RestartPackage;",
+          "packageInstance": "new RestartPackage()",
+          "buildTypes": [],
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/react-native-restart/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
     "react-native-safe-area-context": {
       "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-safe-area-context",
       "name": "react-native-safe-area-context",
       "platforms": {
         "ios": {
           "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-safe-area-context\\react-native-safe-area-context.podspec",
-          "version": "4.14.0",
+          "version": "4.14.1",
           "configurations": [],
           "scriptPhases": []
         },
@@ -163,7 +598,7 @@
       "platforms": {
         "ios": {
           "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-screens\\RNScreens.podspec",
-          "version": "4.0.0",
+          "version": "4.9.2",
           "configurations": [],
           "scriptPhases": []
         },
@@ -194,13 +629,63 @@
         }
       }
     },
+    "react-native-share": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-share",
+      "name": "react-native-share",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-share\\RNShare.podspec",
+          "version": "12.2.1",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\react-native-share\\android",
+          "packageImportPath": "import cl.json.RNSharePackage;",
+          "packageInstance": "new RNSharePackage()",
+          "buildTypes": [],
+          "libraryName": "RNShareSpec",
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/react-native-share/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
+    "react-native-sound": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-sound",
+      "name": "react-native-sound",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-sound\\RNSound.podspec",
+          "version": "0.12.0",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\react-native-sound\\android",
+          "packageImportPath": "import com.zmxv.RNSound.SoundPackage;",
+          "packageInstance": "new SoundPackage()",
+          "buildTypes": [],
+          "libraryName": "RNSoundSpec",
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/react-native-sound/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
     "react-native-svg": {
       "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-svg",
       "name": "react-native-svg",
       "platforms": {
         "ios": {
           "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-svg\\RNSVG.podspec",
-          "version": "15.8.0",
+          "version": "15.11.2",
           "configurations": [],
           "scriptPhases": []
         },
@@ -216,6 +701,7 @@
             "RNSVGDefsComponentDescriptor",
             "RNSVGFeBlendComponentDescriptor",
             "RNSVGFeColorMatrixComponentDescriptor",
+            "RNSVGFeCompositeComponentDescriptor",
             "RNSVGFeFloodComponentDescriptor",
             "RNSVGFeGaussianBlurComponentDescriptor",
             "RNSVGFeMergeComponentDescriptor",
@@ -248,13 +734,38 @@
         }
       }
     },
+    "react-native-vector-icons": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-vector-icons",
+      "name": "react-native-vector-icons",
+      "platforms": {
+        "ios": {
+          "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-vector-icons\\RNVectorIcons.podspec",
+          "version": "10.2.0",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\react-native-vector-icons\\android",
+          "packageImportPath": "import com.oblador.vectoricons.VectorIconsPackage;",
+          "packageInstance": "new VectorIconsPackage()",
+          "buildTypes": [],
+          "libraryName": "RNVectorIconsSpec",
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/react-native-vector-icons/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
     "react-native-webview": {
       "root": "C:\\Android\\vaidyamanager\\node_modules\\react-native-webview",
       "name": "react-native-webview",
       "platforms": {
         "ios": {
           "podspecPath": "C:\\Android\\vaidyamanager\\node_modules\\react-native-webview\\react-native-webview.podspec",
-          "version": "13.12.3",
+          "version": "13.13.5",
           "configurations": [],
           "scriptPhases": []
         },
@@ -268,6 +779,25 @@
             "RNCWebViewComponentDescriptor"
           ],
           "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/react-native-webview/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
+    "sp-react-native-in-app-updates": {
+      "root": "C:\\Android\\vaidyamanager\\node_modules\\sp-react-native-in-app-updates",
+      "name": "sp-react-native-in-app-updates",
+      "platforms": {
+        "ios": null,
+        "android": {
+          "sourceDir": "C:\\Android\\vaidyamanager\\node_modules\\sp-react-native-in-app-updates\\android",
+          "packageImportPath": "import com.sudoplz.rninappupdates.SpReactNativeInAppUpdatesPackage;",
+          "packageInstance": "new SpReactNativeInAppUpdatesPackage()",
+          "buildTypes": [],
+          "componentDescriptors": [],
+          "cmakeListsPath": "C:/Android/vaidyamanager/node_modules/sp-react-native-in-app-updates/android/build/generated/source/codegen/jni/CMakeLists.txt",
           "cxxModuleCMakeListsModuleName": null,
           "cxxModuleCMakeListsPath": null,
           "cxxModuleHeaderName": null,
@@ -718,23 +1248,24 @@
     "android": {}
   },
   "assets": [
-    "./assets/fonts"
+    "./assets/fonts",
+    "./node_modules/react-native-vector-icons/Fonts"
   ],
   "project": {
     "ios": {
       "sourceDir": "C:\\Android\\vaidyamanager\\ios",
       "xcodeProject": {
-        "name": "vaidyamanager.xcodeproj",
+        "name": "vaidyamanager.xcworkspace",
         "path": ".",
-        "isWorkspace": false
+        "isWorkspace": true
       },
       "assets": []
     },
     "android": {
       "sourceDir": "C:\\Android\\vaidyamanager\\android",
       "appName": "app",
-      "packageName": "com.vaidyamanager",
-      "applicationId": "com.vaidyamanager",
+      "packageName": "com.vaidyamanager.app",
+      "applicationId": "com.vaidyamanager.app",
       "mainActivity": ".MainActivity",
       "assets": []
     }

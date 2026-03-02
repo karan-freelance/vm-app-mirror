@@ -1,5 +1,14 @@
-import React, {useCallback, useEffect, useState} from 'react';
-import {View, StyleSheet, ScrollView, TouchableOpacity} from 'react-native';
+'use client';
+
+import {useCallback, useEffect, useState} from 'react';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Platform,
+  Text as RNText,
+} from 'react-native';
 import Text from '@components/Text';
 import {Colors} from '@configs';
 import ButtonLinear from '@components/Buttons/ButtonLinear';
@@ -24,7 +33,8 @@ const SignupAddonItems = ({route}) => {
   const [IsYearly, setIsYearly] = useState(false);
   const [categorizedAddons, setCategorizedAddons] = useState({});
 
-  const is_number = value => !isNaN(parseFloat(value)) && isFinite(value);
+  const is_number = value =>
+    !isNaN(Number.parseFloat(value)) && isFinite(value);
 
   // Function to categorize addons
   const categorizeAddons = items => {
@@ -159,6 +169,7 @@ const SignupAddonItems = ({route}) => {
     return Number(addonTotal) + Number(planAmount);
   };
 
+  // Updated renderAddonCard function with platform-specific styling
   const renderAddonCard = item => (
     <View key={item.id} style={styles.addonCard}>
       <View style={styles.cardContent}>
@@ -174,27 +185,49 @@ const SignupAddonItems = ({route}) => {
       </View>
 
       {visibleAddonIds.includes(item.id) ? (
-        // Show Quantity Controls
+        // Updated Quantity Controls with platform-specific styling
         <View style={styles.quantityControl}>
-          <ButtonLinear
-            white
-            size={scale(18)}
-            color={Colors.Green}
-            title="-"
-            style={styles.quantityButton}
-            onPress={() => updateQuantity(item.id, -1)}
-          />
+          {Platform.OS === 'ios' ? (
+            // iOS-specific controls
+            <TouchableOpacity
+              style={styles.iosQuantityButton}
+              onPress={() => updateQuantity(item.id, -1)}>
+              <RNText style={styles.iosButtonText}>-</RNText>
+            </TouchableOpacity>
+          ) : (
+            // Android controls (original)
+            <ButtonLinear
+              white
+              size={scale(18)}
+              color={Colors.Green}
+              title="-"
+              style={styles.quantityButton}
+              onPress={() => updateQuantity(item.id, -1)}
+            />
+          )}
+
           <Text size={scale(16)} style={styles.quantityText}>
             {item.qty}
           </Text>
-          <ButtonLinear
-            white
-            onPress={() => updateQuantity(item.id, 1)}
-            size={scale(18)}
-            color={Colors.Green}
-            title="+"
-            style={styles.quantityButton}
-          />
+
+          {Platform.OS === 'ios' ? (
+            // iOS-specific controls
+            <TouchableOpacity
+              style={styles.iosQuantityButton}
+              onPress={() => updateQuantity(item.id, 1)}>
+              <RNText style={styles.iosButtonText}>+</RNText>
+            </TouchableOpacity>
+          ) : (
+            // Android controls (original)
+            <ButtonLinear
+              white
+              onPress={() => updateQuantity(item.id, 1)}
+              size={scale(18)}
+              color={Colors.Green}
+              title="+"
+              style={styles.quantityButton}
+            />
+          )}
         </View>
       ) : (
         // Show Add Button
@@ -345,6 +378,25 @@ const styles = StyleSheet.create({
   quantityButton: {
     paddingHorizontal: scale(8),
     minWidth: scale(30),
+  },
+  // iOS-specific button styles
+  iosQuantityButton: {
+    backgroundColor: Colors.LogoColor,
+    width: scale(45),
+    height: scale(45),
+    borderRadius: scale(8),
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: Colors.Black,
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+  },
+  iosButtonText: {
+    color: Colors.White,
+    fontSize: scale(20),
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
   quantityText: {
     paddingHorizontal: scale(10),

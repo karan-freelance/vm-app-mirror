@@ -2,8 +2,15 @@ import {getStorageData} from '@configs/authToken';
 import api from '@configs/api';
 import Colors from '@configs/Colors';
 import {name as AppName} from '../../app.json';
-const RAZORPAY_KEY_ID = 'rzp_test_U8hzMcHbrGaPpu';
-const RAZORPAY_KEY_SECRET = 'Adaa7CErTcixMNJfjUp37YIR';
+let RAZORPAY_KEY_ID = '';
+let RAZORPAY_KEY_SECRET = '';
+if (__DEV__) {
+  RAZORPAY_KEY_ID = 'rzp_test_msSkYx7aHZfVPq';
+  RAZORPAY_KEY_SECRET = 'n8KPyvfmOnmNtYqENlxVuVe6';
+} else {
+  RAZORPAY_KEY_ID = 'rzp_live_dNcodO2jBO4sUN';
+  RAZORPAY_KEY_SECRET = '2ATKpQlo9xWVZuk9HSgqW2vv';
+}
 
 export const createRazorpayOrder = async (amount, currency = 'INR') => {
   try {
@@ -67,7 +74,7 @@ export const calculateTotalPaymentAmount = async () => {
       0,
     );
 
-    const totalAmount = (Number(addonTotal) + Number(finalPrice)) * 100;
+    const totalAmount = Number(addonTotal) + Number(finalPrice);
     return totalAmount;
   } catch (error) {
     console.error('Error calculating payment amount:', error);

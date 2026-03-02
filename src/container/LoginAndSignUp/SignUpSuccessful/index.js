@@ -8,12 +8,14 @@ import ButtonLinear from '@components/Buttons/ButtonLinear';
 import {useNavigation} from '@react-navigation/native';
 import Layout from '@components/Layout/Layout';
 import Container from '@components/Layout/Container';
+import RNRestart from 'react-native-restart';
 
 const SignUpSuccessful = memo(props => {
   const {navigate} = useNavigation();
   const onPressFillProfile = useCallback(() => {
-    navigate(Routes.MainTab);
-  }, [navigate]);
+    // navigate(Routes.MainTab);
+    RNRestart.Restart();
+  }, [RNRestart]);
 
   return (
     <Container style={styles.container}>

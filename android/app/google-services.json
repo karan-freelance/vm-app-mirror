@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1081141232818",
+    "project_id": "ayushmanager-7758a",
+    "storage_bucket": "ayushmanager-7758a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1081141232818:android:63f57835a2cc101eb9f5ab",
+        "android_client_info": {
+          "package_name": "com.vaidyamanager.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAYkbp9eXcaRdarDyTYTmVZKepcKwPk1wA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

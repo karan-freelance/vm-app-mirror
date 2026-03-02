@@ -5,15 +5,15 @@ import {Colors} from '@configs';
 
 const LoadingContext = createContext();
 
-export const LoadingProvider = ({children}) => {
-  const [loading, setLoading] = useState(false);
+export const LoadingProvider = ({children, initialLoading = false}) => {
+  const [loading, setLoading] = useState(initialLoading);
 
   return (
     <LoadingContext.Provider value={{loading, setLoading}}>
       {children}
       {loading && (
         <View style={styles.overlay}>
-          <ActivityIndicator size="large" color={Colors.BlueCrayola} />
+          <ActivityIndicator size="large" color={Colors.primary} />
         </View>
       )}
     </LoadingContext.Provider>

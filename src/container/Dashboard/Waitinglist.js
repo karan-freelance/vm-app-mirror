@@ -13,12 +13,17 @@ const Waitinglist = memo(props => {
   const {navigate} = useNavigation();
 
   // Action Menu options
-  const onPressItem = useCallback(
-    item => {
-      console.log('item', item);      
-    },
+  /*const onPressItem = useCallback(
+    // item => {
+    //   console.log('item', item);      
+    // },
+    navigate(Routes.prescription);
     [navigate],
-  );
+  );*/
+
+  const onPressItem = useCallback(() => {
+    navigate(Routes.prescription);
+  }, [navigate]);
 
   const actionMenu = item => [
     {

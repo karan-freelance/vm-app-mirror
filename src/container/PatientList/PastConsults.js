@@ -154,12 +154,16 @@ const PastConsults = memo(props => {
             paddingTop: 20,
             paddingHorizontal: 24,
           }}>
-          <View style={Theme.paddingBottom}>            
+          <View style={Theme.paddingBottom}>
             <InputApp
-              title={'Search Patient'}              
+              title={'Search Patient'}
               styleView={Theme.flexOne}
               icon={
-                <FontAwesome name="search" size={24} color={Colors.GrayBlue} />
+                <FontAwesome
+                  name="search"
+                  size={scale.font(24)}
+                  color={Colors.GrayBlue}
+                />
               }
               isShowIcon
             />

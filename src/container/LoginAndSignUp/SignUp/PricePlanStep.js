@@ -35,15 +35,17 @@ const PricePlanStep = () => {
       await saveStorageData('isYearly', isYearly ? 1 : 0);
 
       // Save selected features if any
+      let selectedFeatures = null;
       if (
         planDetails &&
         planDetails.selectedFeatures &&
         planDetails.selectedFeatures.length > 0
       ) {
-        console.log(planDetails.selectedFeatures);
-        await saveStorageData('selectedFeatures', planDetails.selectedFeatures);
+        // console.log(planDetails.selectedFeatures);
+        selectedFeatures = planDetails.selectedFeatures;
         // You can also save the final price if needed
       }
+      await saveStorageData('selectedFeatures', selectedFeatures);
       await saveStorageData('finalPrice', planDetails.finalPrice.toString());
 
       const hasAddon = await api.addonByPlans(planId);

@@ -1,47 +1,55 @@
-import React, { memo } from "react";
-import { View, StyleSheet, ScrollView, Image } from "react-native";
-import Text from "../../Text";
-import { height, width } from "../../../configs/Const";
-import { Colors } from "../../../configs";
-import { SOURCE_ICON } from "../../../images";
-import HighchartsReactNative from "@lib/highcharts-react-native";
-import Theme from "../../../style/Theme";
-import { formatNumber } from "../../../utils/formatNumber";
-import Layout from "../../Layout/Layout";
-import Line from "../../Layout/Line";
+import React, {memo, useState} from 'react';
+import {View, StyleSheet, ScrollView, TouchableOpacity} from 'react-native';
+import Text from '../../Text';
+import {height, width} from '../../../configs/Const';
+import {Colors} from '../../../configs';
+import HighchartsReactNative from '@lib/highcharts-react-native';
+import Theme from '../../../style/Theme';
+import {formatNumber} from '../../../utils/formatNumber';
+import Layout from '../../Layout/Layout';
+import Line from '../../Layout/Line';
+import scale from '@utils/scale';
 
 export const CHART_DATA = [
   {
-    name: "Live Chat",
-    y: 18.2,
+    name: 'Balance',
+    y: 45.2,
     color: Colors.Malachite,
     sliced: true,
     selected: true,
   },
-  { name: "Voice Call", y: 16.7, color: Colors.RedNeonFuchsia },
-  { name: "Message", y: 10.4, color: Colors.TealBlue },
-  { name: "Video Call", y: 54.7, color: Colors.DodgerBlue },
+  {name: 'SMS', y: 32.7, color: Colors.RedNeonFuchsia},
+  {name: 'WhatsApp', y: 22.1, color: Colors.TealBlue},
 ];
 
 export const CHART_FEATURE = [
-  { name: "Video Call", color: Colors.DodgerBlue },
-  { name: "Voice Call", color: Colors.RedNeonFuchsia },
-  { name: "Live Chat", color: Colors.Malachite },
-  { name: "Message", color: Colors.TealBlue },
+  {name: 'Balance', color: Colors.Malachite},
+  {name: 'SMS', color: Colors.RedNeonFuchsia},
+  {name: 'WhatsApp', color: Colors.TealBlue},
+];
+
+const TIME_FILTERS = [
+  {id: 'today', label: 'This Day'},
+  {id: 'week', label: 'This Week'},
+  {id: 'month', label: 'This Month'},
+  {id: 'lastMonth', label: 'Last Month'},
+  {id: 'allTime', label: 'All Time'},
 ];
 
 export default memo(() => {
+  const [selectedFilter, setSelectedFilter] = useState('month');
+
   const optionsChartPie = {
     chart: {
       plotBackgroundColor: null,
       plotBorderWidth: null,
       plotShadow: false,
-      type: "pie",
+      type: 'pie',
     },
     title: {
-      text: "",
-      align: "center",
-      verticalAlign: "middle",
+      text: '',
+      align: 'center',
+      verticalAlign: 'middle',
       y: 20,
     },
     credits: {
@@ -50,94 +58,120 @@ export default memo(() => {
     plotOptions: {
       pie: {
         allowPointSelect: true,
-        cursor: "pointer",
+        cursor: 'pointer',
         dataLabels: {
-          enabled: true,
-          format: "{point.percentage:.1f} %",
-          connectorWidth: 1,
-          distance: 20,
+          enabled: false, // Disabled to match the sketch
         },
       },
     },
     series: [
       {
-        name: " ",
+        name: ' ',
         colorByPoint: true,
         minPointSize: 10,
-        innerSize: "60%",
+        innerSize: '60%',
         zMin: 0,
         data: CHART_DATA,
       },
     ],
   };
 
+  const renderTimeFilter = filter => {
+    const isSelected = selectedFilter === filter.id;
+    return (
+      <TouchableOpacity
+        key={filter.id}
+        style={[styles.filterButton, isSelected && styles.selectedFilterButton]}
+        onPress={() => setSelectedFilter(filter.id)}>
+        <Text
+          size={11}
+          style={isSelected ? styles.whiteText : styles.blackText}
+          bold={isSelected}>
+          {filter.label}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
+
   return (
     <View style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.contentContainerStyle}
-      >
+        contentContainerStyle={styles.contentContainerStyle}>
         <Layout style={styles.box}>
-          <View style={[styles.topView, Theme.flexRow]}>
-            <Text size={13}>Time:{"  "}</Text>
-            <View style={Theme.flexRow}>
-              <Text color={Colors.DodgerBlue} bold size={13}>
-                This month
-              </Text>
-              <Image style={styles.arrow} source={SOURCE_ICON.arrowRight} />
-            </View>
+          {/* Title */}
+          {/* <View style={styles.titleView}>
+            <Text size={18} bold>
+              Wallet Usage
+            </Text>
+          </View> */}
+
+          {/* Time Filter Buttons */}
+          <View style={styles.filterContainer}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.filterScrollContent}>
+              {TIME_FILTERS.map(renderTimeFilter)}
+            </ScrollView>
           </View>
+
+          {/* Chart */}
           <View style={styles.chart}>
             <HighchartsReactNative
               styles={styles.chartView}
               options={optionsChartPie}
             />
           </View>
+
+          {/* Chart Legend */}
           <View style={styles.featureView}>
             {CHART_FEATURE.map((item, index) => {
-              const { name, color } = item;
+              const {name, color} = item;
               return (
                 <View style={Theme.center} key={index}>
                   <View
                     style={[
                       styles.icon,
-                      { backgroundColor: color ? color : Colors.DodgerBlue },
+                      {backgroundColor: color ? color : Colors.DodgerBlue},
                     ]}
-                  >
-                    <Image source={SOURCE_ICON[`${name}`]} />
-                  </View>
-                  <Text size={11} marginTop={8}>
+                  />
+                  <Text size={11} marginTop={scale(8)}>
                     {name}
                   </Text>
                 </View>
               );
             })}
           </View>
+
           <Line />
-          <View style={styles.incomeView}>
-            <View>
-              <Text size={17} lineHeight={20} bold>
-                Income
+
+          {/* Wallet Data Items */}
+          <View style={styles.walletDataContainer}>
+            <View style={styles.item}>
+              <Text size={15}>Previous Balance:</Text>
+              <Text size={17}>{formatNumber(5240)}</Text>
+            </View>
+            <View style={styles.item}>
+              <Text size={15}>Recharge:</Text>
+              <Text size={17}>{formatNumber(1000)}</Text>
+            </View>
+            <View style={styles.item}>
+              <Text size={15}>SMS Usage:</Text>
+              <Text size={17}>{formatNumber(320)}</Text>
+            </View>
+            <View style={styles.item}>
+              <Text size={15}>WhatsApp:</Text>
+              <Text size={17}>{formatNumber(180)}</Text>
+            </View>
+            <View style={styles.item}>
+              <Text size={15} bold>
+                Balance:
               </Text>
-              <Text size={13} lineHeight={16} marginTop={8}>
-                Jan 01 - Jan 05
+              <Text size={17} bold color={Colors.Malachite}>
+                {formatNumber(5740)}
               </Text>
             </View>
-            <Text size={40} lineHeight={59}>
-              {formatNumber(2490)}
-            </Text>
-          </View>
-          <View style={styles.item}>
-            <Text size={15}>Video Call</Text>
-            <Text size={17}>{formatNumber(1362)}</Text>
-          </View>
-          <View style={styles.item}>
-            <Text size={15}>Voice Call</Text>
-            <Text size={17}>{formatNumber(453)}</Text>
-          </View>
-          <View style={styles.item}>
-            <Text size={15}>Live Chat</Text>
-            <Text size={17}>{formatNumber(416)}</Text>
           </View>
         </Layout>
       </ScrollView>
@@ -150,59 +184,81 @@ const styles = StyleSheet.create({
     flex: 1,
     width: width,
   },
+  blackText: {
+    color: 'black',
+  },
+  whiteText: {
+    color: 'white',
+  },
   contentContainerStyle: {
-    paddingTop: 24,
+    paddingTop: 0,
   },
   box: {
-    borderRadius: 16,
-    shadowOffset: { width: 0, height: 5 },
+    borderRadius: scale(16),
+    shadowOffset: {width: 0, height: scale(5)},
     shadowColor: Colors.boxShadow,
     shadowOpacity: 1,
-    marginHorizontal: 24,
-    marginTop: 24,
-    paddingBottom: 16,
+    marginHorizontal: scale(24),
+    marginTop: scale(24),
+    paddingBottom: scale(16),
   },
-  topView: {
-    paddingHorizontal: 24,
-    paddingVertical: 16,
+  titleView: {
+    paddingHorizontal: scale(24),
+    paddingTop: scale(16),
+    paddingBottom: scale(8),
+    alignItems: 'center',
+  },
+  filterContainer: {
+    paddingHorizontal: scale(24),
+    paddingVertical: scale(16),
     borderBottomWidth: 1,
     borderBottomColor: Colors.Snow,
   },
+  filterScrollContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  filterButton: {
+    paddingHorizontal: scale(16),
+    paddingVertical: scale(8),
+    marginRight: scale(8),
+    borderRadius: scale(20),
+    borderWidth: 1,
+    borderColor: Colors.LightGray,
+    backgroundColor: Colors.White,
+  },
+  selectedFilterButton: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
   chart: {
-    height: height / 3.5,
-    width: width / 1,
-    alignSelf: "center",
-    paddingHorizontal: 24,
+    height: scale(height / 3.5),
+    width: scale(width / 1),
+    alignSelf: 'center',
+    paddingHorizontal: scale(24),
+    marginTop: scale(16),
   },
   chartView: {
     flex: 1,
   },
-  arrow: {
-    transform: [{ rotate: "90deg" }],
-    marginBottom: 4,
-    marginLeft: 6,
-  },
   icon: {
-    width: 16,
-    height: 16,
-    borderRadius: 4,
+    width: scale(16),
+    height: scale(16),
+    borderRadius: scale(4),
     ...Theme.center,
   },
   featureView: {
-    paddingHorizontal: 24,
-    paddingBottom: 32,
+    paddingHorizontal: scale(24),
+    paddingBottom: scale(24),
     ...Theme.flexRowSpace,
-
-    marginTop: 24,
+    marginTop: scale(16),
   },
-  incomeView: {
-    marginHorizontal: 24,
-    marginTop: 24,
-    ...Theme.flexRowSpace,
+  walletDataContainer: {
+    marginTop: scale(16),
   },
   item: {
-    marginTop: 16,
-    paddingHorizontal: 24,
+    marginTop: scale(16),
+    paddingHorizontal: scale(24),
     ...Theme.flexRowSpace,
   },
 });

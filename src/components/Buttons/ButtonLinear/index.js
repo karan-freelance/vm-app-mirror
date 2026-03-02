@@ -5,6 +5,7 @@ import {Colors} from '../../../configs';
 import ButtonBorder from '../ButtonBorder';
 import LinearColors from '../../LinearColors';
 import Text from '../../Text';
+import scale from '@utils/scale';
 
 const ButtonLinear = ({
   title,
@@ -23,12 +24,24 @@ const ButtonLinear = ({
 }) => {
   if (disabled) {
     return (
-      <ButtonBorder
-        title={title}
-        style={styleButton}
-        backgroundColor={Colors.Isabelline}
-        borderColor={Colors.Isabelline}
-      />
+      <TouchableOpacity
+        style={[
+          styleButton,
+          Platform.OS === 'ios' && {alignSelf: 'center', width: '100%'},
+        ]}
+        activeOpacity={0.54}>
+        <LinearColors
+          style={{...styles.container, ...style}}
+          vertical
+          locations={[0, 0.75]}
+          colors={colors || [Colors.LogoColor2, Colors.LogoColor2]}>
+          {leftChildren}
+          <Text marginLeft={8} white={white} type="H5" bold>
+            {title}
+          </Text>
+          {children}
+        </LinearColors>
+      </TouchableOpacity>
     );
   }
   return (
@@ -58,8 +71,8 @@ export default ButtonLinear;
 
 const styles = StyleSheet.create({
   container: {
-    height: 50,
-    borderRadius: 12,
+    height: scale(50),
+    borderRadius: scale(12),
     ...Theme.flexRowCenter,
     width: 'auto',
   },

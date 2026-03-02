@@ -15,6 +15,7 @@ const Colors = {
   Isabelline: '#F0F0F0',
   GrayBlue: '#9393AA',
   GrayDark: '#A9A9A9',
+  GrayWhite: '#e5e8e8',
   BlueCrayola: '#2574FF',
   Platinum: '#E0E0E0',
   DarkJungleGreen: '#1E1F20',
@@ -35,7 +36,7 @@ const Colors = {
 
   //Red:
   RedNeonFuchsia: '#FA4169',
-  Red: 'red',
+  Red: '#fc0000ff',
 
   //Black:
   Black: '#000000',
@@ -55,10 +56,13 @@ const Colors = {
   //White
   White20: '#FFFFFF20',
   LogoColor: '#0f672b',
+  primary: '#0f672b',
   LogoColorLightShade: '#b4c3b3',
   LogoColor2: '#6cc094',
   StatusBar: '#b4c3b3',
   Gray: '#D3D3D3',
+  LightGray: '#f9f9f9',
+  MintWhite: '#f9fef9',
 };
 
 export default Colors;

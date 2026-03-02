@@ -126,10 +126,13 @@ const SignupStep2 = memo(() => {
       await saveStorageData('step2_data', dataArray);
 
       const totalAmountInPaise = await calculateTotalPaymentAmount();
-
+      console.log('totalAmountInPaise', totalAmountInPaise);
       if (totalAmountInPaise <= 0) {
-        navigate(Routes.SignupStep3);
-        setLoading(false);
+        const rdata = {
+          razorpay_payment_id: '',
+          totalAmountInPaise: totalAmountInPaise,
+        };
+        RegisterProcess(rdata);
         return;
       }
       let orderId;
@@ -157,48 +160,11 @@ const SignupStep2 = memo(() => {
             razorpay_signature: data.razorpay_signature,
           });
           if (isVerified === true) {
-            const formData = new FormData();
-
-            const auth_id = await getStorageData('authid');
-            const step1_data = await getStorageData('step1_data');
-            const step2_data = await getStorageData('step2_data');
-            const software_type = await getStorageData('software_type_id');
-            const plan_id = await getStorageData('plan_id');
-            const isYearly = await getStorageData('isYearly');
-            const cartItems = await getStorageData('cartItems');
-            const selectedFeatures = await getStorageData('selectedFeatures');
-            formData.append('payment_id', data.razorpay_payment_id);
-            formData.append('auth_id', auth_id);
-            formData.append('software_type', software_type);
-            formData.append('is_yearly', isYearly);
-            formData.append('step1_data', JSON.stringify(step1_data));
-            formData.append('step2_data', JSON.stringify(step2_data));
-            formData.append('addon_items', JSON.stringify(cartItems));
-            formData.append('plan_id', plan_id);
-            formData.append('amount', totalAmountInPaise / 100);
-            formData.append('CustomFeatures', JSON.stringify(selectedFeatures));
-            const logo_file = await getStorageData('logo_file');
-            if (logo_file?.uri) {
-              formData.append('logo_file', {
-                uri: logo_file.uri,
-                type: logo_file.type,
-                name: logo_file.name,
-              });
-            }
-            // console.log('formData', formData);
-            const response = await api.post('signup/final', formData);
-            if (response.status === 200) {
-              AlertSuccess('Success', 'Signup successfully');
-              await AllSignupremoveStorage('all');
-              await login(response.data);
-              // navigate(Routes.SignUpSuccessful);
-              navigate(Routes.SignupStep3);
-            } else {
-              AlertError(
-                'Error',
-                response.data.message || 'Something went wrong',
-              );
-            }
+            const rdata = {
+              razorpay_payment_id: data.razorpay_payment_id,
+              totalAmountInPaise: totalAmountInPaise,
+            };
+            RegisterProcess(rdata);
           } else {
             Alert.alert(
               'Payment Verification Failed',
@@ -209,11 +175,10 @@ const SignupStep2 = memo(() => {
         })
         .catch(error => {
           // Handle failure
-          console.error('Payment error:', error);
+          // console.error('Payment error:', error.description);
           Alert.alert(
             'Payment Failed',
-            error.description ||
-              'Your payment was not successful. Please try again.',
+            'Your payment was not successful. Please try again.',
             [{text: 'OK'}],
           );
         })
@@ -223,6 +188,56 @@ const SignupStep2 = memo(() => {
     } catch (error) {
       console.error('Error in payment process:', error);
       Alert.alert('Error', 'Something went wrong. Please try again.');
+      setLoading(false);
+    }
+  };
+
+  const RegisterProcess = async data => {
+    try {
+      setLoading(true);
+      const formData = new FormData();
+
+      const auth_id = await getStorageData('authid');
+      const step1_data = await getStorageData('step1_data');
+      const step2_data = await getStorageData('step2_data');
+      const software_type = await getStorageData('software_type_id');
+      const plan_id = await getStorageData('plan_id');
+      const isYearly = await getStorageData('isYearly');
+      const cartItems = await getStorageData('cartItems');
+      const selectedFeatures = await getStorageData('selectedFeatures');
+      formData.append('payment_id', data.razorpay_payment_id);
+      formData.append('auth_id', auth_id);
+      formData.append('software_type', software_type);
+      formData.append('is_yearly', isYearly);
+      formData.append('step1_data', JSON.stringify(step1_data));
+      formData.append('step2_data', JSON.stringify(step2_data));
+      formData.append('addon_items', JSON.stringify(cartItems));
+      formData.append('plan_id', plan_id);
+      formData.append('amount', data.totalAmountInPaise / 100);
+      formData.append('CustomFeatures', JSON.stringify(selectedFeatures));
+      const logo_file = await getStorageData('logo_file');
+      if (logo_file?.uri) {
+        formData.append('logo_file', {
+          uri: logo_file.uri,
+          type: logo_file.type,
+          name: logo_file.name,
+        });
+      }
+      // console.log('formData', formData);
+      const response = await api.post('signup/final', formData);
+      if (response.status === 200) {
+        AlertSuccess('Success', 'Signup successfully');
+        await AllSignupremoveStorage('all');
+        await login(response.data);
+        // navigate(Routes.SignUpSuccessful);
+        navigate(Routes.SignupStep3);
+      } else {
+        AlertError('Error', response.data.message || 'Something went wrong');
+      }
+    } catch (error) {
+      console.error('Error in RegisterProcess:', error);
+      AlertError('Error', 'An error occurred during registration.');
+    } finally {
       setLoading(false);
     }
   };
@@ -291,8 +306,8 @@ const SignupStep2 = memo(() => {
                     setFieldValue('name', legalName);
                   }
 
-                  if (mobileNo) {
-                    setFieldValue('mobile_no', mobileNo);
+                  if (mobileNo && typeof mobileNo === 'number') {
+                    setFieldValue('mobile_no', mobileNo.toString());
                   }
                 } catch (error) {}
               };
@@ -328,7 +343,7 @@ const SignupStep2 = memo(() => {
                 />
                 <FloatingInputApp
                   placeholder={'Mobile No'}
-                  marginTop={24}
+                  marginTop={16}
                   value={values.mobile_no}
                   onChangeText={handleChange('mobile_no')}
                   onBlur={handleBlur('mobile_no')}
@@ -337,7 +352,7 @@ const SignupStep2 = memo(() => {
                 />
                 <FloatingInputApp
                   placeholder={'Email'}
-                  marginTop={24}
+                  marginTop={16}
                   value={values.email}
                   onChangeText={handleChange('email')}
                   onBlur={handleBlur('email')}
@@ -347,7 +362,7 @@ const SignupStep2 = memo(() => {
                 />
                 <FloatingInputApp
                   placeholder={'Password'}
-                  marginTop={24}
+                  marginTop={16}
                   value={values.password}
                   onChangeText={handleChange('password')}
                   onBlur={handleBlur('password')}
@@ -364,7 +379,7 @@ const SignupStep2 = memo(() => {
                 />
                 <FloatingInputApp
                   placeholder={'Confirm Password'}
-                  marginTop={24}
+                  marginTop={16}
                   value={values.confirmPassword}
                   onChangeText={handleChange('confirmPassword')}
                   onBlur={handleBlur('confirmPassword')}

@@ -17,8 +17,8 @@ const SoftwarePricingScreen = props => {
     if (props.route) {
       navigate(props.route);
     }
-  }, [props.name, props.route, navigate]);  
-  const isSelected = selectedSoftwareType === props.name;  
+  }, [props.name, props.route, navigate]);
+  const isSelected = selectedSoftwareType === props.name;
   return (
     <TouchableOpacity
       style={[
@@ -29,7 +29,10 @@ const SoftwarePricingScreen = props => {
       ]}
       onPress={props.onPress}>
       <View style={{width: `${(88 / 156) * 100}%`}}></View>
-      <Image source={{uri: `${props.ImagePath}/${props.icon}`}} style={{ width: 50, height: 50 }}/>
+      <Image
+        source={{uri: `${props.ImagePath}/${props.icon}`}}
+        style={{width: 50, height: 50}}
+      />
       <Text marginTop={16} size={13} lineHeight={18} center>
         {props.name}
       </Text>

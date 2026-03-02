@@ -56,7 +56,7 @@ const OldPatient = memo(props => {
   const toggleMenu = useCallback(() => setMenuVisible(prev => !prev), []);
 
   const onPressItem = useCallback(() => {
-    navigate(Routes.PastConsultDetail, {
+    navigate(Routes.prescription, {
       item: props,
       statusColor: statusColor,
       statusName: statusName,

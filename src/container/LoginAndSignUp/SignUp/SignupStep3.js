@@ -52,6 +52,7 @@ const SignupStep3 = () => {
         AlertError('Error', response.data.message || 'Something went wrong');
       }
     } catch (error) {
+      console.log(error);
       console.error(error);
       AlertError('Error', error.message || 'An error occurred');
     } finally {

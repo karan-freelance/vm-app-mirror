@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, {memo} from 'react';
 import {
   View,
   StyleSheet,
@@ -7,21 +7,19 @@ import {
   Image,
 } from 'react-native';
 import Text from '@components/Text';
-import { width } from '@configs/Const';
-import { Colors } from '@configs';
+import {width} from '@configs/Const';
+import {Colors} from '@configs';
 import LinearGradient from 'react-native-linear-gradient';
 import Theme from '@style/Theme';
-import { useTheme } from '@configs/Theme';
+import {useTheme} from '@configs/Theme';
 
-
-const TrendingTopicItem = memo(({ image, doctor, name, onPress }) => {
-  const { theme } = useTheme();
+const TrendingTopicItem = memo(({image, doctor, name, onPress}) => {
+  const {theme} = useTheme();
   return (
     <TouchableOpacity
       activeOpacity={0.54}
       onPress={onPress}
-      style={[styles.container, { backgroundColor: theme.backgroundItem }]}
-    >
+      style={[styles.container, {backgroundColor: theme.backgroundItem}]}>
       <View>
         <LinearGradient
           colors={['transparent', '#1d1e1f60']}

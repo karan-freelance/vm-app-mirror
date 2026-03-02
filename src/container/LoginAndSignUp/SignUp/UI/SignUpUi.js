@@ -12,6 +12,12 @@ import {
   Image,
   TouchableOpacity,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  ScrollView,
+  Keyboard,
+  TouchableWithoutFeedback,
+  Platform,
+  useWindowDimensions,
 } from 'react-native';
 import HeaderButton from '@components/HeaderButton';
 import Theme from '@style/Theme';
@@ -27,6 +33,7 @@ import {useTheme} from '@configs/Theme';
 import {useLoading} from '@context/LoadingContext';
 import Routes from '@configs/Routes';
 import FloatingInputApp from '@components/FloatingInputApp';
+
 const SignUpUi = memo(
   ({
     email,
@@ -47,58 +54,83 @@ const SignUpUi = memo(
     loading,
   }) => {
     const {theme} = useTheme();
+    const {width} = useWindowDimensions();
+    const isTablet = width >= 768;
+    const contentMaxWidth = isTablet ? 500 : '100%';
 
     return (
-      <Container style={styles.container}>
-        <HeaderButton route={Routes.OnBoarding} />
-        <Text size={24} lineHeight={28} bold marginTop={scale(40)}>
-          Welcome to Vaidyamanager!
-        </Text>
-        <Text
-          size={13}
-          lineHeight={22}
-          marginTop={16}
-          color={Colors.DarkJungleGreen}>
-          Join 300+ Ayush doctors today.
-        </Text>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{flex: 1}}>
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+          <ScrollView
+            contentContainerStyle={{flexGrow: 1}}
+            keyboardShouldPersistTaps="handled">
+            <Container
+              style={[
+                styles.container,
+                isTablet && {
+                  alignItems: 'center',
+                  paddingHorizontal: scale(24),
+                },
+              ]}>
+              <View
+                style={[
+                  {width: '100%'},
+                  isTablet && {maxWidth: contentMaxWidth},
+                ]}>
+                {/* <HeaderButton route={Routes.OnBoarding} /> */}
+                <Text size={24} lineHeight={28} bold marginTop={scale(40)}>
+                  Welcome to Vaidyamanager!
+                </Text>
+                <Text
+                  size={13}
+                  lineHeight={22}
+                  marginTop={16}
+                  color={Colors.DarkJungleGreen}>
+                  Join 300+ Ayush doctors today.
+                </Text>
 
-        <FloatingInputApp
-          backgroundColor={theme.backgroundItem}
-          value={phoneNumber}
-          onChangeText={setPhoneNumber}
-          // title={'Mobile'}
-          marginTop={scale(32)}
-          placeholder={'Mobile'}
-          maxLength={10}
-          keyboardType="number-pad"
-          icon={
-            <Image
-              source={require('images/ic_accept.png')}
-              style={Theme.icons}
-            />
-          }
-        />
+                <FloatingInputApp
+                  backgroundColor={theme.backgroundItem}
+                  value={phoneNumber}
+                  onChangeText={setPhoneNumber}
+                  placeholder={'Mobile'}
+                  marginTop={scale(32)}
+                  maxLength={10}
+                  keyboardType="number-pad"
+                  icon={
+                    <Image
+                      source={require('images/ic_accept.png')}
+                      style={Theme.icons}
+                    />
+                  }
+                />
 
-        <ButtonLinear
-          title={'Sign Up'}
-          onPress={onSignUp}
-          styleButton={styles.buttonLinear}
-          white
-        />
+                <ButtonLinear
+                  title={'Sign Up'}
+                  onPress={onSignUp}
+                  styleButton={styles.buttonLinear}
+                  white
+                />
 
-        <View style={styles.bottom}>
-          <Text type="H6" color={Colors.GrayBlue}>
-            Already have an account?{' '}
-            <Text
-              type="H6"
-              color={Colors.BlueCrayola}
-              semiBold
-              onPress={onGoToLogin}>
-              Log In
-            </Text>
-          </Text>
-        </View>
-      </Container>
+                <View style={styles.bottom}>
+                  <Text type="H6" color={Colors.GrayBlue}>
+                    Already have an account?{' '}
+                    <Text
+                      type="H6"
+                      color={Colors.BlueCrayola}
+                      semiBold
+                      onPress={onGoToLogin}>
+                      Log In
+                    </Text>
+                  </Text>
+                </View>
+              </View>
+            </Container>
+          </ScrollView>
+        </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
     );
   },
 );
@@ -123,6 +155,7 @@ const styles = StyleSheet.create({
     ...Theme.flexOne,
     justifyContent: 'flex-end',
     alignItems: 'center',
+    marginTop: scale(15),
   },
   flag: {
     width: 32,

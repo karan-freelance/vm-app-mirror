@@ -6,6 +6,7 @@ import Text from '../Text';
 import FloatingTextInput from '@components/FloatingTextInput';
 import {Colors} from '@configs';
 import {useTheme} from '@configs/Theme';
+import scale from '@utils/scale';
 
 const FloatingInputApp = memo(
   ({
@@ -36,6 +37,8 @@ const FloatingInputApp = memo(
     autoCapitalize,
     returnKeyType,
     onBlur,
+    numberOfLines = 1,
+    marginBottom,
   }) => {
     const {theme} = useTheme();
 
@@ -44,7 +47,11 @@ const FloatingInputApp = memo(
 
     return (
       <TouchableOpacity
-        style={[styles.container, styleView, {marginTop: marginTop}]}
+        style={[
+          styles.container,
+          styleView,
+          {marginTop: marginTop, marginBottom: marginBottom},
+        ]}
         onPress={onPress}
         disabled={!onPress}
         activeOpacity={0.7}>
@@ -75,6 +82,7 @@ const FloatingInputApp = memo(
             autoCapitalize,
             returnKeyType,
             onBlur,
+            numberOfLines,
           }}
           backgroundColor={bgColor}
           style={[styles.input, style]}
@@ -89,10 +97,11 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   title: {
-    marginBottom: 8,
+    marginBottom: scale(8),
+    fontSize: scale.font(14),
   },
   input: {
-    marginTop: 0,
+    marginTop: scale(0),
   },
 });
 
