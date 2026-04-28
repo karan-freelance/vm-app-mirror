@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import {Routes, Colors} from '@configs';
 import HomeStack from '@navigation/HomeStack';
+import AiChatStack from '@navigation/AiChatStack';
 import MyWorkStack from '@navigation/MyWorkStack';
 import AccountStack from '@navigation/AccountStack';
 import PatientStack from '@navigation/PatientStack';
@@ -23,6 +24,7 @@ import Text from '@components/Text';
 import scale from '@utils/scale';
 import {useNavigation} from '@react-navigation/native';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import Feather from 'react-native-vector-icons/Feather';
 import IconNotification from '@components/Home/IconNotification';
 import {AuthContext} from '@context/AuthContext';
 import {FEATURES} from '@configs/featureFlags';
@@ -133,6 +135,7 @@ const MainTab = memo(() => {
             headerRight: () => <IconNotification style={styles.notification} />,
           }}
         />
+
         <Tab.Screen
           name={Routes.PatientStack}
           component={PatientStack}
@@ -149,6 +152,15 @@ const MainTab = memo(() => {
             ),
           }}
         />
+
+        <Tab.Screen
+          name={Routes.AiChatStack}
+          component={AiChatStack}
+          options={{
+            headerTitle: 'AI',
+          }}
+        />
+
         {FEATURES.ENABLE_INVENTORY && (
           <>
             <Tab.Screen name={Routes.InventoryHome} component={InventoryHome} />
@@ -257,12 +269,23 @@ const MyTabBar = ({state, descriptors, navigation}) => {
               activeOpacity={0.7}>
               <View style={styles.tabContent}>
                 {isFocused && <View style={styles.activeIndicator} />}
-                <FontAwesome
-                  name={getNameIcon()}
-                  size={scale.font(20)}
-                  color={isFocused ? Colors.LogoColor : Colors.GrayDark}
-                  style={styles.icon}
-                />
+
+                {route.name === Routes.AiChatStack ? (
+                  <Feather
+                    name={'cpu'}
+                    size={scale.font(20)}
+                    color={isFocused ? Colors.LogoColor : Colors.GrayDark}
+                    style={styles.icon}
+                  />
+                ) : (
+                  <FontAwesome
+                    name={getNameIcon()}
+                    size={scale.font(20)}
+                    color={isFocused ? Colors.LogoColor : Colors.GrayDark}
+                    style={styles.icon}
+                  />
+                )}
+
                 <Text
                   bold={isFocused}
                   style={[

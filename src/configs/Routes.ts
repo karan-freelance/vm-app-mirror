@@ -27,6 +27,8 @@ const Routes = {
   SentVerifySuccessful: 'SentVerifySuccessful',
   //Home & Schedule
   Home: 'Home',
+  AiChat: 'AiChat',
+  AiChatStack: 'AiChat',
   Notification: 'Notification',
   Schedule: 'Schedule',
   //Next Consults
