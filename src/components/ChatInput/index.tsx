@@ -1,51 +1,94 @@
-import React from 'react';
+import React, { useState, useRef } from 'react';
 import {
+  Animated,
+  Easing,
   StyleSheet,
-  Text,
   View,
   TextInput,
   TouchableOpacity,
-  TextStyle,
 } from 'react-native';
 import scale from '@utils/scale';
-import {Colors} from '@configs';
+import { Colors } from '@configs';
 import Feather from 'react-native-vector-icons/Feather';
-
-import {useTheme} from '@configs/Theme';
+import { useTheme } from '@configs/Theme';
 
 export const ChatInput = () => {
-  const {theme} = useTheme();
+  const [msg, setMsg] = useState('');
+  const { theme } = useTheme();
+  const progress = useRef(new Animated.Value(0)).current;
 
-  const textInputStyle = {
-    // flex: 1,
-    fontSize: scale.font(15),
-    height: scale(41),
-    color: theme.text,
-    fontFamily: 'Mulish-SemiBold',
+  const animate = (toValue: number) => {
+    Animated.timing(progress, {
+      toValue,
+      duration: 200,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  };
 
-    paddingTop: scale(8),
-    paddingBottom: scale(8),
+  const onChangeText = (text: string) => {
+    setMsg(text);
+    animate(text.length > 0 ? 1 : 0);
+  };
 
-    paddingStart: scale(12),
-    paddingEnd: scale(8),
-    // paddingHorizontal: scale(12),
-    // width: '100%',
-    // paddingLeft: isShowIconLeft ? 0 : scale(12),
-  } as TextStyle;
+  const handlePress = () => {
+    if (msg.trim()) {
+      // TODO: handle send
+      setMsg('');
+      animate(0);
+    } else {
+      // TODO: handle mic
+    }
+  };
+
+  const micStyle = {
+    opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+    transform: [
+      { scale: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0.5] }) },
+      {
+        rotate: progress.interpolate({
+          inputRange: [0, 1],
+          outputRange: ['0deg', '-30deg'],
+        }),
+      },
+    ],
+    position: 'absolute' as const,
+  };
+
+  const sendStyle = {
+    opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [0, 1] }),
+    transform: [
+      { scale: progress.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) },
+      {
+        rotate: progress.interpolate({
+          inputRange: [0, 1],
+          outputRange: ['30deg', '0deg'],
+        }),
+      },
+    ],
+    position: 'absolute' as const,
+  };
 
   return (
     <View style={styles.inputLayout}>
       <View style={styles.inputContainer}>
-        <TextInput placeholder="Type here" style={textInputStyle} />
+        <TextInput
+          placeholder="Type here"
+          style={[styles.textInput, { color: theme.text }]}
+          value={msg}
+          onChangeText={onChangeText}
+        />
       </View>
       <View style={styles.btnLayout}>
-        <TouchableOpacity style={styles.btnView}>
-          <Feather
-            name={'mic'} //send
-            size={scale.font(20)}
-            color={Colors.MintWhite}
-            // style={styles.icon}
-          />
+        <TouchableOpacity onPress={handlePress} activeOpacity={0.8}>
+          <View style={styles.btnView}>
+            <Animated.View style={micStyle}>
+              <Feather name="mic" size={scale.font(20)} color={Colors.MintWhite} />
+            </Animated.View>
+            <Animated.View style={sendStyle}>
+              <Feather name="send" size={scale.font(20)} color={Colors.MintWhite} />
+            </Animated.View>
+          </View>
         </TouchableOpacity>
       </View>
     </View>
@@ -55,7 +98,6 @@ export const ChatInput = () => {
 const styles = StyleSheet.create({
   inputLayout: {
     flexDirection: 'row',
-
     paddingHorizontal: scale(24),
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -78,5 +120,14 @@ const styles = StyleSheet.create({
     width: scale(41),
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  textInput: {
+    fontSize: scale.font(15),
+    height: scale(41),
+    fontFamily: 'Mulish-SemiBold',
+    paddingTop: scale(8),
+    paddingBottom: scale(8),
+    paddingStart: scale(12),
+    paddingEnd: scale(8),
   },
 });
