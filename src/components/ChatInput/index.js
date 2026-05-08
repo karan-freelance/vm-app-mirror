@@ -12,58 +12,29 @@ import {Colors} from '@configs';
 import Feather from 'react-native-vector-icons/Feather';
 import {useTheme} from '@configs/Theme';
 import {requestMicrophonePermission} from '@utils/microphonePermission';
-import VoiceToText, {VoiceToTextEvents} from 'react-native-voice-to-text';
+
+
+
+
 
 export const ChatInput = () => {
   const [msg, setMsg] = useState('');
 
-  const [results, setResults] = useState('');
-  const [isListening, setIsListening] = useState(false);
+
 
   const {theme} = useTheme();
   const progress = useRef(new Animated.Value(0)).current;
 
-  useEffect(() => {
-    // Set up event listeners
-    const resultsListener = VoiceToText.addEventListener(
-      VoiceToTextEvents.RESULTS,
-      event => {
-        setResults(event.value);
-      },
-    );
 
-    const startListener = VoiceToText.addEventListener(
-      VoiceToTextEvents.START,
-      () => setIsListening(true),
-    );
-
-    const endListener = VoiceToText.addEventListener(
-      VoiceToTextEvents.END,
-      () => setIsListening(false),
-    );
-
-    // Clean up
-    return () => {
-      VoiceToText.destroy();
-      resultsListener.remove();
-      startListener.remove();
-      endListener.remove();
-    };
-  }, []);
 
   const toggleListening = async () => {
     try {
-      if (isListening) {
-        await VoiceToText.stopListening();
-      } else {
-        await VoiceToText.startListening();
-      }
     } catch (error) {
       console.error(error);
     }
   };
 
-  const animate = (toValue) => {
+  const animate = toValue => {
     Animated.timing(progress, {
       toValue,
       duration: 200,
@@ -72,7 +43,7 @@ export const ChatInput = () => {
     }).start();
   };
 
-  const onChangeText = (text) => {
+  const onChangeText = text => {
     setMsg(text);
     animate(text.length > 0 ? 1 : 0);
   };
@@ -103,7 +74,7 @@ export const ChatInput = () => {
         }),
       },
     ],
-    position: 'absolute' ,
+    position: 'absolute',
   };
 
   const sendStyle = {
@@ -122,13 +93,13 @@ export const ChatInput = () => {
         }),
       },
     ],
-    position: 'absolute' ,
+    position: 'absolute',
   };
 
   const micHandlePress = async () => {
     const hasPermission = await requestMicrophonePermission();
     console.log('hasPermission: ', hasPermission);
-    if (!hasPermission) return;
+    if (!hasPermission) {return;}
     toggleListening();
   };
 
@@ -145,7 +116,7 @@ export const ChatInput = () => {
       <View style={styles.btnLayout}>
         <View style={styles.btnView}>
           <TouchableOpacity
-            onPress={micHandlePress}
+            onPress={handlePress}
             activeOpacity={0.8}
             style={styles.allCenter}>
             <Animated.View style={micStyle}>
