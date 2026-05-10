@@ -74,7 +74,7 @@ def enableProguardInReleaseBuilds = true
 def jscFlavor = 'org.webkit:android-jsc:+'
 
 android {
-    ndkVersion "26.1.10909125"
+    ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
@@ -83,7 +83,7 @@ android {
     // SoLoader / libfbjni.so: ensure native libs are extractable and found on AAB installs
     packaging {
         jniLibs {
-            useLegacyPackaging = true
+            useLegacyPackaging = false
             pickFirsts.addAll([
                 'lib/armeabi-v7a/libfbjni.so',
                 'lib/arm64-v8a/libfbjni.so',
