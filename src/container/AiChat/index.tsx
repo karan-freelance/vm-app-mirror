@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useCallback} from 'react';
 import {StyleSheet, Text, View} from 'react-native';
 import {ChatInput} from '@components/ChatInput';
 import Container from '@components/Layout/Container';
@@ -7,7 +7,7 @@ import scale from '@utils/scale';
 import {Button, ScrollView} from 'react-native';
 
 import {requestMicrophonePermission} from '@utils/microphonePermission';
-import { NativeModules } from 'react-native';
+import {NativeModules} from 'react-native';
 
 import {
   start,
@@ -19,7 +19,6 @@ import {
   addSpeechEndListener,
   type SpeechResult,
 } from '@dbkable/react-native-speech-to-text';
-
 
 const AiChat = () => {
   // const [logs, setLogs] = useState<string[]>([]);
@@ -38,19 +37,19 @@ const AiChat = () => {
   //   return unsub;
   // }, []);
 
- const [transcript, setTranscript] = useState('');
+  const [transcript, setTranscript] = useState('');
+  console.log('transcript: ', transcript);
   const [isListening, setIsListening] = useState(false);
-
 
   useEffect(() => {
     // Listen for results
     const resultListener = addSpeechResultListener((result: SpeechResult) => {
       setTranscript(result.transcript);
-      console.log('Confidence:', result.confidence);
+      // console.log('Confidence:', result.confidence);
     });
 
     // Listen for errors
-    const errorListener = addSpeechErrorListener((error) => {
+    const errorListener = addSpeechErrorListener(error => {
       console.error('Speech error:', error);
       setIsListening(false);
     });
@@ -68,9 +67,15 @@ const AiChat = () => {
     };
   }, []);
 
-
   const handleStart = async () => {
     try {
+      const microPhonePermission = requestMicrophonePermission();
+
+      if (!microPhonePermission) {
+        console.log('Microphone permission denied');
+        return;
+      }
+
       const available = await isAvailable();
       if (!available) {
         console.log('Speech recognition not available');
@@ -83,7 +88,7 @@ const AiChat = () => {
         return;
       }
 
-      await start({ language: 'en-US' });
+      await start({language: 'en-US'});
       setIsListening(true);
     } catch (error) {
       console.error(error);
@@ -98,7 +103,14 @@ const AiChat = () => {
     }
   };
 
-   
+const onSend = useCallback(
+  (msgText: string) => {
+    console.log('msgText: ', msgText);
+    setTranscript('')
+  },
+  [],
+);
+
 
   // const _handlePressButton = async () => {
   //   try {
@@ -125,17 +137,21 @@ const AiChat = () => {
             <Text key={i}>{l}</Text>
           ))}
         </ScrollView> */}
- 
 
- <Text>{transcript || 'Press start to begin'}</Text>
-      <Button
-        title={isListening ? 'Stop' : 'Start'}
-        onPress={isListening ? handleStop : handleStart}
-      />
-       
+        <Text>{transcript || 'Press start to begin'}</Text>
+        <Button
+          title={isListening ? 'Stop' : 'Start'}
+          onPress={isListening ? handleStop : handleStart}
+        />
       </View>
       <View style={styles.inputContainer}>
-        <ChatInput />
+        <ChatInput
+          handleRecordingStart={handleStart}
+          isListening={isListening}
+          transcript={transcript}
+          handleRecordingStop={handleStop}
+          onSend={onSend}
+        />
         {/* <Text>Chat Input</Text>  */}
       </View>
     </Container>
