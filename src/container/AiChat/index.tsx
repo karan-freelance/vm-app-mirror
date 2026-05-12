@@ -1,13 +1,9 @@
 import React, {useEffect, useState, useCallback} from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, View, ToastAndroid, Platform, Alert} from 'react-native';
 import {ChatInput} from '@components/ChatInput';
 import Container from '@components/Layout/Container';
 import scale from '@utils/scale';
-// import {start, stop, cancel, subscribe} from 'react-native-rn-voicekit';
-import {Button, ScrollView} from 'react-native';
-
 import {requestMicrophonePermission} from '@utils/microphonePermission';
-import {NativeModules} from 'react-native';
 
 import {
   start,
@@ -20,38 +16,30 @@ import {
   type SpeechResult,
 } from '@dbkable/react-native-speech-to-text';
 
+// Helper to show toast on both platforms
+const showToast = (message: string) => {
+  if (Platform.OS === 'android') {
+    ToastAndroid.show(message, ToastAndroid.SHORT);
+  } else {
+    Alert.alert('Notice', message);
+  }
+};
+
 const AiChat = () => {
-  // const [logs, setLogs] = useState<string[]>([]);
-
-  // const addLog = (msg: string) => setLogs(prev => [msg, ...prev]);
-
-  // useEffect(() => {
-  //   const unsub = subscribe({
-  //     onSpeechStart: () => addLog('🎤 Speech started'),
-  //     onSpeechEnd: () => addLog('🛑 Speech ended'),
-  //     onSpeechError: e => addLog(`❌ Error: ${e.code} - ${e.message}`),
-  //     onSpeechResults: v => addLog(`✅ Final: ${v.join(' ')}`),
-  //     onSpeechPartialResults: v => addLog(`⌛ Partial: ${v.join(' ')}`),
-  //   });
-
-  //   return unsub;
-  // }, []);
-
   const [transcript, setTranscript] = useState('');
-  console.log('transcript: ', transcript);
   const [isListening, setIsListening] = useState(false);
 
   useEffect(() => {
-    // Listen for results
+    // Listen for speech results
     const resultListener = addSpeechResultListener((result: SpeechResult) => {
       setTranscript(result.transcript);
-      // console.log('Confidence:', result.confidence);
     });
 
-    // Listen for errors
+    // Listen for speech errors
     const errorListener = addSpeechErrorListener(error => {
       console.error('Speech error:', error);
       setIsListening(false);
+      showToast('Speech recognition error. Please try again.');
     });
 
     // Listen for end of speech
@@ -59,7 +47,7 @@ const AiChat = () => {
       setIsListening(false);
     });
 
-    // Cleanup
+    // Cleanup listeners on unmount
     return () => {
       resultListener.remove();
       errorListener.remove();
@@ -69,80 +57,54 @@ const AiChat = () => {
 
   const handleStart = async () => {
     try {
-      const microPhonePermission = requestMicrophonePermission();
-
-      if (!microPhonePermission) {
-        console.log('Microphone permission denied');
+      // Fix: await the permission check
+      const hasMicPermission = await requestMicrophonePermission();
+      if (!hasMicPermission) {
+        showToast('Microphone permission denied. Please enable it in settings.');
         return;
       }
 
       const available = await isAvailable();
       if (!available) {
-        console.log('Speech recognition not available');
+        showToast('Speech recognition is not available on this device.');
         return;
       }
 
       const hasPermission = await requestPermissions();
       if (!hasPermission) {
-        console.log('Permission denied');
+        showToast('Speech recognition permission denied.');
         return;
       }
 
       await start({language: 'en-US'});
       setIsListening(true);
     } catch (error) {
-      console.error(error);
+      console.error('Start recording error:', error);
+      showToast('Failed to start recording. Please try again.');
+      setIsListening(false);
     }
   };
 
   const handleStop = async () => {
     try {
       await stop();
+      // Fix: clear transcript after stop so old text doesn't reappear
+      setTranscript('');
     } catch (error) {
-      console.error(error);
+      console.error('Stop recording error:', error);
+      showToast('Failed to stop recording.');
     }
   };
 
-const onSend = useCallback(
-  (msgText: string) => {
-    console.log('msgText: ', msgText);
-    setTranscript('')
-  },
-  [],
-);
-
-
-  // const _handlePressButton = async () => {
-  //   try {
-  //     if (isListening) {
-  //       await stopListening();
-  //     } else {
-  //       await startListening();
-  //     }
-  //   } catch (error) {
-  //     console.log('error', error);
-  //   }
-  // };
+  const onSend = useCallback((msgText: string) => {
+    // TODO: API call will be implemented later
+    setTranscript('');
+  }, []);
 
   return (
     <Container style={styles.container}>
       <View style={styles.contentContainerStyle}>
-        <Text>Chat Body</Text>
-
-        {/* <Button title="Start" onPress={() => start('en-US')} />
-        <Button title="Stop" onPress={stop} />
-        <Button title="Cancel" onPress={cancel} />
-        <ScrollView>
-          {logs.map((l, i) => (
-            <Text key={i}>{l}</Text>
-          ))}
-        </ScrollView> */}
-
-        <Text>{transcript || 'Press start to begin'}</Text>
-        <Button
-          title={isListening ? 'Stop' : 'Start'}
-          onPress={isListening ? handleStop : handleStart}
-        />
+        {/* TODO: Chat message list will be implemented later */}
       </View>
       <View style={styles.inputContainer}>
         <ChatInput
@@ -152,7 +114,6 @@ const onSend = useCallback(
           handleRecordingStop={handleStop}
           onSend={onSend}
         />
-        {/* <Text>Chat Input</Text>  */}
       </View>
     </Container>
   );
@@ -163,8 +124,6 @@ export default AiChat;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    // justifyContent: 'center',
-    // alignItems: 'center',
   },
   contentContainerStyle: {
     paddingBottom: scale(16),

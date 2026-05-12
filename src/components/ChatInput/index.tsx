@@ -145,7 +145,7 @@ export const ChatInput = ({
       <View style={styles.inputContainer}>
         <TextInput
           placeholder="Type here"
-          placeholderTextColor={theme.placeholder}
+          placeholderTextColor={theme.textCalender}
           style={[styles.textInput, {color: theme.text}]}
           value={msg}
           onChangeText={onChangeText}
