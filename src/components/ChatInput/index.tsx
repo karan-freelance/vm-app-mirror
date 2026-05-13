@@ -10,7 +10,7 @@ import {
   PermissionsAndroid,
 } from 'react-native';
 import scale from '@utils/scale';
-import {Colors} from '@configs';
+import Colors from '../../configs/Colors';
 import Feather from 'react-native-vector-icons/Feather';
 import {useTheme} from '@configs/Theme';
 
@@ -57,7 +57,7 @@ const WaveformBar = ({delay}: {delay: number}) => {
     return () => {
       animation.stopAnimation();
     };
-  }, []);
+  }, [animation, delay]);
  
   const barHeight = scale(28);
  

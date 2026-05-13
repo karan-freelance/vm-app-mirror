@@ -1,5 +1,5 @@
-import React, {useEffect, useState, useCallback} from 'react';
-import {StyleSheet, View, ToastAndroid, Platform, Alert} from 'react-native';
+import React, {useEffect, useState, useCallback, useRef} from 'react';
+import {StyleSheet, View, ToastAndroid, Platform, Alert, Image, Text} from 'react-native';
 import {ChatInput} from '@components/ChatInput';
 import Container from '@components/Layout/Container';
 import scale from '@utils/scale';
@@ -11,10 +11,12 @@ import {
   requestPermissions,
   isAvailable,
   addSpeechResultListener,
-  addSpeechErrorListener,
+  addSpeechErrorListener, 
   addSpeechEndListener,
   type SpeechResult,
 } from '@dbkable/react-native-speech-to-text';
+import { LegendList, LegendListRef, LegendListRenderItemProps } from '@legendapp/list';
+
 
 // Helper to show toast on both platforms
 const showToast = (message: string) => {
@@ -25,9 +27,27 @@ const showToast = (message: string) => {
   }
 };
 
+interface UserData {
+    id: string;
+    name: string;
+    photoUri: string;
+}
+
 const AiChat = () => {
   const [transcript, setTranscript] = useState('');
   const [isListening, setIsListening] = useState(false);
+
+      const listRef = useRef<LegendListRef | null>(null);
+
+      const renderItem = ({ item }: LegendListRenderItemProps<UserData>) => {
+        return (
+            <View>
+                <Image source={{ uri: item.photoUri }} />
+                <Text>{item.name}</Text>
+            </View>
+        );
+    };
+
 
   useEffect(() => {
     // Listen for speech results
@@ -101,10 +121,28 @@ const AiChat = () => {
     setTranscript('');
   }, []);
 
+      const data : any = []
+
+
   return (
     <Container style={styles.container}>
       <View style={styles.contentContainerStyle}>
         {/* TODO: Chat message list will be implemented later */}
+
+        <LegendList
+            // Required Props
+            data={data}
+            renderItem={renderItem}
+
+            // Recommended props (Improves performance)
+            keyExtractor={(item: any) => item.id}
+            recycleItems={true}
+
+            // Recommended if data can change
+            maintainVisibleContentPosition
+
+            ref={listRef}
+        />
       </View>
       <View style={styles.inputContainer}>
         <ChatInput
