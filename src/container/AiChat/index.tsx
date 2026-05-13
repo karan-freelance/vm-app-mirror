@@ -1,5 +1,5 @@
 import React, {useEffect, useState, useCallback} from 'react';
-import {StyleSheet, Text, View, ToastAndroid, Platform, Alert} from 'react-native';
+import {StyleSheet, View, ToastAndroid, Platform, Alert} from 'react-native';
 import {ChatInput} from '@components/ChatInput';
 import Container from '@components/Layout/Container';
 import scale from '@utils/scale';
@@ -89,7 +89,7 @@ const AiChat = () => {
     try {
       await stop();
       // Fix: clear transcript after stop so old text doesn't reappear
-      setTranscript('');
+      // setTranscript('');
     } catch (error) {
       console.error('Stop recording error:', error);
       showToast('Failed to stop recording.');

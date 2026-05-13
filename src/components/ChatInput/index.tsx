@@ -14,6 +14,9 @@ import {Colors} from '@configs';
 import Feather from 'react-native-vector-icons/Feather';
 import {useTheme} from '@configs/Theme';
 
+// Number of bars in the waveform
+const BAR_COUNT = 25;
+
 interface ChatInputProps {
   handleRecordingStart: () => void;
   handleRecordingStop: () => void;
@@ -21,6 +24,83 @@ interface ChatInputProps {
   transcript: string;
   onSend: (message: string) => void;
 }
+
+// ─── Waveform Bar Component ───────────────────────────────────────────────────
+const WaveformBar = ({delay}: {delay: number}) => {
+  const animation = useRef(new Animated.Value(0)).current;
+ 
+  useEffect(() => {
+    const randomDuration = () => 300 + Math.random() * 400;
+ 
+    const animate = () => {
+      Animated.sequence([
+        Animated.timing(animation, {
+          toValue: 1,
+          duration: randomDuration(),
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+          delay,
+        }),
+        Animated.timing(animation, {
+          toValue: 0.1,
+          duration: randomDuration(),
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+      ]).start(({finished}) => {
+        if (finished) animate();
+      });
+    };
+ 
+    animate();
+ 
+    return () => {
+      animation.stopAnimation();
+    };
+  }, []);
+ 
+  const barHeight = scale(28);
+ 
+  const barStyle = {
+    transform: [
+      {
+        scaleY: animation.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0.15, 1],
+        }),
+      },
+    ],
+    opacity: animation.interpolate({
+      inputRange: [0, 1],
+      outputRange: [0.5, 1],
+    }),
+  };
+ 
+  return (
+    <Animated.View
+      style={[
+        styles.bar,
+        {height: barHeight},
+        barStyle,
+      ]}
+    />
+  );
+};
+ 
+// ─── Waveform Component ───────────────────────────────────────────────────────
+const AudioWaveform = () => {
+  return (
+    <View style={styles.waveformContainer}>
+      {Array.from({length: BAR_COUNT}).map((_, index) => (
+        <WaveformBar
+          key={index}
+          delay={index * 80}
+        />
+      ))}
+    </View>
+  );
+};
+
 
 export const ChatInput = ({
   handleRecordingStart,
@@ -143,13 +223,16 @@ export const ChatInput = ({
   return (
     <View style={styles.inputLayout}>
       <View style={styles.inputContainer}>
-        <TextInput
-          placeholder="Type here"
-          placeholderTextColor={theme.textCalender}
-          style={[styles.textInput, {color: theme.text}]}
-          value={msg}
-          onChangeText={onChangeText}
-        />
+       {isListening ? (
+          <AudioWaveform />
+        ) : (
+          <TextInput
+            placeholder="Type here"
+            style={[styles.textInput, {color: theme.text}]}
+            value={msg}
+            onChangeText={onChangeText}
+          />
+        )}
       </View>
       <View style={styles.btnLayout}>
         <View style={styles.btnView}>
@@ -240,5 +323,18 @@ const styles = StyleSheet.create({
   allCenter: {
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  // ── Waveform styles ──
+  waveformContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: scale(5),
+    height: scale(41),
+  },
+  bar: {
+    width: scale(4),
+    borderRadius: scale(4),
+    backgroundColor: Colors.LogoColor,
   },
 });
