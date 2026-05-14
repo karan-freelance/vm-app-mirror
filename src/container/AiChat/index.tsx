@@ -1,5 +1,5 @@
 import React, {useEffect, useState, useCallback, useRef} from 'react';
-import {StyleSheet, View, ToastAndroid, Platform, Alert, Image, Text} from 'react-native';
+import {StyleSheet, View, ToastAndroid, Platform, Alert} from 'react-native';
 import {ChatInput} from '@components/ChatInput';
 import Container from '@components/Layout/Container';
 import scale from '@utils/scale';
@@ -11,12 +11,23 @@ import {
   requestPermissions,
   isAvailable,
   addSpeechResultListener,
-  addSpeechErrorListener, 
+  addSpeechErrorListener,
   addSpeechEndListener,
   type SpeechResult,
 } from '@dbkable/react-native-speech-to-text';
-import { LegendList, LegendListRef, LegendListRenderItemProps } from '@legendapp/list';
+import {LegendList, LegendListRef} from '@legendapp/list';
+import {ChatMessage} from '@components/Chatmessage/Chatmessage';
+import {TypingIndicator} from '@components/Typingindicator/Typingindicator';
 
+
+export type MessageRole = 'user' | 'ai';
+
+export interface Message {
+  id: string;
+  role: MessageRole;
+  text: string;
+  timestamp: Date;
+}
 
 // Helper to show toast on both platforms
 const showToast = (message: string) => {
@@ -27,27 +38,24 @@ const showToast = (message: string) => {
   }
 };
 
-interface UserData {
-    id: string;
-    name: string;
-    photoUri: string;
-}
+const generateId = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 const AiChat = () => {
   const [transcript, setTranscript] = useState('');
   const [isListening, setIsListening] = useState(false);
+  const [messages, setMessages] = useState<any[]>([]);
+  const [isAiTyping, setIsAiTyping] = useState(false);
 
-      const listRef = useRef<LegendListRef | null>(null);
+  const listRef = useRef<LegendListRef | null>(null);
 
-      const renderItem = ({ item }: LegendListRenderItemProps<UserData>) => {
-        return (
-            <View>
-                <Image source={{ uri: item.photoUri }} />
-                <Text>{item.name}</Text>
-            </View>
-        );
-    };
+  // ─── Auto scroll to bottom ────────────────────────────────────────────────
+  const scrollToBottom = useCallback(() => {
+    listRef.current?.scrollToEnd({animated: true});
+  }, []);
 
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, isAiTyping, scrollToBottom]);
 
   useEffect(() => {
     // Listen for speech results
@@ -80,7 +88,9 @@ const AiChat = () => {
       // Fix: await the permission check
       const hasMicPermission = await requestMicrophonePermission();
       if (!hasMicPermission) {
-        showToast('Microphone permission denied. Please enable it in settings.');
+        showToast(
+          'Microphone permission denied. Please enable it in settings.',
+        );
         return;
       }
 
@@ -116,13 +126,58 @@ const AiChat = () => {
     }
   };
 
-  const onSend = useCallback((msgText: string) => {
-    // TODO: API call will be implemented later
+  // ─── Send message ─────────────────────────────────────────────────────────
+  const onSend = useCallback(async (msgText: string) => {
+    // 1. Append user message
+    const userMessage: Message = {
+      id: generateId(),
+      role: 'user' as MessageRole,
+      text: msgText,
+      timestamp: new Date(),
+    };
+    setMessages(prev => [...prev, userMessage]);
     setTranscript('');
+
+    // 2. Show typing indicator
+    setIsAiTyping(true);
+
+    try {
+      // TODO: Replace with actual API call
+      // const response = await callAiApi(msgText);
+      // const aiText = response.text;
+
+      // Simulated delay — remove when API is implemented
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      const aiText =
+        'This is a placeholder AI response. API will be implemented soon.';
+
+      // 3. Append AI response
+      const aiMessage: Message = {
+        id: generateId(),
+        role: 'ai' as MessageRole,
+        text: aiText,
+        timestamp: new Date(),
+      };
+      setMessages(prev => [...prev, aiMessage]);
+    } catch (error) {
+      console.error('AI response error:', error);
+      showToast('Failed to get a response. Please try again.');
+    } finally {
+      setIsAiTyping(false);
+    }
   }, []);
 
-      const data : any = []
+  // ─── List renderers ───────────────────────────────────────────────────────
+  const renderItem = useCallback(({item}: {item: Message}) => {
+    return <ChatMessage message={item} />;
+  }, []);
 
+  const keyExtractor = useCallback((item: Message) => item.id, []);
+
+  const ListFooter = useCallback(() => {
+    if (!isAiTyping) return null;
+    return <TypingIndicator />;
+  }, [isAiTyping]);
 
   return (
     <Container style={styles.container}>
@@ -130,18 +185,18 @@ const AiChat = () => {
         {/* TODO: Chat message list will be implemented later */}
 
         <LegendList
-            // Required Props
-            data={data}
-            renderItem={renderItem}
-
-            // Recommended props (Improves performance)
-            keyExtractor={(item: any) => item.id}
-            recycleItems={true}
-
-            // Recommended if data can change
-            maintainVisibleContentPosition
-
-            ref={listRef}
+          ref={listRef}
+          data={messages}
+          renderItem={renderItem}
+          keyExtractor={keyExtractor}
+          estimatedItemSize={80}
+          contentContainerStyle={styles.listContent}
+          ListFooterComponent={ListFooter}
+          showsVerticalScrollIndicator={false}
+          alignItemsAtEnd
+          maintainScrollAtEnd
+          maintainScrollAtEndThreshold={0.1}
+          recycleItems
         />
       </View>
       <View style={styles.inputContainer}>
@@ -165,11 +220,16 @@ const styles = StyleSheet.create({
   },
   contentContainerStyle: {
     paddingBottom: scale(16),
-    paddingHorizontal: scale(24),
+    paddingHorizontal: scale(0),
     paddingTop: scale(10),
     flex: 1,
   },
   inputContainer: {
     marginBottom: scale(16),
+  },
+  listContent: {
+    paddingHorizontal: scale(24),
+    paddingTop: scale(16),
+    paddingBottom: scale(8),
   },
 });

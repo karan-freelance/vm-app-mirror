@@ -1,6 +1,7 @@
 import React, {useEffect, useRef} from 'react';
 import {Animated, Easing, StyleSheet, View} from 'react-native';
 import scale from '@utils/scale';
+import Colors from '@configs/Colors';
 import {useTheme} from '@configs/Theme';
 
 const DOT_COUNT = 3;
@@ -9,7 +10,6 @@ const ANIMATION_DURATION = 400;
 
 const TypingDot = ({delay}: {delay: number}) => {
   const animation = useRef(new Animated.Value(0)).current;
-  const {theme} = useTheme();
 
   useEffect(() => {
     const animate = () => {
@@ -44,7 +44,8 @@ const TypingDot = ({delay}: {delay: number}) => {
       style={[
         styles.dot,
         {
-          backgroundColor: theme.placeholder,
+          // LogoColor2: #6cc094 — lighter green, visible on both dark/light backgrounds
+          backgroundColor: Colors.LogoColor2,
           transform: [{translateY: animation}],
         },
       ]}
@@ -57,7 +58,16 @@ export const TypingIndicator = () => {
 
   return (
     <View style={styles.row}>
-      <View style={[styles.bubble, {backgroundColor: theme.backgroundItem}]}>
+      <View
+        style={[
+          styles.bubble,
+          {
+            // backgroundItem: dark=DarkJungleGreen (#1E1F20) / light=White (#FFFFFF)
+            backgroundColor: theme.backgroundItem,
+            // lineColor: dark=RaisinBlack (#212122) / light=Black34 (#00000034)
+            borderColor: theme.lineColor,
+          },
+        ]}>
         {Array.from({length: DOT_COUNT}).map((_, index) => (
           <TypingDot key={index} delay={index * 150} />
         ))}
@@ -76,6 +86,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: scale(12),
     borderBottomLeftRadius: scale(2),
+    borderWidth: 1,
     paddingHorizontal: scale(14),
     paddingVertical: scale(12),
     gap: scale(5),

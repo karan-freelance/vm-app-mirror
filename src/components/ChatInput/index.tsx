@@ -228,6 +228,7 @@ export const ChatInput = ({
         ) : (
           <TextInput
             placeholder="Type here"
+            placeholderTextColor={Colors.GrayBlue}
             style={[styles.textInput, {color: theme.text}]}
             value={msg}
             onChangeText={onChangeText}

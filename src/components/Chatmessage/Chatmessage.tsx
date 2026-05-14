@@ -1,7 +1,7 @@
 import React from 'react';
 import {StyleSheet, Text, View} from 'react-native';
 import scale from '@utils/scale';
-import Colors from '../../configs/Colors';
+import Colors from '@configs/Colors';
 import {useTheme} from '@configs/Theme';
 
 export type MessageRole = 'user' | 'ai';
@@ -37,8 +37,8 @@ export const ChatMessage = ({message}: ChatMessageProps) => {
         <Text
           style={[
             styles.messageText,
-            // User bubble: always MintWhite on LogoColor bg
-            // AI bubble: theme text color
+            // User: MintWhite (#f9fef9) on LogoColor (#0f672b) green bg
+            // AI:   theme.text (White in dark / DarkJungleGreen in light)
             {color: isUser ? Colors.MintWhite : theme.text},
           ]}>
           {message.text}
@@ -50,8 +50,8 @@ export const ChatMessage = ({message}: ChatMessageProps) => {
         style={[
           styles.timestamp,
           isUser ? styles.userTimestamp : styles.aiTimestamp,
-          // placeholder fits both light (#F0F0F0 border-ish) and dark (white 30% opacity)
-          {color: theme.placeholder},
+          // theme.placeholder: WhiteOpacity (rgba white 30%) in dark / Isabelline (#F0F0F0) in light
+          {color: Colors.GrayBlue},
         ]}>
         {formatTime(message.timestamp)}
       </Text>
@@ -78,12 +78,12 @@ const styles = StyleSheet.create({
     paddingVertical: scale(10),
   },
   userBubble: {
-    // LogoColor: #0f672b — brand green for user messages
+    // LogoColor: #0f672b — brand green
     backgroundColor: Colors.LogoColor,
     borderBottomRightRadius: scale(2),
   },
   aiBubble: {
-    // backgroundItem from theme (dark: #1E1F20 / light: #FFFFFF)
+    // theme.backgroundItem — dark: DarkJungleGreen (#1E1F20) / light: White (#FFFFFF)
     borderBottomLeftRadius: scale(2),
   },
   messageText: {
