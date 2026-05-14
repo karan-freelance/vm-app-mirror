@@ -25,13 +25,16 @@ interface ChatInputProps {
   onSend: (message: string) => void;
 }
 
+const MIN_HEIGHT = 40;
+
+
 // ─── Waveform Bar Component ───────────────────────────────────────────────────
 const WaveformBar = ({delay}: {delay: number}) => {
   const animation = useRef(new Animated.Value(0)).current;
- 
+
   useEffect(() => {
     const randomDuration = () => 300 + Math.random() * 400;
- 
+
     const animate = () => {
       Animated.sequence([
         Animated.timing(animation, {
@@ -51,16 +54,16 @@ const WaveformBar = ({delay}: {delay: number}) => {
         if (finished) animate();
       });
     };
- 
+
     animate();
- 
+
     return () => {
       animation.stopAnimation();
     };
   }, [animation, delay]);
- 
+
   const barHeight = scale(28);
- 
+
   const barStyle = {
     transform: [
       {
@@ -75,32 +78,20 @@ const WaveformBar = ({delay}: {delay: number}) => {
       outputRange: [0.5, 1],
     }),
   };
- 
-  return (
-    <Animated.View
-      style={[
-        styles.bar,
-        {height: barHeight},
-        barStyle,
-      ]}
-    />
-  );
+
+  return <Animated.View style={[styles.bar, {height: barHeight}, barStyle]} />;
 };
- 
+
 // ─── Waveform Component ───────────────────────────────────────────────────────
 const AudioWaveform = () => {
   return (
     <View style={styles.waveformContainer}>
       {Array.from({length: BAR_COUNT}).map((_, index) => (
-        <WaveformBar
-          key={index}
-          delay={index * 80}
-        />
+        <WaveformBar key={index} delay={index * 80} />
       ))}
     </View>
   );
 };
-
 
 export const ChatInput = ({
   handleRecordingStart,
@@ -110,19 +101,22 @@ export const ChatInput = ({
   isListening,
 }: ChatInputProps) => {
   const [msg, setMsg] = useState(transcript || '');
+  const [inputHeight, setInputHeight] = useState(MIN_HEIGHT);
 
   const {theme} = useTheme();
   const progress = useRef(new Animated.Value(0)).current;
 
-
-    const animate = useCallback((toValue: number) => {
-    Animated.timing(progress, {
-      toValue,
-      duration: 200,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-  }, [progress]);
+  const animate = useCallback(
+    (toValue: number) => {
+      Animated.timing(progress, {
+        toValue,
+        duration: 200,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start();
+    },
+    [progress],
+  );
 
   // Fix 1: Sync transcript from parent (e.g. after speech-to-text updates)
   useEffect(() => {
@@ -131,8 +125,6 @@ export const ChatInput = ({
       animate(transcript.length > 0 ? 1 : 0);
     }
   }, [animate, isListening, transcript]);
-
-
 
   const onChangeText = (text: string) => {
     setMsg(text);
@@ -158,7 +150,8 @@ export const ChatInput = ({
           PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
           {
             title: 'Microphone Permission',
-            message: 'This app needs access to your microphone to record audio.',
+            message:
+              'This app needs access to your microphone to record audio.',
             buttonNeutral: 'Ask Me Later',
             buttonNegative: 'Cancel',
             buttonPositive: 'OK',
@@ -223,15 +216,21 @@ export const ChatInput = ({
   return (
     <View style={styles.inputLayout}>
       <View style={styles.inputContainer}>
-       {isListening ? (
+        {isListening ? (
           <AudioWaveform />
         ) : (
           <TextInput
             placeholder="Type here"
             placeholderTextColor={Colors.GrayBlue}
-            style={[styles.textInput, {color: theme.text}]}
+            style={[styles.textInput, {color: theme.text}]} // no changes here
             value={msg}
             onChangeText={onChangeText}
+            onContentSizeChange={e =>
+              setInputHeight(e.nativeEvent.contentSize.height)
+            }
+            multiline
+            scrollEnabled={inputHeight > scale(120)}
+            
           />
         )}
       </View>
@@ -312,14 +311,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  // textInput: {
+  //   fontSize: scale.font(15),
+  //   height: scale(41),
+  //   fontFamily: 'Mulish-SemiBold',
+  //   paddingTop: scale(8),
+  //   paddingBottom: scale(8),
+  //   paddingStart: scale(12),
+  //   paddingEnd: scale(8),
+  // },
   textInput: {
     fontSize: scale.font(15),
-    height: scale(41),
+    minHeight: scale(41), // was: height — change to minHeight
+    maxHeight: scale(80), // add this
     fontFamily: 'Mulish-SemiBold',
     paddingTop: scale(8),
     paddingBottom: scale(8),
     paddingStart: scale(12),
     paddingEnd: scale(8),
+    textAlignVertical: 'top', // add this (Android alignment fix)
   },
   allCenter: {
     justifyContent: 'center',
