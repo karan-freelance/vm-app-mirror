@@ -18,7 +18,7 @@ import {
 import {LegendList, LegendListRef} from '@legendapp/list';
 import {ChatMessage} from '@components/Chatmessage/Chatmessage';
 import {TypingIndicator} from '@components/Typingindicator/Typingindicator';
-
+import {sendChatMessage} from '@services/Chatservice';
 
 export type MessageRole = 'user' | 'ai';
 
@@ -127,6 +127,46 @@ const AiChat = () => {
   };
 
   // ─── Send message ─────────────────────────────────────────────────────────
+  // const onSend = useCallback(async (msgText: string) => {
+  //   // 1. Append user message
+  //   const userMessage: Message = {
+  //     id: generateId(),
+  //     role: 'user' as MessageRole,
+  //     text: msgText,
+  //     timestamp: new Date(),
+  //   };
+  //   setMessages(prev => [...prev, userMessage]);
+  //   setTranscript('');
+
+  //   // 2. Show typing indicator
+  //   setIsAiTyping(true);
+
+  //   try {
+  //     // TODO: Replace with actual API call
+  //     // const response = await callAiApi(msgText);
+  //     // const aiText = response.text;
+
+  //     // Simulated delay — remove when API is implemented
+  //     await new Promise(resolve => setTimeout(resolve, 1500));
+  //     const aiText =
+  //       'This is a placeholder AI response. API will be implemented soon.';
+
+  //     // 3. Append AI response
+  //     const aiMessage: Message = {
+  //       id: generateId(),
+  //       role: 'ai' as MessageRole,
+  //       text: aiText,
+  //       timestamp: new Date(),
+  //     };
+  //     setMessages(prev => [...prev, aiMessage]);
+  //   } catch (error) {
+  //     console.error('AI response error:', error);
+  //     showToast('Failed to get a response. Please try again.');
+  //   } finally {
+  //     setIsAiTyping(false);
+  //   }
+  // }, []);
+
   const onSend = useCallback(async (msgText: string) => {
     // 1. Append user message
     const userMessage: Message = {
@@ -142,20 +182,15 @@ const AiChat = () => {
     setIsAiTyping(true);
 
     try {
-      // TODO: Replace with actual API call
-      // const response = await callAiApi(msgText);
-      // const aiText = response.text;
-
-      // Simulated delay — remove when API is implemented
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      const aiText =
-        'This is a placeholder AI response. API will be implemented soon.';
+      // Call AI chat API
+      const response = await sendChatMessage(msgText, 'test-tunnel-fix-456');
+      console.log('response: ', response);
 
       // 3. Append AI response
       const aiMessage: Message = {
         id: generateId(),
         role: 'ai' as MessageRole,
-        text: aiText,
+        text: response.reply,
         timestamp: new Date(),
       };
       setMessages(prev => [...prev, aiMessage]);
