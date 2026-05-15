@@ -193,7 +193,7 @@ const AiChat = () => {
 
     try {
       // Call AI chat API
-      const response = await sendChatMessage(msgText, `${user.id}`);
+      const response = await sendChatMessage(msgText, `test-tunnel-cl-${user.id}`);
       console.log('response: ', response);
 
       // 3. Append AI response
@@ -210,7 +210,7 @@ const AiChat = () => {
     } finally {
       setIsAiTyping(false);
     }
-  }, []);
+  }, [user.id]);
 
   // ─── List renderers ───────────────────────────────────────────────────────
   const renderItem = useCallback(({item}: {item: Message}) => {
@@ -234,14 +234,14 @@ const AiChat = () => {
           data={messages}
           renderItem={renderItem}
           keyExtractor={keyExtractor}
-          estimatedItemSize={80}
+          estimatedItemSize={200}
           contentContainerStyle={styles.listContent}
           ListFooterComponent={ListFooter}
           showsVerticalScrollIndicator={false}
           alignItemsAtEnd
-          maintainScrollAtEnd
-          maintainScrollAtEndThreshold={0.1}
-          recycleItems
+          maintainScrollAtEnd 
+          maintainScrollAtEndThreshold={0.5}
+          // recycleItems
         />
       </View>
       <View style={styles.inputContainer}>
