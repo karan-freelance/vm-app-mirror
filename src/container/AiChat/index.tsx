@@ -1,4 +1,10 @@
-import React, {useEffect, useState, useCallback, useRef} from 'react';
+import React, {
+  useEffect,
+  useState,
+  useCallback,
+  useRef,
+  useContext,
+} from 'react';
 import {StyleSheet, View, ToastAndroid, Platform, Alert} from 'react-native';
 import {ChatInput} from '@components/ChatInput';
 import Container from '@components/Layout/Container';
@@ -19,6 +25,7 @@ import {LegendList, LegendListRef} from '@legendapp/list';
 import {ChatMessage} from '@components/Chatmessage/Chatmessage';
 import {TypingIndicator} from '@components/Typingindicator/Typingindicator';
 import {sendChatMessage} from '@services/Chatservice';
+import {AuthContext} from '@context/AuthContext';
 
 export type MessageRole = 'user' | 'ai';
 
@@ -41,6 +48,9 @@ const showToast = (message: string) => {
 const generateId = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 const AiChat = () => {
+  const {user} = useContext(AuthContext);
+
+
   const [transcript, setTranscript] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [messages, setMessages] = useState<any[]>([]);
@@ -183,7 +193,7 @@ const AiChat = () => {
 
     try {
       // Call AI chat API
-      const response = await sendChatMessage(msgText, 'test-tunnel-fix-456');
+      const response = await sendChatMessage(msgText, `${user.id}`);
       console.log('response: ', response);
 
       // 3. Append AI response
