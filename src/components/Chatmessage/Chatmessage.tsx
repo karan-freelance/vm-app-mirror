@@ -24,7 +24,7 @@ const formatTime = (date: Date): string => {
 export const ChatMessage = ({message}: ChatMessageProps) => {
   const {theme} = useTheme();
   const isUser = message.role === 'user';
-
+ 
   return (
     <View style={[styles.messageRow, isUser ? styles.userRow : styles.aiRow]}>
       <View

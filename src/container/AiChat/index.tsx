@@ -193,7 +193,7 @@ const AiChat = () => {
 
     try {
       // Call AI chat API
-      const response = await sendChatMessage(msgText, `test-tunnel-cl-${user.id}`);
+      const response = await sendChatMessage(msgText, `test-tunnel-cl-${user.id}2`);
       console.log('response: ', response);
 
       // 3. Append AI response

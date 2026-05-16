@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingHorizontal: scale(24),
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-end',
   },
   inputContainer: {
     borderRadius: scale(8),
