@@ -10,6 +10,7 @@ import {navigate} from '@configs/NavigationService';
 import {label} from '@configs/label';
 import {AlertError} from './alert';
 
+console.log('BaseURL: ', BaseURL);
 const apiClient = axios.create({
   baseURL: `${BaseURL}api/`,
 });
@@ -53,7 +54,10 @@ apiClient.interceptors.response.use(
             ? Object.values(data.errors).flat()[0]
             : null) ||
           error.message;
-        AlertError('Limit Exceeded', message || 'Please upgrade your plan or add-on.');
+        AlertError(
+          'Limit Exceeded',
+          message || 'Please upgrade your plan or add-on.',
+        );
       } else {
         // console.log(data);
         console.error('API Error:', data);
