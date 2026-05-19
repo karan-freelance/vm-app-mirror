@@ -157,7 +157,8 @@ const MainTab = memo(() => {
           name={Routes.AiChatStack}
           component={AiChatStack}
           options={{
-            headerTitle: 'AI',
+            // headerTitle: 'AI',
+            headerShown: false,
           }}
         />
 

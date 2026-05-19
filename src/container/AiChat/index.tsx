@@ -67,7 +67,7 @@ const AiChat = () => {
   );
 };
 
-export default AiChat;
+export default React.memo(AiChat);
 
 const styles = StyleSheet.create({
   container: {
