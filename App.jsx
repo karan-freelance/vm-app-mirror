@@ -157,7 +157,7 @@ function App() {
   };
 
   // ==================== RENDER FORCE UPDATE SCREEN ====================
-  if (showForceUpdateScreen) {
+  if (!showForceUpdateScreen) {
     return (
       <SafeAreaProvider>
         <Provider store={store}>

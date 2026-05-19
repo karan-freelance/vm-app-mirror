@@ -4,14 +4,7 @@ import scale from '@utils/scale';
 import Colors from '@configs/Colors';
 import {useTheme} from '@configs/Theme';
 
-export type MessageRole = 'user' | 'ai';
-
-export interface Message {
-  id: string;
-  role: MessageRole;
-  text: string;
-  timestamp: Date;
-}
+import {Message} from '../../types';
 
 interface ChatMessageProps {
   message: Message;
@@ -24,7 +17,7 @@ const formatTime = (date: Date): string => {
 export const ChatMessage = ({message}: ChatMessageProps) => {
   const {theme} = useTheme();
   const isUser = message.role === 'user';
- 
+
   return (
     <View style={[styles.messageRow, isUser ? styles.userRow : styles.aiRow]}>
       <View
