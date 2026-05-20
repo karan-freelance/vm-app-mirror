@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useState,
-  useCallback,
-  useRef,
-  useContext,
-} from 'react';
+import {useEffect, useState, useCallback, useRef, useContext} from 'react';
 import {ToastAndroid, Platform, Alert} from 'react-native';
 
 import {
@@ -23,9 +17,11 @@ import {LegendListRef} from '@legendapp/list';
 import {requestMicrophonePermission} from '@utils/microphonePermission';
 import {sendChatMessage} from '@services/Chatservice';
 import {AuthContext} from '@context/AuthContext';
+import {useMessages} from '@context/MessagesContext';
 
-import {Message, MessageRole} from '../../types';
+// import {Message, MessageRole} from '../../types';
 
+const SILENCE_TIMEOUT_MS = 3000;
 
 // ─────────────────────────────────────────────────────────────
 
@@ -44,13 +40,33 @@ export const generateId = () =>
 
 export const useAiChat = () => {
   const {user} = useContext(AuthContext);
+  const {messages, addMessage} = useMessages();
 
   const [transcript, setTranscript] = useState('');
   const [isListening, setIsListening] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([]);
+  // const [messages, setMessages] = useState<Message[]>([]);
   const [isAiTyping, setIsAiTyping] = useState(false);
 
   const listRef = useRef<LegendListRef | null>(null);
+  const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearSilenceTimer = useCallback((): void => {
+    if (silenceTimerRef.current !== null) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+  }, []);
+
+  const resetSilenceTimer = useCallback((): void => {
+    clearSilenceTimer();
+    silenceTimerRef.current = setTimeout(async (): Promise<void> => {
+      try {
+        await stop();
+      } catch (error) {
+        console.error('Error auto-stopping after silence:', error);
+      }
+    }, SILENCE_TIMEOUT_MS);
+  }, [clearSilenceTimer]);
 
   // ─────────────────────────────────────────────────────────────
   // Auto Scroll
@@ -71,21 +87,22 @@ export const useAiChat = () => {
   // ─────────────────────────────────────────────────────────────
 
   useEffect(() => {
-    const resultListener = addSpeechResultListener(
-      (result: SpeechResult) => {
-        setTranscript(result.transcript);
-      },
-    );
+    const resultListener = addSpeechResultListener((result: SpeechResult) => {
+      setTranscript(result.transcript);
+      resetSilenceTimer();
+    });
 
     const errorListener = addSpeechErrorListener(error => {
       console.error('Speech error:', error);
-
+      clearSilenceTimer();
       setIsListening(false);
 
       showToast('Speech recognition error. Please try again.');
     });
 
     const endListener = addSpeechEndListener(() => {
+      clearSilenceTimer();
+
       setIsListening(false);
     });
 
@@ -93,8 +110,9 @@ export const useAiChat = () => {
       resultListener.remove();
       errorListener.remove();
       endListener.remove();
+      clearSilenceTimer();
     };
-  }, []);
+  }, [clearSilenceTimer, resetSilenceTimer]);
 
   // ─────────────────────────────────────────────────────────────
   // Start Recording
@@ -102,8 +120,7 @@ export const useAiChat = () => {
 
   const handleStart = useCallback(async () => {
     try {
-      const hasMicPermission =
-        await requestMicrophonePermission();
+      const hasMicPermission = await requestMicrophonePermission();
 
       if (!hasMicPermission) {
         showToast(
@@ -115,9 +132,7 @@ export const useAiChat = () => {
       const available = await isAvailable();
 
       if (!available) {
-        showToast(
-          'Speech recognition is not available on this device.',
-        );
+        showToast('Speech recognition is not available on this device.');
         return;
       }
 
@@ -136,9 +151,7 @@ export const useAiChat = () => {
     } catch (error) {
       console.error('Start recording error:', error);
 
-      showToast(
-        'Failed to start recording. Please try again.',
-      );
+      showToast('Failed to start recording. Please try again.');
 
       setIsListening(false);
     }
@@ -149,6 +162,8 @@ export const useAiChat = () => {
   // ─────────────────────────────────────────────────────────────
 
   const handleStop = useCallback(async () => {
+    clearSilenceTimer();
+
     try {
       await stop();
     } catch (error) {
@@ -156,7 +171,7 @@ export const useAiChat = () => {
 
       showToast('Failed to stop recording.');
     }
-  }, []);
+  }, [clearSilenceTimer]);
 
   // ─────────────────────────────────────────────────────────────
   // Send Message
@@ -168,14 +183,15 @@ export const useAiChat = () => {
         return;
       }
 
-      const userMessage: Message = {
-        id: generateId(),
-        role: 'user' as MessageRole,
-        text: msgText,
-        timestamp: new Date(),
-      };
+      // const userMessage: Message = {
+      //   id: generateId(),
+      //   role: 'user' as MessageRole,
+      //   text: msgText,
+      //   timestamp: new Date(),
+      // };
 
-      setMessages(prev => [...prev, userMessage]);
+      // setMessages(prev => [...prev, userMessage]);
+      addMessage(msgText, 'user');
 
       setTranscript('');
 
@@ -189,25 +205,25 @@ export const useAiChat = () => {
 
         console.log('response:', response);
 
-        const aiMessage: Message = {
-          id: generateId(),
-          role: 'ai' as MessageRole,
-          text: response.reply,
-          timestamp: new Date(),
-        };
+        // const aiMessage: Message = {
+        //   id: generateId(),
+        //   role: 'ai' as MessageRole,
+        //   text: response.reply,
+        //   timestamp: new Date(),
+        // };
 
-        setMessages(prev => [...prev, aiMessage]);
+        // setMessages(prev => [...prev, aiMessage]);
+        addMessage(response.reply, 'ai');
       } catch (error) {
         console.error('AI response error:', error);
 
-        showToast(
-          'Failed to get a response. Please try again.',
-        );
+        showToast('Failed to get a response. Please try again.');
       } finally {
+        setTranscript('');
         setIsAiTyping(false);
       }
     },
-    [user.id],
+    [addMessage, user.id],
   );
 
   // ─────────────────────────────────────────────────────────────

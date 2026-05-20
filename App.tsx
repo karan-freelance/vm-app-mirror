@@ -13,6 +13,7 @@ import AuthProvider from './src/context/AuthContext';
 import {setNavigator} from '@configs/NavigationService';
 import Toast from 'react-native-toast-message';
 import {LoadingProvider} from '@context/LoadingContext';
+import {MessagesProvider} from '@context/MessagesContext';
 export default function App() {
   const [mode, setMode] = useState('dark');
 
@@ -39,8 +40,10 @@ export default function App() {
             <NavigationContainer
               ref={navigatorRef => setNavigator(navigatorRef)}>
               <LoadingProvider>
-                <RootStack />
-                <Toast />
+                <MessagesProvider>
+                  <RootStack />
+                  <Toast />
+                </MessagesProvider>
               </LoadingProvider>
             </NavigationContainer>
             {isDisconnect && <ModalDisconnect />}

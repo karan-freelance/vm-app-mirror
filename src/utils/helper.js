@@ -203,3 +203,6 @@ export const runConfirmations = async (values, rules = []) => {
   }
   return true;
 };
+
+export const generateId = () =>
+  `${Date.now()}-${Math.random().toString(36).slice(2)}`;

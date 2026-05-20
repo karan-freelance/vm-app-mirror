@@ -31,6 +31,8 @@ import UpdateService from './src/services/update/UpdateService';
 import UpdateModal from './src/components/UpdateModal';
 import UpdateScreen from './src/screens/UpdateScreen';
 import {showToast} from './src/configs/alert';
+import {MessagesProvider} from '@context/MessagesContext';
+
 
 function App() {
   const [mode, setMode] = useState('dark');
@@ -188,12 +190,14 @@ function App() {
             <NavigationContainer
               ref={navigatorRef => setNavigator(navigatorRef)}>
               <LoadingProvider>
+                <MessagesProvider>
                 <SafeAreaView
                   style={{flex: 1, backgroundColor: theme.background}}
                   edges={['bottom']}>
                   {/* Show loading screen while initializing */}
                   {isInitializing ? renderLoadingScreen() : <RootStack />}
                 </SafeAreaView>
+                </MessagesProvider>
                 <Toast />
               </LoadingProvider>
             </NavigationContainer>
