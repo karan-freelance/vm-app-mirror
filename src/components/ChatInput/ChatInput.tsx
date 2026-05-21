@@ -31,11 +31,23 @@ const ChatInput = ({
   const {animate, micStyle, sendStyle} = useIconTransitionChatInput();
 
   // Sync transcript once speech-to-text finishes
+  // useEffect(() => {
+  //   console.log('isListening: ', isListening);
+  //   console.log('transcript: ', transcript);
+  //   if (transcript && !isListening) {
+  //     console.log('ABCD CALLED');
+  //     setMsg(transcript);
+  //     animate(transcript.length > 0 ? 1 : 0);
+  //   }
+  // }, [animate, isListening, transcript]);
+
   useEffect(() => {
-    if (transcript && !isListening) {
-      setMsg(transcript);
-      animate(transcript.length > 0 ? 1 : 0);
-    }
+    console.log('isListening: ', isListening);
+    console.log('transcript: ', transcript);
+    if (isListening) return;
+
+    setMsg(transcript);
+    animate(transcript.length > 0 ? 1 : 0);
   }, [animate, isListening, transcript]);
 
   const handleChangeText = (text: string) => {

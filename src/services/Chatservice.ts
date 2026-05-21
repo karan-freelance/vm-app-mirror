@@ -1,4 +1,4 @@
-const BASE_URL = 'https://7g0d0j03-8000.inc1.devtunnels.ms';
+const BASE_URL = 'https://vaidya-manager-ai-agent-production.up.railway.app';
 
 export interface ChatApiMeta {
   tokens_used: number;

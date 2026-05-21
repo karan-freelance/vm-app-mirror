@@ -200,10 +200,10 @@ export const useAiChat = () => {
       try {
         const response = await sendChatMessage(
           msgText,
-          `test-tunnel-cl-${user.id}2`,
+          `test-tunnel-cl-${user.id}`,
         );
 
-        console.log('response:', response);
+        // console.log('response:', response);
 
         // const aiMessage: Message = {
         //   id: generateId(),
@@ -230,7 +230,6 @@ export const useAiChat = () => {
 
   return {
     listRef,
-
     transcript,
     isListening,
     messages,
