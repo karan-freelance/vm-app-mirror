@@ -1,7 +1,8 @@
 import React, {useCallback} from 'react';
-import {StyleSheet, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {ChatInput} from '@components/ChatInput';
 import Container from '@components/Layout/Container';
+import Colors from '@configs/Colors';
 import scale from '@utils/scale';
 
 import {LegendList} from '@legendapp/list';
@@ -34,6 +35,19 @@ const AiChat = () => {
     return <TypingIndicator />;
   }, [isAiTyping]);
 
+  const ListHeader = useCallback(() => {
+    return (
+      <View style={styles.welcomeBanner}>
+        <Text style={styles.welcomeTitle}>
+          Welcome! How can I help you today?{'\n'}
+          <Text style={styles.welcomeSubtitle}>
+            Ask me anything and I’ll do my best to assist you with your questions, ideas, or tasks.
+          </Text>
+        </Text>
+      </View>
+    );
+  }, []);
+
   return (
     <Container style={styles.container}>
       <View style={styles.contentContainerStyle}>
@@ -48,9 +62,9 @@ const AiChat = () => {
           contentContainerStyle={styles.listContent}
           ListFooterComponent={ListFooter}
           showsVerticalScrollIndicator={false}
-          alignItemsAtEnd
           maintainScrollAtEnd
           maintainScrollAtEndThreshold={0.5}
+          ListHeaderComponent={ListHeader}
           // recycleItems
         />
       </View>
@@ -86,5 +100,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(24),
     paddingTop: scale(16),
     paddingBottom: scale(8),
+  },
+  welcomeBanner: {
+    backgroundColor: Colors.MintWhite,
+    borderRadius: scale(12),
+    // margin: scale(16),
+    marginBottom: scale(16),
+    paddingVertical: scale(16),
+    paddingHorizontal: scale(14),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: Colors.LogoColorLightShade,
+  },
+  welcomeTitle: {
+    textAlign: 'center',
+    color: Colors.primary,
+    fontSize: scale(12),
+    fontWeight: '600',
+    lineHeight: scale(18),
+  },
+  welcomeSubtitle: {
+    color: Colors.GrayBlue,
+    fontWeight: '400',
   },
 });
