@@ -6,12 +6,11 @@ import Feather from 'react-native-vector-icons/Feather';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import Colors from '@configs/Colors';
-import {useTheme} from '@configs/Theme';
 
 import scale, {heightDesign} from '@utils/scale';
 
 import Container from '@components/Layout/Container';
-import {useNavigation} from '@react-navigation/native';
+import {StackActions, useNavigation} from '@react-navigation/native';
 import Routes from '@configs/Routes';
 
 const isSmallDevice = heightDesign < 700;
@@ -46,14 +45,24 @@ const FEATURES = [
 const AiLanding = () => {
   const navigation = useNavigation();
 
-  const {theme} = useTheme();
-
   const handleGetStarted = () => {
-    navigation.navigate(Routes.AiChat as never);
+    navigation.dispatch(StackActions.replace(Routes.AiChat));
+  };
+
+  const handleClose = () => {
+    navigation.goBack();
   };
 
   return (
     <Container style={styles.container}>
+      {/* Close Button */}
+      <TouchableOpacity
+        style={styles.closeButton}
+        onPress={handleClose}
+        activeOpacity={0.7}>
+        <Feather name="x" size={scale(22)} color={Colors.Dark} />
+      </TouchableOpacity>
+
       <View style={styles.contentContainer}>
         {/* ================= HEADER ================= */}
 
@@ -213,6 +222,19 @@ export default React.memo(AiLanding);
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+
+  closeButton: {
+    position: 'absolute',
+    top: scale(12, true),
+    right: scale(16),
+    zIndex: 10,
+    width: scale(36),
+    height: scale(36),
+    borderRadius: scale(18),
+    backgroundColor: Colors.WhiteSmoke,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
   contentContainer: {

@@ -157,7 +157,6 @@ const MainTab = memo(() => {
           name={Routes.AiChatStack}
           component={AiChatStack}
           options={{
-            // headerTitle: 'AI',
             headerShown: false,
           }}
         />
@@ -241,7 +240,13 @@ const MyTabBar = ({state, descriptors, navigation}) => {
           const {options} = descriptors[route.key];
           const isFocused = state.index === index;
 
-          const onPress = () => navigation.navigate(route.name);
+          const onPress = () => {
+            if (route.name === Routes.AiChatStack) {
+              navigation.navigate(Routes.AiLandingModal);
+              return;
+            }
+            navigation.navigate(route.name);
+          };
 
           const getNameIcon = () => {
             // Get icon based on route name, not index
@@ -293,7 +298,9 @@ const MyTabBar = ({state, descriptors, navigation}) => {
                     styles.tabLabel,
                     {color: isFocused ? Colors.LogoColor : Colors.GrayDark},
                   ]}>
-                  {route.name}
+                  {route.name === Routes.AiChatStack
+                    ? 'AI Chat'
+                    : route.name}
                 </Text>
               </View>
             </TouchableOpacity>

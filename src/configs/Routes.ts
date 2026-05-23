@@ -29,6 +29,7 @@ const Routes = {
   Home: 'Home',
   AiChat: 'AiChat',
   AiLanding: 'AiLanding',
+  AiLandingModal: 'AiLandingModal',
   AiChatStack: 'AiLanding',
   Notification: 'Notification',
   Schedule: 'Schedule',

@@ -17,6 +17,8 @@ import OtherInformation from '@container/UpdateProfile/OtherInformation';
 import BasicInformation from '@container/UpdateProfile/BasicInformation';
 import SentVerifySuccessful from '@container/UpdateProfile/SentVerifySuccessful';
 import MainTab from '@navigation/MainTab';
+import AiLanding from '@container/AiLanding';
+import AiChat from '@container/AiChat';
 import Notification from '@container/Notification';
 import Consults from '@container/Consults';
 import ConsultDetail from '@container/ConsultDetail';
@@ -171,6 +173,21 @@ const screenConfigs = [
     name: Routes.MainTab,
     component: MainTab,
     options: {headerShown: false},
+  },
+  {
+    name: Routes.AiLandingModal,
+    component: AiLanding,
+    options: {
+      headerShown: false,
+      presentation: 'modal',
+      cardOverlayEnabled: true,
+      gestureEnabled: true,
+    },
+  },
+  {
+    name: Routes.AiChat,
+    component: AiChat,
+    options: {headerShown: true, headerTitle: 'AI Chat'},
   },
   {
     name: Routes.AccountStack,
