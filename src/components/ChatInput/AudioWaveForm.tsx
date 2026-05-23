@@ -3,7 +3,7 @@ import {StyleSheet, View, ViewStyle} from 'react-native';
 import scale from '@utils/scale';
 import {WaveFormBar} from './WaveFormBar';
 
-const BAR_COUNT = 18;
+const BAR_COUNT = 28;
 const BAR_DELAY_STEP = 80;
 
 interface AudioWaveFormProps {

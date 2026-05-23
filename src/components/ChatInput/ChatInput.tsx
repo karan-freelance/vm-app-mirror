@@ -224,8 +224,8 @@ const styles = StyleSheet.create({
     marginLeft: scale(4),
   },
   sendIcon: {
-    marginLeft: scale(2),
-    marginTop: scale(-1),
+    // marginLeft: scale(2),
+    marginTop: scale(2),
   },
 });
 
