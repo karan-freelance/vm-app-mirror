@@ -29,7 +29,7 @@ const Routes = {
   Home: 'Home',
   AiChat: 'AiChat',
   AiLanding: 'AiLanding',
-  AiChatStack: 'AiChat',
+  AiChatStack: 'AiLanding',
   Notification: 'Notification',
   Schedule: 'Schedule',
   //Next Consults

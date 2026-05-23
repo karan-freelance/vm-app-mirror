@@ -8,7 +8,7 @@ const Stack = createStackNavigator();
 
 const AiChatStack = memo(() => {
   return (
-    <Stack.Navigator initialRouteName={Routes.AiChat}>
+    <Stack.Navigator initialRouteName={Routes.AiLanding}>
       <Stack.Screen
         name={Routes.AiLanding}
         component={AiLanding}

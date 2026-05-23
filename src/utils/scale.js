@@ -1,8 +1,8 @@
 import {Dimensions, PixelRatio} from 'react-native';
 import {Constants} from '@configs';
 
-const widthDesign = 375;
-const heightDesign = 812;
+export const widthDesign = 375;
+export const heightDesign = 812;
 
 // Base scale function
 const scale = (size, accordingHeight = false) => {
