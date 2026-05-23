@@ -186,12 +186,11 @@ const AiLanding = () => {
 
         {/* ================= CTA ================= */}
 
-        <View>
+        <View style={styles.footerContainer}>
           <TouchableOpacity
             activeOpacity={0.8}
             style={styles.button}
-            onPress={handleGetStarted}
-          >
+            onPress={handleGetStarted}>
             <MaterialCommunityIcons
               name="shimmer"
               size={scale(18)}
@@ -586,7 +585,7 @@ const styles = StyleSheet.create({
 
   /* ================= FOOTER ================= */
 
-  footerContainer: {
+  footerTextContent: {
     marginTop: scale(6, true),
 
     flexDirection: 'row',
@@ -596,6 +595,9 @@ const styles = StyleSheet.create({
     gap: scale(6),
   },
 
+  footerContainer: {
+    marginBottom: scale(12, true),
+  },
   footerText: {
     color: Colors.GrayBlue,
     fontSize: scale(10),
