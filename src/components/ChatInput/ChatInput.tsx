@@ -1,15 +1,23 @@
-import React, {useEffect, useState} from 'react';
-import {StyleSheet, TextInput, View} from 'react-native';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
+import {
+  Platform,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import Feather from 'react-native-vector-icons/Feather';
 import scale from '@utils/scale';
 import Colors from '@configs/Colors';
 import {useTheme} from '@configs/Theme';
-import {ActionButton} from './ActionButton';
 import {AudioWaveForm} from './AudioWaveForm';
 
-import {useIconTransitionChatInput} from '@hooks/useIconTransitionChatInput';
-
-const MIN_HEIGHT = scale(41);
-const MAX_HEIGHT = scale(80);
+const PILL_MIN_HEIGHT = scale(48);
+const PILL_RADIUS = scale(26);
+const SEND_SIZE = scale(36);
+const ICON_SIZE = scale(22);
+const SEND_ICON_SIZE = scale(18);
+const HIT_SLOP = {top: 8, bottom: 8, left: 8, right: 8};
 
 export interface ChatInputProps {
   isListening: boolean;
@@ -17,6 +25,8 @@ export interface ChatInputProps {
   onSend: (message: string) => void;
   handleRecordingStart: () => void;
   handleRecordingStop: () => void;
+  onAttachPress?: () => void;
+  placeholder?: string;
 }
 
 const ChatInput = ({
@@ -25,131 +35,197 @@ const ChatInput = ({
   onSend,
   handleRecordingStart,
   handleRecordingStop,
+  onAttachPress,
+  placeholder = 'Ask anything...',
 }: ChatInputProps) => {
   const [msg, setMsg] = useState(transcript ?? '');
+  const wasListeningRef = useRef(false);
   const {theme} = useTheme();
-  const {animate, micStyle, sendStyle} = useIconTransitionChatInput();
 
-  // Sync transcript once speech-to-text finishes
-  // useEffect(() => {
-  //   console.log('isListening: ', isListening);
-  //   console.log('transcript: ', transcript);
-  //   if (transcript && !isListening) {
-  //     console.log('ABCD CALLED');
-  //     setMsg(transcript);
-  //     animate(transcript.length > 0 ? 1 : 0);
-  //   }
-  // }, [animate, isListening, transcript]);
+  const canSend = msg.trim().length > 0;
 
+  const pillStyle = useMemo(
+    () => [
+      styles.pill,
+      {
+        backgroundColor: theme.backgroundItem,
+        borderColor: theme.lineColor,
+        ...Platform.select({
+          ios: {
+            shadowColor: Colors.Black,
+            shadowOffset: {width: 0, height: 2},
+            shadowOpacity: 0.06,
+            shadowRadius: 8,
+          },
+          android: {elevation: 3},
+        }),
+      },
+    ],
+    [theme.backgroundItem, theme.lineColor],
+  );
+
+  // Apply speech transcript only when recording ends (same as before, without clobbering typed text on idle updates)
   useEffect(() => {
-    console.log('isListening: ', isListening);
-    console.log('transcript: ', transcript);
-    if (isListening) return;
-
-    setMsg(transcript);
-    animate(transcript.length > 0 ? 1 : 0);
-  }, [animate, isListening, transcript]);
+    if (isListening) {
+      wasListeningRef.current = true;
+      return;
+    }
+    if (wasListeningRef.current) {
+      wasListeningRef.current = false;
+      setMsg(transcript);
+    }
+  }, [isListening, transcript]);
 
   const handleChangeText = (text: string) => {
     setMsg(text);
-    animate(text.length > 0 ? 1 : 0);
   };
 
   const handleSend = () => {
     const trimmed = msg.trim();
-    if (!trimmed) return;
+    if (!trimmed) {
+      return;
+    }
     onSend(trimmed);
     setMsg('');
-    animate(0);
   };
 
-  const renderActionButton = () => {
-    if (msg.length > 0) {
-      return (
-        <ActionButton
-          icon="send"
-          animatedStyle={sendStyle}
-          onPress={handleSend}
-        />
-      );
-    }
+  const handleFabPress = () => {
     if (isListening) {
-      return (
-        <ActionButton
-          icon="stop-circle"
-          animatedStyle={micStyle}
-          onPress={handleRecordingStop}
-        />
-      );
+      handleRecordingStop();
+      return;
     }
-    return (
-      <ActionButton
-        icon="mic"
-        animatedStyle={micStyle}
-        onPress={handleRecordingStart}
-      />
-    );
+    if (canSend) {
+      handleSend();
+    }
   };
+
+  const fabIcon = isListening ? 'square' : 'send';
+  const fabActive = isListening || canSend;
 
   return (
-    <View style={styles.row}>
-      <View style={styles.inputContainer}>
-        {isListening ? (
-          <AudioWaveForm />
-        ) : (
-          <TextInput
-            placeholder="Type here"
-            placeholderTextColor={Colors.GrayBlue}
-            style={[styles.textInput, {color: theme.text}]}
-            value={msg}
-            onChangeText={handleChangeText}
-            multiline
+    <View style={styles.wrapper}>
+      <View style={pillStyle}>
+        <TouchableOpacity
+          onPress={onAttachPress}
+          activeOpacity={0.7}
+          disabled={!onAttachPress || isListening}
+          style={styles.leadingButton}
+          hitSlop={HIT_SLOP}>
+          <Feather
+            name="plus"
+            size={ICON_SIZE}
+            color={
+              onAttachPress && !isListening ? Colors.LogoColor : Colors.Gray
+            }
           />
-        )}
-      </View>
+        </TouchableOpacity>
 
-      <View style={styles.btnWrapper}>
-        <View style={styles.btnBackground}>{renderActionButton()}</View>
+        <View style={styles.inputArea}>
+          {isListening ? (
+            <AudioWaveForm compact />
+          ) : (
+            <TextInput
+              placeholder={placeholder}
+              placeholderTextColor={Colors.GrayBlue}
+              style={[styles.textInput, {color: theme.text}]}
+              value={msg}
+              onChangeText={handleChangeText}
+              onSubmitEditing={handleSend}
+              blurOnSubmit={false}
+              returnKeyType="send"
+              multiline
+              scrollEnabled
+              editable={!isListening}
+            />
+          )}
+        </View>
+
+        {!isListening && !canSend && (
+          <TouchableOpacity
+            onPress={handleRecordingStart}
+            activeOpacity={0.7}
+            style={styles.micButton}
+            hitSlop={HIT_SLOP}>
+            <Feather name="mic" size={ICON_SIZE} color={Colors.GrayBlue} />
+          </TouchableOpacity>
+        )}
+
+        <TouchableOpacity
+          onPress={handleFabPress}
+          activeOpacity={0.85}
+          style={[
+            styles.sendFab,
+            {
+              backgroundColor: fabActive
+                ? Colors.LogoColor
+                : Colors.LogoColorLightShade,
+            },
+          ]}>
+          <Feather
+            name={fabIcon}
+            size={SEND_ICON_SIZE}
+            color={Colors.MintWhite}
+            style={fabIcon === 'send' ? styles.sendIcon : undefined}
+          />
+        </TouchableOpacity>
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    paddingHorizontal: scale(24),
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
+  wrapper: {
+    paddingHorizontal: scale(16),
   },
-  inputContainer: {
-    flex: 1,
-    borderRadius: scale(8),
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: PILL_MIN_HEIGHT,
+    borderRadius: PILL_RADIUS,
     borderWidth: 1,
-    overflow: 'hidden',
+    paddingLeft: scale(4),
+    paddingRight: scale(6),
+    paddingVertical: scale(6),
+  },
+  leadingButton: {
+    width: scale(40),
+    height: scale(40),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  inputArea: {
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: scale(36),
+    paddingHorizontal: scale(4),
   },
   textInput: {
     fontSize: scale.font(15),
-    minHeight: MIN_HEIGHT,
-    maxHeight: MAX_HEIGHT,
     fontFamily: 'Mulish-SemiBold',
-    paddingTop: scale(8),
-    paddingBottom: scale(8),
-    paddingStart: scale(12),
-    paddingEnd: scale(8),
-    textAlignVertical: 'top',
+    minHeight: scale(36),
+    maxHeight: scale(80),
+    paddingVertical: scale(6),
+    paddingHorizontal: 0,
+    textAlignVertical: 'center',
   },
-  btnWrapper: {
-    marginLeft: scale(16),
-    height: scale(41),
-    width: scale(41),
-  },
-  btnBackground: {
-    flex: 1,
-    borderRadius: scale(8),
-    backgroundColor: Colors.LogoColor,
+  micButton: {
+    width: scale(40),
+    height: scale(40),
     justifyContent: 'center',
     alignItems: 'center',
+    marginRight: scale(2),
+  },
+  sendFab: {
+    width: SEND_SIZE,
+    height: SEND_SIZE,
+    borderRadius: SEND_SIZE / 2,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: scale(4),
+  },
+  sendIcon: {
+    marginLeft: scale(2),
+    marginTop: scale(-1),
   },
 });
 

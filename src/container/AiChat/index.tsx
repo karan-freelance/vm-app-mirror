@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   inputContainer: {
-    marginBottom: scale(16),
+    marginBottom: scale(12),
   },
   listContent: {
     paddingHorizontal: scale(24),

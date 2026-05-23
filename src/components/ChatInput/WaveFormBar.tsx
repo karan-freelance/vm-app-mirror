@@ -5,9 +5,10 @@ import Colors from '@configs/Colors';
 
 interface WaveFormBarProps {
   delay: number;
+  compact?: boolean;
 }
 
-export const WaveFormBar = ({delay}: WaveFormBarProps) => {
+export const WaveFormBar = ({delay, compact}: WaveFormBarProps) => {
   const animation = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -44,6 +45,7 @@ export const WaveFormBar = ({delay}: WaveFormBarProps) => {
     <Animated.View
       style={[
         styles.bar,
+        compact && styles.barCompact,
         {
           transform: [
             {
@@ -69,5 +71,9 @@ const styles = StyleSheet.create({
     height: scale(28),
     borderRadius: scale(4),
     backgroundColor: Colors.LogoColor,
+  },
+  barCompact: {
+    height: scale(22),
+    width: scale(3),
   },
 });
