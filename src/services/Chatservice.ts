@@ -1,4 +1,7 @@
-const BASE_URL = 'https://vaidya-manager-ai-agent-production.up.railway.app';
+import axios from 'axios';
+
+// const BASE_URL = 'https://vaidya-manager-ai-agent-production.up.railway.app';
+const BASE_URL = 'https://7g0d0j03-8000.inc1.devtunnels.ms';
 
 export interface ChatApiMeta {
   tokens_used: number;
@@ -18,24 +21,21 @@ export interface ChatApiResponse {
 export const sendChatMessage = async (
   message: string,
   sessionId: string,
+  ayushToken: string,
 ): Promise<ChatApiResponse> => {
-  const response = await fetch(`${BASE_URL}/api/agent/chat`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
+  const {data} = await axios.post<ChatApiResponse>(
+    `${BASE_URL}/api/agent/chat`,
+    {
       session_id: sessionId,
       message,
-    }),
-  });
-
-  console.log('response: ', response);
-  if (!response.ok) {
-    throw new Error(`API error: ${response.status} ${response.statusText}`);
-  }
-
-  const data: ChatApiResponse = await response.json();
+    },
+    {
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Ayush-Token': ayushToken
+      },
+    },
+  );
 
   if (!data.success) {
     throw new Error('API returned success: false');

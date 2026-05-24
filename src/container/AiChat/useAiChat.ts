@@ -39,7 +39,10 @@ export const generateId = () =>
 // ─────────────────────────────────────────────────────────────
 
 export const useAiChat = () => {
-  const {user} = useContext(AuthContext);
+  const {user, authtoken} = useContext(AuthContext);
+
+  // console.log('user.token ::::: ', user, authtoken);
+  
   const {messages, addMessage} = useMessages();
 
   const [transcript, setTranscript] = useState('');
@@ -201,6 +204,7 @@ export const useAiChat = () => {
         const response = await sendChatMessage(
           msgText,
           `test-tunnel-cl-${user.id}`,
+          authtoken,
         );
 
         // console.log('response:', response);
@@ -223,7 +227,7 @@ export const useAiChat = () => {
         setIsAiTyping(false);
       }
     },
-    [addMessage, user.id],
+    [addMessage, user.id, authtoken],
   );
 
   // ─────────────────────────────────────────────────────────────
