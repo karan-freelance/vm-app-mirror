@@ -28,6 +28,7 @@ export const sendChatMessage = async (
     {
       session_id: sessionId,
       message,
+      agent_type: 'appointment'
     },
     {
       headers: {

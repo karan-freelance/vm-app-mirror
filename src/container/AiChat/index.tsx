@@ -20,7 +20,8 @@ import {Message} from '../../types';
 import {useAiChat} from './useAiChat';
 
 /** Space reserved above the list so messages are not hidden behind the input bar */
-const INPUT_BAR_HEIGHT = scale(72);
+// const INPUT_BAR_HEIGHT = scale(72);
+const INPUT_BAR_HEIGHT = scale(56);
 
 const AiChat = () => {
   const insets = useSafeAreaInsets();
@@ -74,14 +75,14 @@ const AiChat = () => {
 
   const listContentStyle = [
     styles.listContent,
-    {paddingBottom: INPUT_BAR_HEIGHT + inputBarBottom + scale(8)},
+    // {paddingBottom: INPUT_BAR_HEIGHT + inputBarBottom + scale(8) },
   ];
 
   const screenContent = (
     <Container style={styles.container}>
       <LegendList
         ref={listRef}
-        style={styles.list}
+        style={[styles.list,   {marginBottom: INPUT_BAR_HEIGHT + inputBarBottom + scale(8) }]}
         data={messages}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
@@ -137,6 +138,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
+
   },
   listContent: {
     paddingHorizontal: scale(24),
