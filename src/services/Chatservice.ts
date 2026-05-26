@@ -1,7 +1,8 @@
 import axios from 'axios';
 
-// const BASE_URL = 'https://vaidya-manager-ai-agent-production.up.railway.app';
-const BASE_URL = 'https://7g0d0j03-8000.inc1.devtunnels.ms';
+const BASE_URL = 'https://vaidya-manager-ai-agent-production.up.railway.app';
+// const BASE_URL = 'https://7g0d0j03-8000.inc1.devtunnels.ms';
+
 
 export interface ChatApiMeta {
   tokens_used: number;
