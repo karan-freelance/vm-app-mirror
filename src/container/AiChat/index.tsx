@@ -1,9 +1,17 @@
-import React, {useCallback} from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import React, {useCallback, useEffect} from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ChatInput} from '@components/ChatInput';
 import Container from '@components/Layout/Container';
 import Colors from '@configs/Colors';
 import scale from '@utils/scale';
+import useKeyboard from '@hooks/useKeyboard';
 
 import {LegendList} from '@legendapp/list';
 import {ChatMessage} from '@components/Chatmessage/Chatmessage';
@@ -11,7 +19,13 @@ import {TypingIndicator} from '@components/Typingindicator/Typingindicator';
 import {Message} from '../../types';
 import {useAiChat} from './useAiChat';
 
+/** Space reserved above the list so messages are not hidden behind the input bar */
+const INPUT_BAR_HEIGHT = scale(72);
+
 const AiChat = () => {
+  const insets = useSafeAreaInsets();
+  const {keyboardShown} = useKeyboard();
+  const inputBarBottom = Math.max(insets.bottom, scale(12));
   const {
     listRef,
     transcript,
@@ -22,6 +36,16 @@ const AiChat = () => {
     handleStop,
     onSend,
   } = useAiChat();
+
+  useEffect(() => {
+    if (!keyboardShown) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      listRef.current?.scrollToEnd({animated: true});
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [keyboardShown, listRef]);
 
   // ─── List renderers ───────────────────────────────────────────────────────
   const renderItem = useCallback(({item}: {item: Message}) => {
@@ -48,27 +72,29 @@ const AiChat = () => {
     );
   }, []);
 
-  return (
-    <Container style={styles.container}>
-      <View style={styles.contentContainerStyle}>
-        {/* TODO: Chat message list will be implemented later */}
+  const listContentStyle = [
+    styles.listContent,
+    {paddingBottom: INPUT_BAR_HEIGHT + inputBarBottom + scale(8)},
+  ];
 
-        <LegendList
-          ref={listRef}
-          data={messages}
-          renderItem={renderItem}
-          keyExtractor={keyExtractor}
-          estimatedItemSize={200}
-          contentContainerStyle={styles.listContent}
-          ListFooterComponent={ListFooter}
-          showsVerticalScrollIndicator={false}
-          maintainScrollAtEnd
-          maintainScrollAtEndThreshold={0.5}
-          ListHeaderComponent={ListHeader}
-          // recycleItems
-        />
-      </View>
-      <View style={styles.inputContainer}>
+  const screenContent = (
+    <Container style={styles.container}>
+      <LegendList
+        ref={listRef}
+        style={styles.list}
+        data={messages}
+        renderItem={renderItem}
+        keyExtractor={keyExtractor}
+        estimatedItemSize={200}
+        contentContainerStyle={listContentStyle}
+        ListFooterComponent={ListFooter}
+        showsVerticalScrollIndicator={false}
+        maintainScrollAtEnd
+        maintainScrollAtEndThreshold={0.5}
+        ListHeaderComponent={ListHeader}
+        keyboardShouldPersistTaps="handled"
+      />
+      <View style={[styles.inputBar, {bottom: inputBarBottom}]}>
         <ChatInput
           handleRecordingStart={handleStart}
           isListening={isListening}
@@ -79,27 +105,42 @@ const AiChat = () => {
       </View>
     </Container>
   );
+
+  if (Platform.OS === 'ios') {
+    return (
+      <KeyboardAvoidingView
+        style={styles.keyboardAvoid}
+        behavior="padding"
+        keyboardVerticalOffset={insets.top + scale(56)}>
+        {screenContent}
+      </KeyboardAvoidingView>
+    );
+  }
+
+  return screenContent;
 };
 
 export default React.memo(AiChat);
 
 const styles = StyleSheet.create({
+  keyboardAvoid: {
+    flex: 1,
+  },
   container: {
     flex: 1,
   },
-  contentContainerStyle: {
-    paddingBottom: scale(16),
-    paddingHorizontal: scale(0),
-    paddingTop: scale(10),
+  list: {
     flex: 1,
+    paddingTop: scale(10),
   },
-  inputContainer: {
-    marginBottom: scale(12),
+  inputBar: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
   },
   listContent: {
     paddingHorizontal: scale(24),
     paddingTop: scale(16),
-    paddingBottom: scale(8),
   },
   welcomeBanner: {
     backgroundColor: Colors.MintWhite,
