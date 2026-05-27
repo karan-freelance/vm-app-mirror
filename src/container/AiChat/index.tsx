@@ -1,11 +1,5 @@
 import React, {useCallback, useEffect} from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import {KeyboardAvoidingView, StyleSheet, Text, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ChatInput} from '@components/ChatInput';
 import Container from '@components/Layout/Container';
@@ -27,6 +21,7 @@ const AiChat = () => {
   const insets = useSafeAreaInsets();
   const {keyboardShown} = useKeyboard();
   const inputBarBottom = Math.max(insets.bottom, scale(12));
+  console.log('insets.bottom: ', insets.bottom);
   const {
     listRef,
     transcript,
@@ -111,13 +106,13 @@ const AiChat = () => {
   //   </Container>
   // );
 
+  console.info('keyboardShown', inputBarBottom);
   // if (Platform.OS === 'ios') {
   return (
     <KeyboardAvoidingView
       style={styles.keyboardAvoid}
       behavior="height"
-      keyboardVerticalOffset={insets.top + scale(46)}>
-      {/* {screenContent} */}
+      keyboardVerticalOffset={keyboardShown ? insets.top + scale(46) : 0}>
       <Container style={styles.container}>
         <LegendList
           ref={listRef}
@@ -137,7 +132,15 @@ const AiChat = () => {
           ListHeaderComponent={ListHeader}
           keyboardShouldPersistTaps="handled"
         />
-        <View style={[styles.inputBar, {bottom: inputBarBottom}]}>
+        <View
+          style={[
+            styles.inputBar,
+            {
+              bottom:
+                inputBarBottom +
+                (insets.bottom > 0 ? 0 : scale(keyboardShown ? 44 : 0)),
+            },
+          ]}>
           <ChatInput
             handleRecordingStart={handleStart}
             isListening={isListening}
