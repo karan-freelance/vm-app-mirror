@@ -66,7 +66,8 @@ const AiChat = () => {
         <Text style={styles.welcomeTitle}>
           Welcome! How can I help you today?{'\n'}
           <Text style={styles.welcomeSubtitle}>
-            Ask me anything and I’ll do my best to assist you with your questions, ideas, or tasks.
+            Ask me anything and I’ll do my best to assist you with your
+            questions, ideas, or tasks.
           </Text>
         </Text>
       </View>
@@ -78,47 +79,79 @@ const AiChat = () => {
     // {paddingBottom: INPUT_BAR_HEIGHT + inputBarBottom + scale(8) },
   ];
 
-  const screenContent = (
-    <Container style={styles.container}>
-      <LegendList
-        ref={listRef}
-        style={[styles.list,   {marginBottom: INPUT_BAR_HEIGHT + inputBarBottom + scale(8) }]}
-        data={messages}
-        renderItem={renderItem}
-        keyExtractor={keyExtractor}
-        estimatedItemSize={200}
-        contentContainerStyle={listContentStyle}
-        ListFooterComponent={ListFooter}
-        showsVerticalScrollIndicator={false}
-        maintainScrollAtEnd
-        maintainScrollAtEndThreshold={0.5}
-        ListHeaderComponent={ListHeader}
-        keyboardShouldPersistTaps="handled"
-      />
-      <View style={[styles.inputBar, {bottom: inputBarBottom}]}>
-        <ChatInput
-          handleRecordingStart={handleStart}
-          isListening={isListening}
-          transcript={transcript}
-          handleRecordingStop={handleStop}
-          onSend={onSend}
+  // const screenContent = (
+  //   <Container style={styles.container}>
+  //     <LegendList
+  //       ref={listRef}
+  //       style={[
+  //         styles.list,
+  //         {marginBottom: INPUT_BAR_HEIGHT + inputBarBottom + scale(8)},
+  //       ]}
+  //       data={messages}
+  //       renderItem={renderItem}
+  //       keyExtractor={keyExtractor}
+  //       estimatedItemSize={200}
+  //       contentContainerStyle={listContentStyle}
+  //       ListFooterComponent={ListFooter}
+  //       showsVerticalScrollIndicator={false}
+  //       maintainScrollAtEnd
+  //       maintainScrollAtEndThreshold={0.5}
+  //       ListHeaderComponent={ListHeader}
+  //       keyboardShouldPersistTaps="handled"
+  //     />
+  //     <View style={[styles.inputBar, {bottom: inputBarBottom}]}>
+  //       <ChatInput
+  //         handleRecordingStart={handleStart}
+  //         isListening={isListening}
+  //         transcript={transcript}
+  //         handleRecordingStop={handleStop}
+  //         onSend={onSend}
+  //       />
+  //     </View>
+  //   </Container>
+  // );
+
+  // if (Platform.OS === 'ios') {
+  return (
+    <KeyboardAvoidingView
+      style={styles.keyboardAvoid}
+      behavior="height"
+      keyboardVerticalOffset={insets.top + scale(46)}>
+      {/* {screenContent} */}
+      <Container style={styles.container}>
+        <LegendList
+          ref={listRef}
+          style={[
+            styles.list,
+            {marginBottom: INPUT_BAR_HEIGHT + inputBarBottom + scale(8)},
+          ]}
+          data={messages}
+          renderItem={renderItem}
+          keyExtractor={keyExtractor}
+          estimatedItemSize={200}
+          contentContainerStyle={listContentStyle}
+          ListFooterComponent={ListFooter}
+          showsVerticalScrollIndicator={false}
+          maintainScrollAtEnd
+          maintainScrollAtEndThreshold={0.5}
+          ListHeaderComponent={ListHeader}
+          keyboardShouldPersistTaps="handled"
         />
-      </View>
-    </Container>
+        <View style={[styles.inputBar, {bottom: inputBarBottom}]}>
+          <ChatInput
+            handleRecordingStart={handleStart}
+            isListening={isListening}
+            transcript={transcript}
+            handleRecordingStop={handleStop}
+            onSend={onSend}
+          />
+        </View>
+      </Container>
+    </KeyboardAvoidingView>
   );
+  // }
 
-  if (Platform.OS === 'ios') {
-    return (
-      <KeyboardAvoidingView
-        style={styles.keyboardAvoid}
-        behavior="padding"
-        keyboardVerticalOffset={insets.top + scale(56)}>
-        {screenContent}
-      </KeyboardAvoidingView>
-    );
-  }
-
-  return screenContent;
+  // return screenContent;
 };
 
 export default React.memo(AiChat);
@@ -138,7 +171,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-
   },
   listContent: {
     paddingHorizontal: scale(24),
