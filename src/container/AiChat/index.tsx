@@ -122,7 +122,7 @@ const AiChat = () => {
           data={messages}
           renderItem={renderItem}
           keyExtractor={keyExtractor}
-          estimatedItemSize={200}
+          estimatedItemSize={280}
           contentContainerStyle={listContentStyle}
           ListFooterComponent={ListFooter}
           showsVerticalScrollIndicator={false}

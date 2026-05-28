@@ -1,8 +1,10 @@
-import React from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import React, {useMemo} from 'react';
+import {StyleSheet, Text, useWindowDimensions, View} from 'react-native';
+import RenderHTML, {type MixedStyleDeclaration} from 'react-native-render-html';
 import scale from '@utils/scale';
 import Colors from '@configs/Colors';
 import {useTheme} from '@configs/Theme';
+import {normalizeAiReplyHtml} from '@utils/normalizeAiReplyHtml';
 
 import {Message} from '../../types';
 
@@ -10,13 +12,69 @@ interface ChatMessageProps {
   message: Message;
 }
 
+const BUBBLE_HORIZONTAL_PADDING = scale(14);
+const SYSTEM_FONTS = ['Mulish-Regular', 'Mulish-SemiBold', 'Mulish-Medium'];
+
 const formatTime = (date: Date): string => {
   return date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
 };
 
 export const ChatMessage = ({message}: ChatMessageProps) => {
   const {theme} = useTheme();
+  const {width: windowWidth} = useWindowDimensions();
   const isUser = message.role === 'user';
+
+  const contentWidth =
+    windowWidth * 0.75 - BUBBLE_HORIZONTAL_PADDING * 2;
+
+  const aiHtml = useMemo(
+    () => normalizeAiReplyHtml(message.text),
+    [message.text],
+  );
+
+  const htmlBaseStyle: MixedStyleDeclaration = useMemo(
+    () => ({
+      fontSize: scale.font(14),
+      fontFamily: 'Mulish-Regular',
+      lineHeight: scale(22),
+      color: theme.text,
+    }),
+    [theme.text],
+  );
+
+  const htmlTagsStyles: Record<string, MixedStyleDeclaration> = useMemo(
+    () => ({
+      body: htmlBaseStyle,
+      p: {
+        marginTop: 0,
+        marginBottom: scale(8),
+      },
+      ul: {
+        marginTop: 0,
+        marginBottom: 0,
+        paddingLeft: scale(18),
+      },
+      ol: {
+        marginTop: 0,
+        marginBottom: 0,
+        paddingLeft: scale(18),
+      },
+      li: {
+        marginBottom: scale(6),
+      },
+      strong: {
+        fontFamily: 'Mulish-SemiBold',
+      },
+      b: {
+        fontFamily: 'Mulish-SemiBold',
+      },
+      a: {
+        color: Colors.LogoColor,
+        textDecorationLine: 'underline',
+      },
+    }),
+    [htmlBaseStyle],
+  );
 
   return (
     <View style={[styles.messageRow, isUser ? styles.userRow : styles.aiRow]}>
@@ -27,23 +85,29 @@ export const ChatMessage = ({message}: ChatMessageProps) => {
             ? styles.userBubble
             : [styles.aiBubble, {backgroundColor: theme.backgroundItem}],
         ]}>
-        <Text
-          style={[
-            styles.messageText,
-            // User: MintWhite (#f9fef9) on LogoColor (#0f672b) green bg
-            // AI:   theme.text (White in dark / DarkJungleGreen in light)
-            {color: isUser ? Colors.MintWhite : theme.text},
-          ]}>
-          {message.text}
-        </Text>
+        {isUser ? (
+          <Text
+            style={[
+              styles.messageText,
+              {color: Colors.MintWhite},
+            ]}>
+            {message.text}
+          </Text>
+        ) : (
+          <RenderHTML
+            contentWidth={contentWidth}
+            source={{html: aiHtml}}
+            baseStyle={htmlBaseStyle}
+            tagsStyles={htmlTagsStyles}
+            systemFonts={SYSTEM_FONTS}
+          />
+        )}
       </View>
 
-      {/* Timestamp below bubble */}
       <Text
         style={[
           styles.timestamp,
           isUser ? styles.userTimestamp : styles.aiTimestamp,
-          // theme.placeholder: WhiteOpacity (rgba white 30%) in dark / Isabelline (#F0F0F0) in light
           {color: Colors.GrayBlue},
         ]}>
         {formatTime(message.timestamp)}
@@ -67,16 +131,14 @@ const styles = StyleSheet.create({
   },
   bubble: {
     borderRadius: scale(12),
-    paddingHorizontal: scale(14),
+    paddingHorizontal: BUBBLE_HORIZONTAL_PADDING,
     paddingVertical: scale(10),
   },
   userBubble: {
-    // LogoColor: #0f672b — brand green
     backgroundColor: Colors.LogoColor,
     borderBottomRightRadius: scale(2),
   },
   aiBubble: {
-    // theme.backgroundItem — dark: DarkJungleGreen (#1E1F20) / light: White (#FFFFFF)
     borderBottomLeftRadius: scale(2),
   },
   messageText: {
