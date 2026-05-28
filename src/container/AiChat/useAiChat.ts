@@ -21,7 +21,7 @@ import {useMessages} from '@context/MessagesContext';
 
 // import {Message, MessageRole} from '../../types';
 
-const SILENCE_TIMEOUT_MS = 3000;
+const SILENCE_TIMEOUT_MS = 5000;
 
 // ─────────────────────────────────────────────────────────────
 
@@ -42,11 +42,12 @@ export const useAiChat = () => {
   const {user, authtoken} = useContext(AuthContext);
 
   // console.log('user.token ::::: ', user, authtoken);
-  
+
   const {messages, addMessage} = useMessages();
 
   const [transcript, setTranscript] = useState('');
   const [isListening, setIsListening] = useState(false);
+  const transcriptRef = useRef('');
   // const [messages, setMessages] = useState<Message[]>([]);
   const [isAiTyping, setIsAiTyping] = useState(false);
 
@@ -91,6 +92,7 @@ export const useAiChat = () => {
 
   useEffect(() => {
     const resultListener = addSpeechResultListener((result: SpeechResult) => {
+      transcriptRef.current = result.transcript;
       setTranscript(result.transcript);
       resetSilenceTimer();
     });
@@ -105,7 +107,7 @@ export const useAiChat = () => {
 
     const endListener = addSpeechEndListener(() => {
       clearSilenceTimer();
-
+      setTranscript(transcriptRef.current);
       setIsListening(false);
     });
 
@@ -145,6 +147,9 @@ export const useAiChat = () => {
         showToast('Speech recognition permission denied.');
         return;
       }
+
+      transcriptRef.current = '';
+      setTranscript('');
 
       await start({
         language: 'en-US',
@@ -196,6 +201,7 @@ export const useAiChat = () => {
       // setMessages(prev => [...prev, userMessage]);
       addMessage(msgText, 'user');
 
+      transcriptRef.current = '';
       setTranscript('');
 
       setIsAiTyping(true);
@@ -223,6 +229,7 @@ export const useAiChat = () => {
 
         showToast('Failed to get a response. Please try again.');
       } finally {
+        transcriptRef.current = '';
         setTranscript('');
         setIsAiTyping(false);
       }

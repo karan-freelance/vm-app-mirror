@@ -21,7 +21,7 @@ const AiChat = () => {
   const insets = useSafeAreaInsets();
   const {keyboardShown} = useKeyboard();
   const inputBarBottom = Math.max(insets.bottom, scale(12));
-  console.log('insets.bottom: ', insets.bottom);
+
   const {
     listRef,
     transcript,
@@ -106,7 +106,6 @@ const AiChat = () => {
   //   </Container>
   // );
 
-  console.info('keyboardShown', inputBarBottom);
   // if (Platform.OS === 'ios') {
   return (
     <KeyboardAvoidingView
@@ -146,7 +145,7 @@ const AiChat = () => {
             isListening={isListening}
             transcript={transcript}
             handleRecordingStop={handleStop}
-            onSend={onSend}
+            onSend={onSend} 
           />
         </View>
       </Container>

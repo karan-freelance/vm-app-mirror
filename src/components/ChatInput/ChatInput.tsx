@@ -64,19 +64,19 @@ const ChatInput = ({
     [theme.backgroundItem, theme.lineColor],
   );
 
-  // Apply speech transcript only when recording ends (same as before, without clobbering typed text on idle updates)
+  // Sync speech transcript after recording until the user edits (final results can arrive after isListening flips false)
   useEffect(() => {
     if (isListening) {
       wasListeningRef.current = true;
       return;
     }
     if (wasListeningRef.current) {
-      wasListeningRef.current = false;
       setMsg(transcript);
     }
   }, [isListening, transcript]);
 
   const handleChangeText = (text: string) => {
+    wasListeningRef.current = false;
     setMsg(text);
   };
 
@@ -86,6 +86,7 @@ const ChatInput = ({
       return;
     }
     onSend(trimmed);
+    wasListeningRef.current = false;
     setMsg('');
   };
 
