@@ -119,6 +119,12 @@ export const useAiChat = () => {
     };
   }, [clearSilenceTimer, resetSilenceTimer]);
 
+
+  const clearTranscript = useCallback(() => {
+    transcriptRef.current = '';
+    setTranscript('');
+  }, []);
+
   // ─────────────────────────────────────────────────────────────
   // Start Recording
   // ─────────────────────────────────────────────────────────────
@@ -148,8 +154,7 @@ export const useAiChat = () => {
         return;
       }
 
-      transcriptRef.current = '';
-      setTranscript('');
+      clearTranscript();
 
       await start({
         language: 'en-US',
@@ -163,7 +168,7 @@ export const useAiChat = () => {
 
       setIsListening(false);
     }
-  }, []);
+  }, [clearTranscript]);
 
   // ─────────────────────────────────────────────────────────────
   // Stop Recording
