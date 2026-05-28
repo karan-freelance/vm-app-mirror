@@ -94,7 +94,10 @@ export const useAiChat = () => {
     const resultListener = addSpeechResultListener((result: SpeechResult) => {
       transcriptRef.current = result.transcript;
       setTranscript(result.transcript);
-      resetSilenceTimer();
+      // Reset the 5s idle timer only when speech is detected (not on empty partials)
+      if (result.transcript.trim().length > 0) {
+        resetSilenceTimer();
+      }
     });
 
     const errorListener = addSpeechErrorListener(error => {
@@ -118,7 +121,6 @@ export const useAiChat = () => {
       clearSilenceTimer();
     };
   }, [clearSilenceTimer, resetSilenceTimer]);
-
 
   const clearTranscript = useCallback(() => {
     transcriptRef.current = '';
@@ -161,14 +163,17 @@ export const useAiChat = () => {
       });
 
       setIsListening(true);
+      // No speech → auto-stop after 5s; speech detected → timer resets on each result
+      resetSilenceTimer();
     } catch (error) {
       console.error('Start recording error:', error);
 
       showToast('Failed to start recording. Please try again.');
 
+      clearSilenceTimer();
       setIsListening(false);
     }
-  }, [clearTranscript]);
+  }, [clearTranscript, clearSilenceTimer, resetSilenceTimer]);
 
   // ─────────────────────────────────────────────────────────────
   // Stop Recording
