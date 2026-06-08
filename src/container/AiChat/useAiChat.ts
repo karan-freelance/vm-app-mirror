@@ -21,7 +21,8 @@ import {useMessages} from '@context/MessagesContext';
 
 // import {Message, MessageRole} from '../../types';
 
-const SILENCE_TIMEOUT_MS = 6000;
+/** Auto-stop if the user never speaks after tapping the mic. */
+const INITIAL_SILENCE_TIMEOUT_MS = 10000;
 /** Brief delay before native stop so the last partial results can flush (manual + auto stop). */
 const STOP_DELAY_MS = 350;
 /** Wait for late final results after onSpeechEnd before leaving listening UI. */
@@ -43,6 +44,18 @@ const shouldAcceptTranscript = (
     return true;
   }
   return isFinal;
+};
+
+const mergeTranscriptSegment = (prefix: string, segment: string): string => {
+  const trimmedPrefix = prefix.trim();
+  const trimmedSegment = segment.trim();
+  if (!trimmedSegment) {
+    return trimmedPrefix;
+  }
+  if (!trimmedPrefix) {
+    return trimmedSegment;
+  }
+  return `${trimmedPrefix} ${trimmedSegment}`;
 };
 
 // ─────────────────────────────────────────────────────────────
@@ -77,6 +90,10 @@ export const useAiChat = () => {
   const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stopDelayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const endGraceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasDetectedSpeechRef = useRef(false);
+  const stopRequestedRef = useRef(false);
+  const accumulatedTranscriptRef = useRef('');
+  const isRestartingRef = useRef(false);
 
   const clearSilenceTimer = useCallback((): void => {
     if (silenceTimerRef.current !== null) {
@@ -105,6 +122,13 @@ export const useAiChat = () => {
     clearEndGraceTimer();
   }, [clearSilenceTimer, clearStopDelayTimer, clearEndGraceTimer]);
 
+  const resetSpeechSessionRefs = useCallback((): void => {
+    hasDetectedSpeechRef.current = false;
+    stopRequestedRef.current = false;
+    accumulatedTranscriptRef.current = '';
+    isRestartingRef.current = false;
+  }, []);
+
   const finishListening = useCallback((): void => {
     clearEndGraceTimer();
     setTranscript(transcriptRef.current);
@@ -119,21 +143,57 @@ export const useAiChat = () => {
     }, END_GRACE_MS);
   }, [clearEndGraceTimer, finishListening]);
 
+  const scheduleRecognitionRestart = useCallback((): void => {
+    if (isRestartingRef.current || stopRequestedRef.current) {
+      return;
+    }
+
+    isRestartingRef.current = true;
+
+    start({language: 'en-US'})
+      .then(() => {
+        isRestartingRef.current = false;
+      })
+      .catch(error => {
+        console.error('Error restarting speech recognition:', error);
+        isRestartingRef.current = false;
+        showToast('Failed to continue recording.');
+        finishListening();
+      });
+  }, [finishListening]);
+
   const applySpeechResult = useCallback(
     (result: SpeechResult): void => {
-      const {transcript: next, isFinal} = result;
+      const {transcript: segment, isFinal} = result;
+      const merged = mergeTranscriptSegment(
+        accumulatedTranscriptRef.current,
+        segment,
+      );
       const prev = transcriptRef.current;
 
-      if (shouldAcceptTranscript(next, prev, isFinal)) {
-        transcriptRef.current = next;
-        setTranscript(next);
+      if (shouldAcceptTranscript(merged, prev, isFinal)) {
+        transcriptRef.current = merged;
+        setTranscript(merged);
       }
 
-      if (isFinal) {
-        scheduleFinishListening();
+      if (!isFinal) {
+        return;
       }
+
+      if (stopRequestedRef.current) {
+        scheduleFinishListening();
+        return;
+      }
+
+      if (!hasDetectedSpeechRef.current) {
+        scheduleFinishListening();
+        return;
+      }
+
+      accumulatedTranscriptRef.current = transcriptRef.current.trim();
+      scheduleRecognitionRestart();
     },
-    [scheduleFinishListening],
+    [scheduleFinishListening, scheduleRecognitionRestart],
   );
 
   const runNativeStop = useCallback(async (): Promise<void> => {
@@ -154,12 +214,15 @@ export const useAiChat = () => {
     }, STOP_DELAY_MS);
   }, [clearStopDelayTimer, runNativeStop]);
 
-  const resetSilenceTimer = useCallback((): void => {
+  const startInitialSilenceTimer = useCallback((): void => {
     clearSilenceTimer();
     silenceTimerRef.current = setTimeout(() => {
       silenceTimerRef.current = null;
-      scheduleNativeStop();
-    }, SILENCE_TIMEOUT_MS);
+      if (!hasDetectedSpeechRef.current) {
+        stopRequestedRef.current = true;
+        scheduleNativeStop();
+      }
+    }, INITIAL_SILENCE_TIMEOUT_MS);
   }, [clearSilenceTimer, scheduleNativeStop]);
 
   // ─────────────────────────────────────────────────────────────
@@ -182,15 +245,17 @@ export const useAiChat = () => {
 
   useEffect(() => {
     const resultListener = addSpeechResultListener((result: SpeechResult) => {
-      applySpeechResult(result);
       if (result.transcript.trim().length > 0) {
-        resetSilenceTimer();
+        hasDetectedSpeechRef.current = true;
+        clearSilenceTimer();
       }
+      applySpeechResult(result);
     });
 
     const errorListener = addSpeechErrorListener(error => {
       console.error('Speech error:', error);
       clearAllSpeechTimers();
+      resetSpeechSessionRefs();
       setIsListening(false);
 
       showToast('Speech recognition error. Please try again.');
@@ -199,6 +264,16 @@ export const useAiChat = () => {
     const endListener = addSpeechEndListener(() => {
       clearSilenceTimer();
       clearStopDelayTimer();
+
+      if (stopRequestedRef.current) {
+        scheduleFinishListening();
+        return;
+      }
+
+      if (hasDetectedSpeechRef.current) {
+        return;
+      }
+
       scheduleFinishListening();
     });
 
@@ -213,12 +288,13 @@ export const useAiChat = () => {
     clearAllSpeechTimers,
     clearSilenceTimer,
     clearStopDelayTimer,
-    resetSilenceTimer,
+    resetSpeechSessionRefs,
     scheduleFinishListening,
   ]);
 
   const clearTranscript = useCallback(() => {
     transcriptRef.current = '';
+    accumulatedTranscriptRef.current = '';
     setTranscript('');
   }, []);
 
@@ -252,6 +328,7 @@ export const useAiChat = () => {
       }
 
       clearAllSpeechTimers();
+      resetSpeechSessionRefs();
       clearTranscript();
 
       await start({
@@ -259,23 +336,29 @@ export const useAiChat = () => {
       });
 
       setIsListening(true);
-      // No speech → auto-stop after 5s; speech detected → timer resets on each result
-      resetSilenceTimer();
+      startInitialSilenceTimer();
     } catch (error) {
       console.error('Start recording error:', error);
 
       showToast('Failed to start recording. Please try again.');
 
       clearAllSpeechTimers();
+      resetSpeechSessionRefs();
       setIsListening(false);
     }
-  }, [clearTranscript, clearAllSpeechTimers, resetSilenceTimer]);
+  }, [
+    clearTranscript,
+    clearAllSpeechTimers,
+    resetSpeechSessionRefs,
+    startInitialSilenceTimer,
+  ]);
 
   // ─────────────────────────────────────────────────────────────
   // Stop Recording
   // ─────────────────────────────────────────────────────────────
 
   const handleStop = useCallback(() => {
+    stopRequestedRef.current = true;
     clearSilenceTimer();
     scheduleNativeStop();
   }, [clearSilenceTimer, scheduleNativeStop]);
