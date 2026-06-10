@@ -1,5 +1,11 @@
 import React, {useCallback, useEffect} from 'react';
-import {KeyboardAvoidingView, StyleSheet, Text, View} from 'react-native';
+import {
+  KeyboardAvoidingView,
+  StyleSheet,
+  Text,
+  View,
+  Dimensions,
+} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ChatInput} from '@components/ChatInput';
 import Container from '@components/Layout/Container';
@@ -16,6 +22,8 @@ import {useAiChat} from './useAiChat';
 /** Space reserved above the list so messages are not hidden behind the input bar */
 // const INPUT_BAR_HEIGHT = scale(72);
 const INPUT_BAR_HEIGHT = scale(56);
+const HEIGHT = Dimensions.get('window').height;
+const KEYBOARD_OFFSET = HEIGHT * 0.06;
 
 const AiChat = () => {
   const insets = useSafeAreaInsets();
@@ -34,9 +42,9 @@ const AiChat = () => {
   } = useAiChat();
 
   useEffect(() => {
-    if (!keyboardShown) {
-      return;
-    }
+    // if (!keyboardShown) {
+    //   return;
+    // }
     const timer = setTimeout(() => {
       listRef.current?.scrollToEnd({animated: true});
     }, 100);
@@ -117,13 +125,20 @@ const AiChat = () => {
           ref={listRef}
           style={[
             styles.list,
-            {marginBottom: INPUT_BAR_HEIGHT + inputBarBottom + scale(8)},
+            {
+              marginBottom: INPUT_BAR_HEIGHT + inputBarBottom,
+            },
           ]}
           data={messages}
           renderItem={renderItem}
           keyExtractor={keyExtractor}
           estimatedItemSize={280}
-          contentContainerStyle={listContentStyle}
+          contentContainerStyle={[
+            listContentStyle,
+            {
+              paddingBottom: Math.round(KEYBOARD_OFFSET) + scale(12),
+            },
+          ]}
           ListFooterComponent={ListFooter}
           showsVerticalScrollIndicator={false}
           maintainScrollAtEnd
@@ -145,7 +160,7 @@ const AiChat = () => {
             isListening={isListening}
             transcript={transcript}
             handleRecordingStop={handleStop}
-            onSend={onSend} 
+            onSend={onSend}
           />
         </View>
       </Container>
