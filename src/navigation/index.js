@@ -7,6 +7,7 @@ import {getStorageData} from '@configs/authToken';
 import {label} from '@configs/label';
 import screenConfigs from './screenConfigs';
 import {AuthContext} from '@context/AuthContext';
+import { resetChatSession } from '@services/Chatservice';
 const Stack = createStackNavigator();
 
 // Define your screens configuration in an array
@@ -36,6 +37,22 @@ const RootStack = memo(() => {
     };
 
     fetchInitialRoute();
+  }, [user]);
+
+
+  useEffect(() => {
+    if (!user && !user?.id) {
+      return;
+    }
+    const resetChatSessionApi = async () => {
+      try {
+        const response = await resetChatSession(`test-tunnel-cl-${user.id}`);
+        console.log('response:', response);
+      } catch (error) {
+        console.error('Error resetting chat session:', error);
+      }
+    };
+    resetChatSessionApi();
   }, [user]);
 
   if (aloading || !initialRoute) {

@@ -18,6 +18,11 @@ export interface ChatApiResponse {
   meta: ChatApiMeta;
 }
 
+export interface ResetApiResponse {
+  success: boolean;
+  message: string;
+}
+
 export const sendChatMessage = async (
   message: string,
   sessionId: string,
@@ -34,6 +39,28 @@ export const sendChatMessage = async (
       headers: {
         'Content-Type': 'application/json',
         'X-Ayush-Token': ayushToken,
+      },
+    },
+  );
+
+  if (!data.success) {
+    throw new Error('API returned success: false');
+  }
+
+  return data;
+};
+
+export const resetChatSession = async (
+  sessionId: string,
+): Promise<ResetApiResponse> => {
+  const {data} = await axios.post<ResetApiResponse>(
+    `${BASE_URL}/api/agent/reset`,
+    {
+      session_id: sessionId,
+    },
+    {
+      headers: {
+        'Content-Type': 'application/json',
       },
     },
   );
