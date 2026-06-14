@@ -1,4 +1,5 @@
 package com.vaidyamanager.app
+import expo.modules.ReactActivityDelegateWrapper
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
@@ -18,9 +19,9 @@ class MainActivity : ReactActivity() {
    * which allows you to enable New Architecture with a single boolean flag.
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate =
-      DefaultReactActivityDelegate(
+      ReactActivityDelegateWrapper(this, BuildConfig.IS_NEW_ARCHITECTURE_ENABLED, DefaultReactActivityDelegate(
           this,
           mainComponentName,
           fabricEnabled = false  // Pass false here to disable Fabric
-      )
+      ))
 }
