@@ -5,11 +5,11 @@ dotenv.config();
 export const env = {
   port: parseInt(process.env.PORT ?? '8080', 10),
   gcpProjectId: process.env.GCP_PROJECT_ID ?? '',
-  gcpLocation: process.env.GCP_LOCATION ?? 'us-central1',
+  gcpLocation: process.env.GCP_LOCATION ?? 'global',
   ayushTokenValidateUrl: process.env.AYUSH_TOKEN_VALIDATE_URL ?? '',
   logLevel: process.env.LOG_LEVEL ?? 'info',
   sttLanguage: process.env.STT_LANGUAGE ?? 'en-US',
-  sttModel: process.env.STT_MODEL ?? 'chirp_3',
+  sttModel: process.env.STT_MODEL ?? 'latest_long',
 };
 
 export function assertEnv(): void {

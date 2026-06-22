@@ -117,6 +117,8 @@ export const useStreamingSpeech = (
 
   const handleSpeechDetected = useCallback(
     (nextTranscript: string): void => {
+      console.log('calling - 2');
+
       if (nextTranscript.trim().length > 0) {
         hasDetectedSpeechRef.current = true;
         clearSilenceTimer();
@@ -144,10 +146,41 @@ export const useStreamingSpeech = (
     wsClientRef.current = wsClient;
     audioCaptureRef.current = audioCapture;
 
+    // THIS IS A DEBUGGING BLOCK TO LOG PCM DATA AND CALCULATE PEAK AND RMS VALUES
+    // audioCapture.start(pcm => {
+    //   console.log('pcm: ', pcm);
+    //   console.log('pcm.byteLength: ', pcm.byteLength);
+
+    //   const samples = new Int16Array(pcm);
+    //   let peak = 0;
+    //   let sumSquares = 0;
+    //   let nonZero = 0;
+    //   for (let i = 0; i < samples.length; i++) {
+    //     const value = samples[i];
+    //     const abs = Math.abs(value);
+    //     if (value !== 0) nonZero += 1;
+    //     peak = Math.max(peak, abs);
+    //     sumSquares += value * value;
+    //   }
+    //   const rms = Math.sqrt(sumSquares / samples.length);
+    //   console.log('[PCM debug]', {
+    //     byteLength: pcm.byteLength,
+    //     sampleCount: samples.length,
+    //     first10: Array.from(samples.slice(0, 10)),
+    //     peak,
+    //     rms: Math.round(rms),
+    //     nonZero,
+    //   });
+    //   // wsClient.sendAudio(pcm);
+    // });
+
     try {
       await wsClient.connect(authToken, {
         onReady: () => {
+          console.log('calling - 1');
+
           audioCapture.start(pcm => {
+            console.log('pcm: ', pcm);
             wsClient.sendAudio(pcm);
           });
           startInitialSilenceTimer();
@@ -160,6 +193,8 @@ export const useStreamingSpeech = (
           }
         },
         onError: (_code, message) => {
+          console.log('message: ', message);
+          console.log('_code: ', _code);
           options?.onError?.(message);
           teardownSession();
           setIsListening(false);

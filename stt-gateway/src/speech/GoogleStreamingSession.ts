@@ -7,6 +7,16 @@ const STREAM_RESTART_MS = 4 * 60 * 1000;
 
 type TranscriptHandler = (transcript: string) => void;
 type Stream = ReturnType<v2.SpeechClient['_streamingRecognize']>;
+const phraseSet = {
+  inlinePhraseSet: {
+    phrases: MEDICAL_PHRASES.map(phrase => ({
+      value: phrase.value,
+      boost: phrase.boost,
+    })),
+  },
+};
+
+const speechLocation = env.sttModel === 'chirp_3' ? 'global' : env.gcpLocation;
 
 export class GoogleStreamingSession {
   private stream: Stream | null = null;
@@ -24,7 +34,10 @@ export class GoogleStreamingSession {
     onStreamError: (error: Error) => void,
   ) {
     this.client = new v2.SpeechClient({
-      apiEndpoint: `${env.gcpLocation}-speech.googleapis.com`,
+      apiEndpoint:
+        speechLocation === 'global'
+          ? 'speech.googleapis.com'
+          : `${speechLocation}-speech.googleapis.com`,
     });
     this.onInterim = onInterim;
     this.onFinal = onFinal;
@@ -56,7 +69,7 @@ export class GoogleStreamingSession {
   }
 
   private recognizerPath(): string {
-    return `projects/${env.gcpProjectId}/locations/${env.gcpLocation}/recognizers/_`;
+    return `projects/${env.gcpProjectId}/locations/${speechLocation}/recognizers/_`;
   }
 
   private openStream(): void {
@@ -76,16 +89,10 @@ export class GoogleStreamingSession {
           features: {
             enableAutomaticPunctuation: true,
           },
-          adaptation: {
-            phraseSets: [
-              {
-                phrases: MEDICAL_PHRASES.map(phrase => ({
-                  value: phrase.value,
-                  boost: phrase.boost,
-                })),
-              },
-            ],
-          },
+          adaptation:
+            phraseSet.inlinePhraseSet.phrases.length > 0
+              ? {phraseSets: [phraseSet]}
+              : undefined,
         },
         streamingFeatures: {
           interimResults: true,

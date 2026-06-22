@@ -4,13 +4,13 @@ export const STT_BUFFER_SAMPLES = (STT_SAMPLE_RATE * STT_CHUNK_MS) / 1000;
 
 /** Update after deploying stt-gateway */
 export const STT_WS_URL = __DEV__
-  ? 'ws://192.168.1.11:8080/v1/speech/stream'
+  ? 'ws://192.168.1.4:8080/v1/speech/stream'
   : 'wss://your-stt-gateway-host/v1/speech/stream';
 
 export const STT_LANGUAGE = 'en-US';
 
 /** Auto-stop if the user never speaks after tapping the mic. */
-export const INITIAL_SILENCE_TIMEOUT_MS = 10_000;
+export const INITIAL_SILENCE_TIMEOUT_MS = 10000;
 /** Brief delay before stop so the last partial results can flush. */
 export const STOP_DELAY_MS = 350;
 /** Wait for late final results before leaving listening UI. */
