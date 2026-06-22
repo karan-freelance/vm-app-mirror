@@ -139,6 +139,7 @@ export const useStreamingSpeech = (
     setIsListening(true);
 
     const wsClient = new SpeechWebSocketClient();
+    console.log('wsClient: ', wsClient);
     const audioCapture = new AudioCaptureService();
     wsClientRef.current = wsClient;
     audioCaptureRef.current = audioCapture;

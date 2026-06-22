@@ -1,11 +1,10 @@
 export const STT_SAMPLE_RATE = 16_000;
 export const STT_CHUNK_MS = 100;
-export const STT_BUFFER_SAMPLES =
-  (STT_SAMPLE_RATE * STT_CHUNK_MS) / 1000;
+export const STT_BUFFER_SAMPLES = (STT_SAMPLE_RATE * STT_CHUNK_MS) / 1000;
 
 /** Update after deploying stt-gateway */
 export const STT_WS_URL = __DEV__
-  ? 'ws://localhost:8080/v1/speech/stream'
+  ? 'ws://192.168.1.11:8080/v1/speech/stream'
   : 'wss://your-stt-gateway-host/v1/speech/stream';
 
 export const STT_LANGUAGE = 'en-US';
