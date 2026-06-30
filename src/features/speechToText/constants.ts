@@ -3,9 +3,14 @@ export const STT_CHUNK_MS = 100;
 export const STT_BUFFER_SAMPLES = (STT_SAMPLE_RATE * STT_CHUNK_MS) / 1000;
 
 /** Update after deploying stt-gateway */
-export const STT_WS_URL = __DEV__
-  ? 'ws://192.168.1.4:8080/v1/speech/stream'
-  : 'wss://your-stt-gateway-host/v1/speech/stream';
+// export const STT_WS_URL = __DEV__
+//   ? 'ws://192.168.1.4:8080/v1/speech/stream'
+//   : 'wss://your-stt-gateway-host/v1/speech/stream';
+
+// ⁠https://95jsgqqv-8080.inc1.devtunnels.ms/
+
+export const STT_WS_URL =
+  'wss://95jsgqqv-8080.inc1.devtunnels.ms/v1/speech/stream';
 
 export const STT_LANGUAGE = 'en-US';
 

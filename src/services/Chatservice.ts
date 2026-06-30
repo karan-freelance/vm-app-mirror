@@ -42,6 +42,7 @@ export const sendChatMessage = async (
       },
     },
   );
+  console.log('data: ', data);
 
   if (!data.success) {
     throw new Error('API returned success: false');

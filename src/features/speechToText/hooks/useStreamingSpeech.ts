@@ -193,7 +193,7 @@ export const useStreamingSpeech = (
           }
         },
         onError: (_code, message) => {
-          console.log('message: ', message);
+          console.log('message - A: ', message);
           console.log('_code: ', _code);
           options?.onError?.(message);
           teardownSession();
