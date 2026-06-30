@@ -5,11 +5,13 @@ import scale from '@utils/scale';
 import Colors from '@configs/Colors';
 import {useTheme} from '@configs/Theme';
 import {normalizeAiReplyHtml} from '@utils/normalizeAiReplyHtml';
+import {AppointmentSlotPicker} from '@components/AppointmentSlotPicker/AppointmentSlotPicker';
 
-import {Message} from '../../types';
+import {AppointmentSlot, Message} from '../../types';
 
 interface ChatMessageProps {
   message: Message;
+  onSlotSelect?: (messageId: string, slot: AppointmentSlot) => void;
 }
 
 const BUBBLE_HORIZONTAL_PADDING = scale(14);
@@ -19,17 +21,22 @@ const formatTime = (date: Date): string => {
   return date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
 };
 
-export const ChatMessage = ({message}: ChatMessageProps) => {
+export const ChatMessage = ({message, onSlotSelect}: ChatMessageProps) => {
   const {theme} = useTheme();
   const {width: windowWidth} = useWindowDimensions();
   const isUser = message.role === 'user';
+  const isAppointmentSlots =
+    message.kind === 'appointment_slots' && (message.slots?.length ?? 0) > 0;
 
   const contentWidth =
     windowWidth * 0.75 - BUBBLE_HORIZONTAL_PADDING * 2;
 
   const aiHtml = useMemo(
-    () => normalizeAiReplyHtml(message.text),
-    [message.text],
+    () =>
+      normalizeAiReplyHtml(
+        isAppointmentSlots ? (message.replyIntro ?? message.text) : message.text,
+      ),
+    [isAppointmentSlots, message.replyIntro, message.text],
   );
 
   const htmlBaseStyle: MixedStyleDeclaration = useMemo(
@@ -77,13 +84,19 @@ export const ChatMessage = ({message}: ChatMessageProps) => {
   );
 
   return (
-    <View style={[styles.messageRow, isUser ? styles.userRow : styles.aiRow]}>
+    <View
+      style={[
+        styles.messageRow,
+        isUser ? styles.userRow : styles.aiRow,
+        isAppointmentSlots && styles.appointmentRow,
+      ]}>
       <View
         style={[
           styles.bubble,
           isUser
             ? styles.userBubble
             : [styles.aiBubble, {backgroundColor: theme.backgroundItem}],
+          isAppointmentSlots && styles.appointmentBubble,
         ]}>
         {isUser ? (
           <Text
@@ -94,13 +107,22 @@ export const ChatMessage = ({message}: ChatMessageProps) => {
             {message.text}
           </Text>
         ) : (
-          <RenderHTML
-            contentWidth={contentWidth}
-            source={{html: aiHtml}}
-            baseStyle={htmlBaseStyle}
-            tagsStyles={htmlTagsStyles}
-            systemFonts={SYSTEM_FONTS}
-          />
+          <>
+            <RenderHTML
+              contentWidth={contentWidth}
+              source={{html: aiHtml}}
+              baseStyle={htmlBaseStyle}
+              tagsStyles={htmlTagsStyles}
+              systemFonts={SYSTEM_FONTS}
+            />
+            {isAppointmentSlots && message.slots && onSlotSelect ? (
+              <AppointmentSlotPicker
+                slots={message.slots}
+                disabled={message.slotsDisabled}
+                onSelect={slot => onSlotSelect(message.id, slot)}
+              />
+            ) : null}
+          </>
         )}
       </View>
 
@@ -129,6 +151,9 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     alignItems: 'flex-start',
   },
+  appointmentRow: {
+    maxWidth: '90%',
+  },
   bubble: {
     borderRadius: scale(12),
     paddingHorizontal: BUBBLE_HORIZONTAL_PADDING,
@@ -140,6 +165,9 @@ const styles = StyleSheet.create({
   },
   aiBubble: {
     borderBottomLeftRadius: scale(2),
+  },
+  appointmentBubble: {
+    width: '100%',
   },
   messageText: {
     fontSize: scale.font(14),

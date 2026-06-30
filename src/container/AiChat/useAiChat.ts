@@ -4,12 +4,12 @@ import {ToastAndroid, Platform, Alert} from 'react-native';
 import {LegendListRef} from '@legendapp/list';
 
 import {requestMicrophonePermission} from '@utils/microphonePermission';
-import {sendChatMessage} from '@services/Chatservice';
+import {sendChatMessage, ChatApiResponse} from '@services/Chatservice';
 import {AuthContext} from '@context/AuthContext';
 import {useMessages} from '@context/MessagesContext';
+import {parseAppointmentSlots} from '@utils/parseAppointmentSlots';
 import {useStreamingSpeech} from '../../features/speechToText/hooks/useStreamingSpeech';
-
-// import {Message, MessageRole} from '../../types';
+import {AppointmentSlot} from '../../types';
 
 // ─────────────────────────────────────────────────────────────
 
@@ -29,9 +29,10 @@ export const generateId = () =>
 export const useAiChat = () => {
   const {user, authtoken} = useContext(AuthContext);
 
-  const {messages, addMessage} = useMessages();
+  const {messages, addMessage, updateMessage} = useMessages();
 
   const [isAiTyping, setIsAiTyping] = useState(false);
+  const [sessionId, setSessionId] = useState(`test-tunnel-cl-${user.id}`);
 
   const listRef = useRef<LegendListRef | null>(null);
 
@@ -84,6 +85,33 @@ export const useAiChat = () => {
   }, [stopSpeech]);
 
   // ─────────────────────────────────────────────────────────────
+  // API Response Handling
+  // ─────────────────────────────────────────────────────────────
+
+  const handleApiResponse = useCallback(
+    (response: ChatApiResponse) => {
+      const isSlotPicker =
+        response.meta?.slot_unavailable === true &&
+        response.meta?.state === 'SLOT_PENDING';
+
+      if (isSlotPicker) {
+        const {slots, replyIntro} = parseAppointmentSlots(response.reply);
+        if (slots.length > 0) {
+          addMessage(response.reply, 'ai', {
+            kind: 'appointment_slots',
+            slots,
+            replyIntro,
+          });
+          return;
+        }
+      }
+
+      addMessage(response.reply, 'ai');
+    },
+    [addMessage],
+  );
+
+  // ─────────────────────────────────────────────────────────────
   // Send Message
   // ─────────────────────────────────────────────────────────────
 
@@ -99,13 +127,13 @@ export const useAiChat = () => {
       setIsAiTyping(true);
 
       try {
-        const response = await sendChatMessage(
-          msgText,
-          `test-tunnel-cl-${user.id}`,
-          authtoken,
-        );
+        const response = await sendChatMessage(msgText, sessionId, authtoken);
 
-        addMessage(response.reply, 'ai');
+        if (response.session_id) {
+          setSessionId(response.session_id);
+        }
+
+        handleApiResponse(response);
       } catch (error) {
         console.error('AI response error:', error);
 
@@ -115,7 +143,19 @@ export const useAiChat = () => {
         setIsAiTyping(false);
       }
     },
-    [addMessage, authtoken, clearTranscript, user.id],
+    [addMessage, authtoken, clearTranscript, handleApiResponse, sessionId],
+  );
+
+  // ─────────────────────────────────────────────────────────────
+  // Slot Selection
+  // ─────────────────────────────────────────────────────────────
+
+  const onSlotSelect = useCallback(
+    async (messageId: string, slot: AppointmentSlot) => {
+      updateMessage(messageId, {slotsDisabled: true});
+      await onSend(String(slot.index));
+    },
+    [onSend, updateMessage],
   );
 
   // ─────────────────────────────────────────────────────────────
@@ -130,5 +170,6 @@ export const useAiChat = () => {
     handleStart,
     handleStop,
     onSend,
+    onSlotSelect,
   };
 };

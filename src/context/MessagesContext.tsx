@@ -5,41 +5,46 @@ import React, {
   useCallback,
   type ReactNode,
 } from 'react';
-import {Message, MessageRole} from '../types';
-import {generateId} from '@utils/helper'; // or wherever generateId lives
-
-// ─────────────────────────────────────────────────────────────
-// Types
-// ─────────────────────────────────────────────────────────────
+import {Message, MessageRole, AddMessageOptions} from '../types';
+import {generateId} from '@utils/helper';
 
 interface MessagesContextValue {
   messages: Message[];
-  addMessage: (text: string, role: MessageRole) => Message;
+  addMessage: (
+    text: string,
+    role: MessageRole,
+    options?: AddMessageOptions,
+  ) => Message;
+  updateMessage: (id: string, patch: Partial<Message>) => void;
   clearMessages: () => void;
 }
 
-// ─────────────────────────────────────────────────────────────
-// Context
-// ─────────────────────────────────────────────────────────────
-
 const MessagesContext = createContext<MessagesContextValue | null>(null);
-
-// ─────────────────────────────────────────────────────────────
-// Provider
-// ─────────────────────────────────────────────────────────────
 
 export const MessagesProvider = ({children}: {children: ReactNode}) => {
   const [messages, setMessages] = useState<Message[]>([]);
 
-  const addMessage = useCallback((text: string, role: MessageRole): Message => {
-    const message: Message = {
-      id: generateId(),
-      role,
-      text,
-      timestamp: new Date(),
-    };
-    setMessages(prev => [...prev, message]);
-    return message;
+  const addMessage = useCallback(
+    (text: string, role: MessageRole, options?: AddMessageOptions): Message => {
+      const message: Message = {
+        id: generateId(),
+        role,
+        text,
+        timestamp: new Date(),
+        ...options,
+      };
+      setMessages(prev => [...prev, message]);
+      return message;
+    },
+    [],
+  );
+
+  const updateMessage = useCallback((id: string, patch: Partial<Message>) => {
+    setMessages(prev =>
+      prev.map(message =>
+        message.id === id ? {...message, ...patch} : message,
+      ),
+    );
   }, []);
 
   const clearMessages = useCallback((): void => {
@@ -47,15 +52,12 @@ export const MessagesProvider = ({children}: {children: ReactNode}) => {
   }, []);
 
   return (
-    <MessagesContext.Provider value={{messages, addMessage, clearMessages}}>
+    <MessagesContext.Provider
+      value={{messages, addMessage, updateMessage, clearMessages}}>
       {children}
     </MessagesContext.Provider>
   );
 };
-
-// ─────────────────────────────────────────────────────────────
-// Hook
-// ─────────────────────────────────────────────────────────────
 
 export const useMessages = (): MessagesContextValue => {
   const context = useContext(MessagesContext);

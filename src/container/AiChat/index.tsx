@@ -39,6 +39,7 @@ const AiChat = () => {
     handleStart,
     handleStop,
     onSend,
+    onSlotSelect,
   } = useAiChat();
 
   useEffect(() => {
@@ -52,9 +53,12 @@ const AiChat = () => {
   }, [keyboardShown, listRef]);
 
   // ─── List renderers ───────────────────────────────────────────────────────
-  const renderItem = useCallback(({item}: {item: Message}) => {
-    return <ChatMessage message={item} />;
-  }, []);
+  const renderItem = useCallback(
+    ({item}: {item: Message}) => {
+      return <ChatMessage message={item} onSlotSelect={onSlotSelect} />;
+    },
+    [onSlotSelect],
+  );
 
   const keyExtractor = useCallback((item: Message) => item.id, []);
 
