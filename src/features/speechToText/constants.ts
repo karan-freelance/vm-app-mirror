@@ -9,8 +9,9 @@ export const STT_BUFFER_SAMPLES = (STT_SAMPLE_RATE * STT_CHUNK_MS) / 1000;
 
 // ⁠https://95jsgqqv-8080.inc1.devtunnels.ms/
 
-export const STT_WS_URL =
-  'wss://95jsgqqv-8080.inc1.devtunnels.ms/v1/speech/stream';
+// wss://backed-sharing-earnings-cage.trycloudflare.com/v1/speech/stream
+// https://chat-dev.ayushmanager.com/
+export const STT_WS_URL = 'wss://chat-dev.ayushmanager.com/v1/speech/stream';
 
 export const STT_LANGUAGE = 'en-US';
 

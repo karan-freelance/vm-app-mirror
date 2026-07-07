@@ -1,7 +1,8 @@
 import axios from 'axios';
 
-const BASE_URL = 'https://vaidya-manager-ai-agent-production.up.railway.app';
-// const BASE_URL = 'https://7g0d0j03-8000.inc1.devtunnels.ms';
+// const BASE_URL = 'https://vaidya-manager-ai-agent-production.up.railway.app';
+// const BASE_URL = 'https://expect-ratio-integer-campus.trycloudflare.com';
+const BASE_URL = 'https://api-dev.ayushmanager.com';
 
 export interface AvailableSlotsParams {
   date: string;
@@ -38,6 +39,8 @@ export const sendChatMessage = async (
   sessionId: string,
   ayushToken: string,
 ): Promise<ChatApiResponse> => {
+  console.log('aaaaaaaa ===========');
+
   const {data} = await axios.post<ChatApiResponse>(
     `${BASE_URL}/api/agent/chat`,
     {
