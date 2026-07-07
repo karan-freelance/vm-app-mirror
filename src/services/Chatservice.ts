@@ -39,8 +39,6 @@ export const sendChatMessage = async (
   sessionId: string,
   ayushToken: string,
 ): Promise<ChatApiResponse> => {
-  console.log('aaaaaaaa ===========');
-
   const {data} = await axios.post<ChatApiResponse>(
     `${BASE_URL}/api/agent/chat`,
     {
@@ -55,7 +53,6 @@ export const sendChatMessage = async (
       },
     },
   );
-  console.log('data: ', data);
 
   if (!data.success) {
     throw new Error('API returned success: false');
