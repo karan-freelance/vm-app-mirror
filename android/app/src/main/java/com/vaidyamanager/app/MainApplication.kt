@@ -25,7 +25,8 @@ class MainApplication : Application(), ReactApplication {
 
         override fun getJSMainModuleName(): String = "index"
 
-        override fun getJSBundleFile(): String? = CodePush.getJSBundleFile()
+
+        override fun getJSBundleFile(): String? = super.getJSBundleFile()
 
         override fun getUseDeveloperSupport(): Boolean = BuildConfig.DEBUG
 
