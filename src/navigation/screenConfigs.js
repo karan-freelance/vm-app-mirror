@@ -83,6 +83,7 @@ import PatientStep2 from '@container/PatientCreate/PatientStep2';
 import PatientStep3 from '@container/PatientCreate/PatientStep3';
 import Waitinglist from '@container/Dashboard/Waitinglist';
 import PatientWizardForm from '@container/PatientCreate/PatientWizardForm';
+import UploadPatientDocument from '@container/UploadPatientDocument';
 import PrescriptionScreen from '@container/Prescription/PrescriptionScreen';
 import recentPatient from '@container/PatientList/recentPatient';
 import followupPatient from '@container/PatientList/followupPatient';
@@ -290,6 +291,10 @@ const screenConfigs = [
   {
     name: Routes.PatientCreate,
     component: PatientWizardForm,
+  },
+  {
+    name: Routes.UploadPatientDocument,
+    component: UploadPatientDocument,
   },
   {
     name: Routes.PatientStep2,

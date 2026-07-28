@@ -1,7 +1,7 @@
 'use client';
 
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
-import {memo, useContext, useState} from 'react';
+import {memo, useContext, useState, useCallback, useRef} from 'react';
 import {
   View,
   TouchableOpacity,
@@ -21,6 +21,7 @@ import PatientStack from '@navigation/PatientStack';
 import {InventoryHome} from '@container/inventory';
 import Container from '@components/Layout/Container';
 import Text from '@components/Text';
+import AddPatientBottomSheet from '@components/AddPatientBottomSheet';
 import scale from '@utils/scale';
 import {useNavigation} from '@react-navigation/native';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
@@ -35,6 +36,7 @@ const BRANCH_NAME_MAX_LEN = 45;
 const MainTab = memo(() => {
   const {navigate} = useNavigation();
   const {user, switchBranch} = useContext(AuthContext);
+  const addPatientSheetRef = useRef(null);
 
   // Calculate number of visible tabs dynamically
   const getVisibleTabCount = () => {
@@ -71,6 +73,18 @@ const MainTab = memo(() => {
       setSelectedBranchId(currentBranchId);
     }
   };
+
+  const onPressAddPatient = useCallback(() => {
+    addPatientSheetRef.current?.present();
+  }, []);
+
+  const onEnterManually = useCallback(() => {
+    navigate(Routes.PatientCreate);
+  }, [navigate]);
+
+  const onUploadDocument = useCallback(() => {
+    navigate(Routes.UploadPatientDocument);
+  }, [navigate]);
 
   const handleApplyBranch = async () => {
     const selected = branchList.find(b => b.id === selectedBranchId);
@@ -144,7 +158,7 @@ const MainTab = memo(() => {
             headerRight: () => (
               <TouchableOpacity
                 style={styles.headerButton}
-                onPress={() => navigate(Routes.PatientCreate)}>
+                onPress={onPressAddPatient}>
                 <Text size={14} bold style={styles.headerButtonText}>
                   + Add Patient
                 </Text>
@@ -220,6 +234,11 @@ const MainTab = memo(() => {
           </View>
         </View>
       </Modal>
+      <AddPatientBottomSheet
+        ref={addPatientSheetRef}
+        onUploadDocument={onUploadDocument}
+        onEnterManually={onEnterManually}
+      />
     </Container>
   );
 });
@@ -298,9 +317,7 @@ const MyTabBar = ({state, descriptors, navigation}) => {
                     styles.tabLabel,
                     {color: isFocused ? Colors.LogoColor : Colors.GrayDark},
                   ]}>
-                  {route.name === Routes.AiChatStack
-                    ? 'AI Chat'
-                    : route.name}
+                  {route.name === Routes.AiChatStack ? 'AI Chat' : route.name}
                 </Text>
               </View>
             </TouchableOpacity>

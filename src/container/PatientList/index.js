@@ -90,7 +90,7 @@ export default function PatientList() {
             style={styles.headerButton}
             onPress={() => navigation.navigate(Routes.PatientCreate)}>
             <Text size={14} bold style={styles.headerButtonText}>
-              + Add Patient
+              + Add Patient +
             </Text>
           </TouchableOpacity>
         ),

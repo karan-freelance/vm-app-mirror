@@ -32,7 +32,8 @@ import UpdateModal from './src/components/UpdateModal';
 import UpdateScreen from './src/screens/UpdateScreen';
 import {showToast} from './src/configs/alert';
 import {MessagesProvider} from '@context/MessagesContext';
-
+import {BottomSheetModalProvider} from '@gorhom/bottom-sheet';
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
 
 function App() {
   const [mode, setMode] = useState('dark');
@@ -179,46 +180,53 @@ function App() {
   }
 
   return (
-    <SafeAreaProvider>
-      <Provider store={store}>
-        <ThemeContext.Provider value={{theme, toggleTheme}}>
-          <StatusBar
-            backgroundColor={Colors.StatusBar}
-            barStyle={mode === 'light' ? 'light-content' : 'dark-content'}
-          />
-          <AuthProvider>
-            <NavigationContainer
-              ref={navigatorRef => setNavigator(navigatorRef)}>
-              <LoadingProvider>
-                <MessagesProvider>
-                <SafeAreaView
-                  style={{flex: 1, backgroundColor: theme.background}}
-                  edges={['bottom']}>
-                  {/* Show loading screen while initializing */}
-                  {isInitializing ? renderLoadingScreen() : <RootStack />}
-                </SafeAreaView>
-                </MessagesProvider>
-                <Toast />
-              </LoadingProvider>
-            </NavigationContainer>
-            {isDisconnect && <ModalDisconnect />}
-
-            {/* Show OTA update modal */}
-            <UpdateModal
-              visible={showUpdateModal}
-              status={updateStatus}
-              progress={updateProgress}
-              config={updateConfig}
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider>
+        <Provider store={store}>
+          <ThemeContext.Provider value={{theme, toggleTheme}}>
+            <StatusBar
+              backgroundColor={Colors.StatusBar}
+              barStyle={mode === 'light' ? 'light-content' : 'dark-content'}
             />
-          </AuthProvider>
-        </ThemeContext.Provider>
-      </Provider>
-    </SafeAreaProvider>
+            <AuthProvider>
+              <NavigationContainer
+                ref={navigatorRef => setNavigator(navigatorRef)}>
+                <LoadingProvider>
+                  <MessagesProvider>
+                    <BottomSheetModalProvider>
+                      <SafeAreaView
+                        style={{flex: 1, backgroundColor: theme.background}}
+                        edges={['bottom']}>
+                        {/* Show loading screen while initializing */}
+                        {isInitializing ? renderLoadingScreen() : <RootStack />}
+                      </SafeAreaView>
+                      <Toast />
+                    </BottomSheetModalProvider>
+                  </MessagesProvider>
+                </LoadingProvider>
+              </NavigationContainer>
+              {isDisconnect && <ModalDisconnect />}
+
+              {/* Show OTA update modal */}
+              <UpdateModal
+                visible={showUpdateModal}
+                status={updateStatus}
+                progress={updateProgress}
+                config={updateConfig}
+              />
+            </AuthProvider>
+          </ThemeContext.Provider>
+        </Provider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
 // ==================== STYLES ====================
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   // Loading Screen Styles
   loadingContainer: {
     flex: 1,

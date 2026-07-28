@@ -77,6 +77,8 @@ const Routes = {
   //Private Chat
   PatientStack: 'Patient',
   PatientCreate: 'Create Patient',
+  UploadPatientDocument: 'UploadPatientDocument',
+
   PatientStep2: 'Patient Registration Step 2',
   PatientStep3: 'Patient Registration Step 3',
   PrivateChatStack: 'Private Chat',
