@@ -24,6 +24,7 @@ import {Formik} from 'formik';
 import * as Yup from 'yup';
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
 import DocumentPicker from 'react-native-document-picker';
+import DocumentScanner from 'react-native-document-scanner-plugin';
 import {
   getFileType,
   openDocument as openDocumentHelper,
@@ -1092,7 +1093,8 @@ export default function AddEditPrescription({navigation, route}) {
       'Select Prescription Files',
       'Choose an option',
       [
-        {text: 'Camera', onPress: () => openCamera()},
+        // {text: 'Camera', onPress: () => openCamera()},
+        {text: 'Camera', onPress: () => scanDocument()},
         {text: 'Gallery', onPress: () => openGallery(true)},
         {text: 'Upload Document', onPress: () => openDocumentPicker()},
         {text: 'Cancel', style: 'cancel'},
@@ -1114,6 +1116,25 @@ export default function AddEditPrescription({navigation, route}) {
         addSelectedFile(response.assets[0]);
       }
     });
+  };
+
+  const scanDocument = async () => {
+    try {
+      const {scannedImages} = await DocumentScanner.scanDocument({
+        croppedImageQuality: 100,
+        maxNumDocuments: 1,
+      });
+
+      if (scannedImages.length > 0) {
+        addSelectedFile({
+          uri: scannedImages[0],
+          fileName: 'document.jpg',
+          type: 'image/jpeg',
+        });
+      }
+    } catch (e) {
+      console.log(e);
+    }
   };
 
   const openGallery = (multiple = false) => {
