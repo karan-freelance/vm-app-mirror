@@ -1,6 +1,5 @@
-import React, {useCallback, useLayoutEffect, useState} from 'react';
+import React, {useLayoutEffect} from 'react';
 import {
-  Alert,
   Image,
   ScrollView,
   StyleSheet,
@@ -8,9 +7,6 @@ import {
   View,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
-import {launchImageLibrary} from 'react-native-image-picker';
-import DocumentPicker from 'react-native-document-picker';
-import DocumentScanner from 'react-native-document-scanner-plugin';
 
 import Feather from 'react-native-vector-icons/Feather';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -19,12 +15,10 @@ import {getBottomSpace, getStatusBarHeight} from 'react-native-iphone-x-helper';
 import Container from '@components/Layout/Container';
 import Text from '@components/Text';
 import Colors from '@configs/Colors';
-import {AlertError} from '@configs/alert';
-import {useLoading} from '@context/LoadingContext';
-import {extractRegistration} from '@services/ocrService';
 
 import scale from '@utils/scale';
-import {getFileIcon, getFileType, openDocument} from '@utils/fileViewerHelper';
+
+import {useUploadPatientDocument} from './useUploadPatientDocument';
 
 const ICON_BG_GREEN = '#E8F5EC';
 const ICON_BG_RED = '#FFEBEE';
@@ -33,14 +27,6 @@ const SUBTITLE = '#8A8A8A';
 const FOOTER_BG = '#F5F5F5';
 const DISABLED_BTN = '#E8E8E8';
 const DISABLED_TEXT = '#9E9E9E';
-
-type SelectedFile = {
-  uri: string;
-  name?: string;
-  type?: string;
-  size?: number;
-  fileType?: string;
-};
 
 type SourceCardProps = {
   icon: string;
@@ -87,158 +73,23 @@ const SourceCard = ({
 
 const UploadPatientDocument = () => {
   const navigation = useNavigation();
-  const {loading, setLoading} = useLoading();
-  const [selectedFile, setSelectedFile] = useState<SelectedFile | null>(null);
+
+  const {
+    selectedFile,
+    isImage,
+    iconConfig,
+    canUpload,
+    scanDocument,
+    openGallery,
+    openDocumentPicker,
+    clearSelectedFile,
+    handlePreviewPress,
+    handleUpload,
+  } = useUploadPatientDocument();
 
   useLayoutEffect(() => {
     navigation.setOptions({title: 'Upload Patient Document'});
   }, [navigation]);
-
-  const setPickedFile = useCallback(
-    (file: {
-      uri?: string | null;
-      fileName?: string | null;
-      name?: string | null;
-      type?: string | null;
-      fileSize?: number | null;
-      size?: number | null;
-    }) => {
-      if (!file?.uri) return;
-      const name = file.fileName || file.name || `document_${Date.now()}.jpg`;
-      const type = file.type || 'application/octet-stream';
-      setSelectedFile({
-        uri: file.uri,
-        name,
-        type,
-        size: file.fileSize ?? file.size ?? undefined,
-        fileType: getFileType(name, type),
-      });
-    },
-    [],
-  );
-
-  const scanDocument = useCallback(async () => {
-    try {
-      const {scannedImages} = await DocumentScanner.scanDocument({
-        croppedImageQuality: 100,
-        maxNumDocuments: 1,
-      });
-
-      if (scannedImages && scannedImages.length > 0) {
-        setPickedFile({
-          uri: scannedImages[0],
-          fileName: 'document.jpg',
-          type: 'image/jpeg',
-        });
-      }
-    } catch (e) {
-      console.log(e);
-    }
-  }, [setPickedFile]);
-
-  const openGallery = useCallback(() => {
-    launchImageLibrary(
-      {
-        mediaType: 'photo',
-        quality: 0.8,
-        maxWidth: 1024,
-        maxHeight: 1024,
-        selectionLimit: 1,
-      },
-      response => {
-        if (response?.assets?.[0]) {
-          setPickedFile(response.assets[0]);
-        }
-      },
-    );
-  }, [setPickedFile]);
-
-  const openDocumentPicker = useCallback(async () => {
-    try {
-      const results = await DocumentPicker.pick({
-        type: [
-          DocumentPicker.types.pdf,
-          DocumentPicker.types.doc,
-          DocumentPicker.types.docx,
-        ],
-        allowMultiSelection: false,
-      });
-
-      const doc = Array.isArray(results) ? results[0] : results;
-      if (doc) {
-        setPickedFile({
-          uri: doc.uri,
-          fileName: doc.name,
-          name: doc.name,
-          type: doc.type,
-          size: doc.size,
-        });
-      }
-    } catch (err) {
-      if (!DocumentPicker.isCancel(err)) {
-        console.error('DocumentPicker Error:', err);
-        Alert.alert('Error', 'Failed to pick document');
-      }
-    }
-  }, [setPickedFile]);
-
-  const clearSelectedFile = useCallback(() => {
-    Alert.alert('Remove File', 'Are you sure you want to remove this file?', [
-      {text: 'Cancel', style: 'cancel'},
-      {
-        text: 'Remove',
-        style: 'destructive',
-        onPress: () => setSelectedFile(null),
-      },
-    ]);
-  }, []);
-
-  const handlePreviewPress = useCallback(async () => {
-    if (!selectedFile) return;
-    await openDocument(selectedFile);
-  }, [selectedFile]);
-
-  const handleUpload = useCallback(async () => {
-    if (!selectedFile || loading) {
-      return;
-    }
-
-    const type =
-      selectedFile.fileType ||
-      getFileType(selectedFile.name, selectedFile.type);
-    if (type !== 'image') {
-      AlertError(
-        'Unsupported file',
-        'Please upload an image for OCR extraction.',
-      );
-      return;
-    }
-
-    try {
-      setLoading(true);
-      const response = await extractRegistration({
-        uri: selectedFile.uri,
-        name: selectedFile.name,
-        type: selectedFile.type || 'image/jpeg',
-      });
-      console.log('extractRegistration response:', response);
-    } catch (error) {
-      console.error(error);
-      AlertError('Error', 'Failed to process document. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  }, [selectedFile, loading, setLoading]);
-
-  const fileType =
-    selectedFile?.fileType ||
-    (selectedFile
-      ? getFileType(selectedFile.name, selectedFile.type)
-      : undefined);
-  const isImage = fileType === 'image';
-  const iconConfig = getFileIcon(fileType || 'document');
-  const hasFile = !!selectedFile;
-  const canUpload = hasFile && !loading;
 
   return (
     <Container style={styles.container}>
@@ -304,7 +155,7 @@ const UploadPatientDocument = () => {
           </Text>
 
           <View style={styles.previewArea}>
-            {hasFile ? (
+            {selectedFile ? (
               <>
                 <TouchableOpacity
                   style={styles.clearButton}
