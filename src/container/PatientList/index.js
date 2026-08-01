@@ -1,6 +1,6 @@
 'use client';
 
-import {useState, useRef, useEffect, useLayoutEffect} from 'react';
+import {useState, useRef, useEffect, useLayoutEffect, useCallback} from 'react';
 import {
   View,
   FlatList,
@@ -23,6 +23,8 @@ import {
 import Feather from 'react-native-vector-icons/Feather';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import PatientCardList from '@components/PatientCardList';
+import AddPatientBottomSheet from '@components/AddPatientBottomSheet';
+
 import styles from './Styes';
 const {width} = Dimensions.get('window');
 
@@ -58,6 +60,7 @@ import {useNavigation} from '@react-navigation/native';
 
 export default function PatientList() {
   const navigation = useNavigation();
+
   const {setLoading, loading} = useLoading();
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState('All');
@@ -77,26 +80,41 @@ export default function PatientList() {
     data: null,
   });
   const [searchLoading, setSearchLoading] = useState(false);
+  const addPatientSheetRef = useRef(null);
 
   // Debounce timer ref for search
   const searchDebounceTimer = useRef(null);
 
   useCustomBack(Routes.MainTab);
+
+  const onEnterManually = useCallback(() => {
+    navigation.navigate(Routes.PatientCreate);
+  }, [navigation]);
+
+  const onUploadDocument = useCallback(() => {
+    navigation.navigate(Routes.UploadPatientDocument);
+  }, [navigation]);
+
+  const onPressAddPatient = useCallback(() => {
+    addPatientSheetRef.current?.present();
+  }, []);
+
   useLayoutEffect(() => {
     if (navigation) {
       navigation.setOptions({
         headerRight: () => (
           <TouchableOpacity
             style={styles.headerButton}
-            onPress={() => navigation.navigate(Routes.PatientCreate)}>
+            // onPress={() => navigation.navigate(Routes.PatientCreate)}
+            onPress={onPressAddPatient}>
             <Text size={14} bold style={styles.headerButtonText}>
-              + Add Patient +
+              + Add Patient
             </Text>
           </TouchableOpacity>
         ),
       });
     }
-  }, [navigation]);
+  }, [navigation, onPressAddPatient]);
 
   const menuButtonRefs = useRef({});
 
@@ -617,6 +635,12 @@ export default function PatientList() {
         onCancel={cancelDelete}
         onConfirm={handleDelete}
         message="Are you sure you want to delete this patient?"
+      />
+
+      <AddPatientBottomSheet
+        ref={addPatientSheetRef}
+        onUploadDocument={onUploadDocument}
+        onEnterManually={onEnterManually}
       />
     </SafeAreaView>
   );
