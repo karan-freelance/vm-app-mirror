@@ -11,7 +11,7 @@ import {
   ExtractRegistrationResponse,
   extractRegistration,
 } from '@services/ocrService';
-import {getFileIcon, getFileType, openDocument} from '@utils/fileViewerHelper';
+import {getFileType, openDocument} from '@utils/fileViewerHelper';
 import {
   NavigationProp,
   ParamListBase,
@@ -21,12 +21,41 @@ import Routes from '@configs/Routes';
 
 // ─────────────────────────────────────────────────────────────
 
+export const MAX_IMAGES = 4;
+
 export type SelectedFile = {
   uri: string;
   name?: string;
   type?: string;
   size?: number;
   fileType?: string;
+};
+
+type PickedFileInput = {
+  uri?: string | null;
+  fileName?: string | null;
+  name?: string | null;
+  type?: string | null;
+  fileSize?: number | null;
+  size?: number | null;
+};
+
+// ─────────────────────────────────────────────────────────────
+
+const toSelectedFile = (file: PickedFileInput, index = 0): SelectedFile | null => {
+  if (!file?.uri) {
+    return null;
+  }
+  const name =
+    file.fileName || file.name || `document_${Date.now()}_${index}.jpg`;
+  const type = file.type || 'application/octet-stream';
+  return {
+    uri: file.uri,
+    name,
+    type,
+    size: file.fileSize ?? file.size ?? undefined,
+    fileType: getFileType(name, type),
+  };
 };
 
 // ─────────────────────────────────────────────────────────────
@@ -36,84 +65,94 @@ export const useUploadPatientDocument = () => {
 
   const {loading, setLoading} = useLoading();
   const {setAddPatientPrefillFormData} = useAddPatientPrefill();
-  const [selectedFile, setSelectedFile] = useState<SelectedFile | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<SelectedFile[]>([]);
+
+  const remainingSlots = MAX_IMAGES - selectedFiles.length;
+  const isAtMax = remainingSlots <= 0;
 
   // ─────────────────────────────────────────────────────────────
   // File Selection
   // ─────────────────────────────────────────────────────────────
 
-  const setPickedFile = useCallback(
-    (file: {
-      uri?: string | null;
-      fileName?: string | null;
-      name?: string | null;
-      type?: string | null;
-      fileSize?: number | null;
-      size?: number | null;
-    }) => {
-      if (!file?.uri) return;
-      const name = file.fileName || file.name || `document_${Date.now()}.jpg`;
-      const type = file.type || 'application/octet-stream';
-      setSelectedFile({
-        uri: file.uri,
-        name,
-        type,
-        size: file.fileSize ?? file.size ?? undefined,
-        fileType: getFileType(name, type),
-      });
-    },
-    [],
-  );
+  const appendPickedFiles = useCallback((files: PickedFileInput[]) => {
+    const mapped = files
+      .map((file, index) => toSelectedFile(file, index))
+      .filter((file): file is SelectedFile => !!file);
+
+    if (mapped.length === 0) {
+      return;
+    }
+
+    setSelectedFiles(prev => {
+      const existingUris = new Set(prev.map(f => f.uri));
+      const uniqueNew = mapped.filter(f => !existingUris.has(f.uri));
+      return [...prev, ...uniqueNew].slice(0, MAX_IMAGES);
+    });
+  }, []);
 
   // ─────────────────────────────────────────────────────────────
   // Scan Document
   // ─────────────────────────────────────────────────────────────
 
   const scanDocument = useCallback(async () => {
+    if (remainingSlots <= 0) {
+      return;
+    }
+
     try {
       const {scannedImages} = await DocumentScanner.scanDocument({
         croppedImageQuality: 100,
-        maxNumDocuments: 1,
+        maxNumDocuments: remainingSlots,
       });
 
       if (scannedImages && scannedImages.length > 0) {
-        setPickedFile({
-          uri: scannedImages[0],
-          fileName: 'document.jpg',
-          type: 'image/jpeg',
-        });
+        appendPickedFiles(
+          scannedImages.map((uri, index) => ({
+            uri,
+            fileName: `document_${index + 1}.jpg`,
+            type: 'image/jpeg',
+          })),
+        );
       }
     } catch (e) {
       console.log(e);
     }
-  }, [setPickedFile]);
+  }, [appendPickedFiles, remainingSlots]);
 
   // ─────────────────────────────────────────────────────────────
   // Open Gallery
   // ─────────────────────────────────────────────────────────────
 
   const openGallery = useCallback(() => {
+    if (remainingSlots <= 0) {
+      return;
+    }
+
     launchImageLibrary(
       {
         mediaType: 'photo',
         quality: 0.8,
         maxWidth: 1024,
         maxHeight: 1024,
-        selectionLimit: 1,
+        selectionLimit: remainingSlots,
       },
       response => {
-        if (response?.assets?.[0]) {
-          setPickedFile(response.assets[0]);
+        if (response?.assets?.length) {
+          appendPickedFiles(response.assets);
         }
       },
     );
-  }, [setPickedFile]);
+  }, [appendPickedFiles, remainingSlots]);
 
   // ─────────────────────────────────────────────────────────────
-  // Open Document Picker
+  // Open Document Picker (UI currently disabled)
   // ─────────────────────────────────────────────────────────────
 
   const openDocumentPicker = useCallback(async () => {
+    if (remainingSlots <= 0) {
+      return;
+    }
+
     try {
       const results = await DocumentPicker.pick({
         type: [
@@ -126,13 +165,15 @@ export const useUploadPatientDocument = () => {
 
       const doc = Array.isArray(results) ? results[0] : results;
       if (doc) {
-        setPickedFile({
-          uri: doc.uri,
-          fileName: doc.name,
-          name: doc.name,
-          type: doc.type,
-          size: doc.size,
-        });
+        appendPickedFiles([
+          {
+            uri: doc.uri,
+            fileName: doc.name,
+            name: doc.name,
+            type: doc.type,
+            size: doc.size,
+          },
+        ]);
       }
     } catch (err) {
       if (!DocumentPicker.isCancel(err)) {
@@ -140,19 +181,21 @@ export const useUploadPatientDocument = () => {
         Alert.alert('Error', 'Failed to pick document');
       }
     }
-  }, [setPickedFile]);
+  }, [appendPickedFiles, remainingSlots]);
 
   // ─────────────────────────────────────────────────────────────
-  // Clear Selected File
+  // Remove Selected File
   // ─────────────────────────────────────────────────────────────
 
-  const clearSelectedFile = useCallback(() => {
+  const removeSelectedFile = useCallback((index: number) => {
     Alert.alert('Remove File', 'Are you sure you want to remove this file?', [
       {text: 'Cancel', style: 'cancel'},
       {
         text: 'Remove',
         style: 'destructive',
-        onPress: () => setSelectedFile(null),
+        onPress: () => {
+          setSelectedFiles(prev => prev.filter((_, i) => i !== index));
+        },
       },
     ]);
   }, []);
@@ -161,38 +204,44 @@ export const useUploadPatientDocument = () => {
   // Preview
   // ─────────────────────────────────────────────────────────────
 
-  const handlePreviewPress = useCallback(async () => {
-    if (!selectedFile) return;
-    await openDocument(selectedFile);
-  }, [selectedFile]);
+  const handlePreviewPress = useCallback(async (file: SelectedFile) => {
+    if (!file) {
+      return;
+    }
+    await openDocument(file);
+  }, []);
 
   // ─────────────────────────────────────────────────────────────
   // Upload / OCR
   // ─────────────────────────────────────────────────────────────
 
   const handleUpload = useCallback(async () => {
-    if (!selectedFile || loading) {
+    if (selectedFiles.length < 1 || loading) {
       return;
     }
 
-    const type =
-      selectedFile.fileType ||
-      getFileType(selectedFile.name, selectedFile.type);
-    if (type !== 'image') {
+    const hasNonImage = selectedFiles.some(file => {
+      const type = file.fileType || getFileType(file.name, file.type);
+      return type !== 'image';
+    });
+
+    if (hasNonImage) {
       AlertError(
         'Unsupported file',
-        'Please upload an image for OCR extraction.',
+        'Please upload images for OCR extraction.',
       );
       return;
     }
 
     try {
       setLoading(true);
-      const response: ExtractRegistrationResponse = await extractRegistration({
-        uri: selectedFile.uri,
-        name: selectedFile.name,
-        type: selectedFile.type || 'image/jpeg',
-      });
+      const response: ExtractRegistrationResponse = await extractRegistration(
+        selectedFiles.map(file => ({
+          uri: file.uri,
+          name: file.name,
+          type: file.type || 'image/jpeg',
+        })),
+      );
       console.log('extractRegistration response:', response);
       if (response.success) {
         setAddPatientPrefillFormData({
@@ -208,7 +257,7 @@ export const useUploadPatientDocument = () => {
       setLoading(false);
     }
   }, [
-    selectedFile,
+    selectedFiles,
     loading,
     setLoading,
     setAddPatientPrefillFormData,
@@ -217,26 +266,19 @@ export const useUploadPatientDocument = () => {
 
   // ─────────────────────────────────────────────────────────────
 
-  const fileType =
-    selectedFile?.fileType ||
-    (selectedFile
-      ? getFileType(selectedFile.name, selectedFile.type)
-      : undefined);
-  const isImage = fileType === 'image';
-  const iconConfig = getFileIcon(fileType || 'document');
-  const hasFile = !!selectedFile;
+  const hasFile = selectedFiles.length > 0;
   const canUpload = hasFile && !loading;
 
   return {
-    selectedFile,
+    selectedFiles,
     hasFile,
-    isImage,
-    iconConfig,
     canUpload,
+    isAtMax,
+    remainingSlots,
     scanDocument,
     openGallery,
     openDocumentPicker,
-    clearSelectedFile,
+    removeSelectedFile,
     handlePreviewPress,
     handleUpload,
   };
