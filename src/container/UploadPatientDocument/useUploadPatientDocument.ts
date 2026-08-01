@@ -12,6 +12,12 @@ import {
   extractRegistration,
 } from '@services/ocrService';
 import {getFileIcon, getFileType, openDocument} from '@utils/fileViewerHelper';
+import {
+  NavigationProp,
+  ParamListBase,
+  useNavigation,
+} from '@react-navigation/native';
+import Routes from '@configs/Routes';
 
 // ─────────────────────────────────────────────────────────────
 
@@ -26,6 +32,8 @@ export type SelectedFile = {
 // ─────────────────────────────────────────────────────────────
 
 export const useUploadPatientDocument = () => {
+  const {navigate} = useNavigation<NavigationProp<ParamListBase>>();
+
   const {loading, setLoading} = useLoading();
   const {setAddPatientPrefillFormData} = useAddPatientPrefill();
   const [selectedFile, setSelectedFile] = useState<SelectedFile | null>(null);
@@ -191,6 +199,7 @@ export const useUploadPatientDocument = () => {
           structured: response.structured,
           pages: response.pages,
         });
+        navigate(Routes.PatientCreate);
       }
     } catch (error) {
       console.error(error);
@@ -198,7 +207,13 @@ export const useUploadPatientDocument = () => {
     } finally {
       setLoading(false);
     }
-  }, [selectedFile, loading, setLoading, setAddPatientPrefillFormData]);
+  }, [
+    selectedFile,
+    loading,
+    setLoading,
+    setAddPatientPrefillFormData,
+    navigate,
+  ]);
 
   // ─────────────────────────────────────────────────────────────
 

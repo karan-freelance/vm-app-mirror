@@ -56,6 +56,7 @@ import HeaderSetting from '@components/HeaderSetting';
 import useUnsavedChangesGuard from '@hooks/useUnsavedChangesGuard';
 import useFormDirtyTracker from '@hooks/useFormDirtyTracker';
 import {AuthContext} from '@context/AuthContext';
+import {useAddPatientPrefill} from '@context/AddPatientPrefillContext';
 
 const validationSchema = Yup.object({
   first_name: Yup.string().required('First name is required'),
@@ -274,6 +275,8 @@ const PatientWizardForm = ({navigation, route}) => {
     // software_type = 1,
   } = route?.params || {};
   const {dirtyRef, markFormDirty} = useFormDirtyTracker();
+  const {addPatientPrefillFormData} = useAddPatientPrefill();
+  console.log('addPatientPrefillFormData: ', addPatientPrefillFormData.structured);
 
   const {user} = useContext(AuthContext);
   const software_type = user?.software_type || 1;
