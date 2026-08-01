@@ -81,7 +81,6 @@ const UploadPatientDocument = () => {
     canUpload,
     scanDocument,
     openGallery,
-    openDocumentPicker,
     clearSelectedFile,
     handlePreviewPress,
     handleUpload,
@@ -135,7 +134,7 @@ const UploadPatientDocument = () => {
             subtitle="Choose from gallery"
             onPress={openGallery}
           />
-          <SourceCard
+          {/* <SourceCard
             icon="file-pdf-box"
             iconFamily="material"
             iconColor="#E53935"
@@ -143,7 +142,7 @@ const UploadPatientDocument = () => {
             title="Upload Document"
             subtitle="Upload PDF file"
             onPress={openDocumentPicker}
-          />
+          /> */}
         </View>
 
         <View style={styles.previewCard}>
