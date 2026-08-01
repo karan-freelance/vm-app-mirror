@@ -459,7 +459,9 @@ const mapOcrStructuredToFormData = structured => {
 
   const illnessName = pickOcrString(illness.illness_medical_history);
   if (illnessName) {
-    formData.present_illness = [{name: illnessName}];
+    formData.present_illness = [
+      {id: `custom:${illnessName}`, name: illnessName},
+    ];
   }
   setIf(
     'present_illness_duration',
@@ -705,10 +707,16 @@ const PatientWizardForm = ({navigation, route}) => {
       previous_treatment: p.current_case?.previous_treatment || [],
       present_illness: Array.isArray(p.current_case?.present_illnesses)
         ? p.current_case.present_illnesses
-            .map(row => ({
-              id: row.illness?.id ?? row.master_present_illness_id ?? null,
-              name: (row.illness?.name || '').trim(),
-            }))
+            .map(row => {
+              const name = (row.illness?.name || '').trim();
+              return {
+                id:
+                  row.illness?.id ??
+                  row.master_present_illness_id ??
+                  (name ? `custom:${name}` : null),
+                name,
+              };
+            })
             .filter(x => x.name)
             .reduce(
               (acc, cur) => {
@@ -2326,13 +2334,22 @@ const PatientWizardForm = ({navigation, route}) => {
                         </View>
 
                         <View style={styles.chipWrap}>
-                          {values.present_illness.map(it => (
-                            <View key={it.id} style={styles.chip}>
+                          {values.present_illness.map((it, index) => (
+                            <View
+                              key={String(
+                                it.id ?? `name:${it.name}:${index}`,
+                              )}
+                              style={styles.chip}>
                               <Text style={styles.chipText}>{it.name}</Text>
                               <TouchableOpacity
                                 onPress={() => {
                                   const next = values.present_illness.filter(
-                                    x => x.id !== it.id,
+                                    (x, i) => {
+                                      if (it.id != null && it.id !== '') {
+                                        return x.id !== it.id;
+                                      }
+                                      return i !== index;
+                                    },
                                   );
                                   setFieldValue('present_illness', next);
                                 }}

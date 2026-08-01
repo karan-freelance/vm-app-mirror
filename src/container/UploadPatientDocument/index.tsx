@@ -165,7 +165,11 @@ const UploadPatientDocument = () => {
               : 'Selected images will appear here (1–4)'}
           </Text>
 
-          <View style={styles.previewArea}>
+          <View
+            style={[
+              styles.previewArea,
+              hasFiles && styles.previewAreaWithFiles,
+            ]}>
             {hasFiles ? (
               <View style={styles.thumbGrid}>
                 {selectedFiles.map((file, index) => (
@@ -345,19 +349,23 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: scale(16),
+    padding: scale(12),
+  },
+  previewAreaWithFiles: {
+    alignItems: 'stretch',
+    justifyContent: 'flex-start',
   },
   thumbGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: scale(12),
+    justifyContent: 'space-between',
     width: '100%',
   },
   thumbWrapper: {
     position: 'relative',
-    width: scale(160),
-    height: scale(160),
+    width: '48%',
+    aspectRatio: 1,
+    marginBottom: scale(12),
   },
   thumbImageWrap: {
     width: '100%',
