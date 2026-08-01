@@ -11,13 +11,18 @@ import {useNavigation} from '@react-navigation/native';
 import {launchImageLibrary} from 'react-native-image-picker';
 import DocumentPicker from 'react-native-document-picker';
 import DocumentScanner from 'react-native-document-scanner-plugin';
+
 import Feather from 'react-native-vector-icons/Feather';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import {getBottomSpace, getStatusBarHeight} from 'react-native-iphone-x-helper';
 
 import Container from '@components/Layout/Container';
 import Text from '@components/Text';
-import {Colors} from '@configs';
+import Colors from '@configs/Colors';
+import {AlertError} from '@configs/alert';
+import {useLoading} from '@context/LoadingContext';
+import {extractRegistration} from '@services/ocrService';
+
 import scale from '@utils/scale';
 import {getFileIcon, getFileType, openDocument} from '@utils/fileViewerHelper';
 
@@ -82,6 +87,7 @@ const SourceCard = ({
 
 const UploadPatientDocument = () => {
   const navigation = useNavigation();
+  const {loading, setLoading} = useLoading();
   const [selectedFile, setSelectedFile] = useState<SelectedFile | null>(null);
 
   useLayoutEffect(() => {
@@ -192,13 +198,37 @@ const UploadPatientDocument = () => {
     await openDocument(selectedFile);
   }, [selectedFile]);
 
-  const handleUpload = useCallback(() => {
-    if (!selectedFile) return;
-    Alert.alert(
-      'Coming soon',
-      'Document upload and OCR will be available soon.',
-    );
-  }, [selectedFile]);
+  const handleUpload = useCallback(async () => {
+    if (!selectedFile || loading) {
+      return;
+    }
+
+    const type =
+      selectedFile.fileType ||
+      getFileType(selectedFile.name, selectedFile.type);
+    if (type !== 'image') {
+      AlertError(
+        'Unsupported file',
+        'Please upload an image for OCR extraction.',
+      );
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const response = await extractRegistration({
+        uri: selectedFile.uri,
+        name: selectedFile.name,
+        type: selectedFile.type || 'image/jpeg',
+      });
+      console.log('extractRegistration response:', response);
+    } catch (error) {
+      console.error(error);
+      AlertError('Error', 'Failed to process document. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedFile, loading, setLoading]);
 
   const fileType =
     selectedFile?.fileType ||
@@ -208,6 +238,7 @@ const UploadPatientDocument = () => {
   const isImage = fileType === 'image';
   const iconConfig = getFileIcon(fileType || 'document');
   const hasFile = !!selectedFile;
+  const canUpload = hasFile && !loading;
 
   return (
     <Container style={styles.container}>
@@ -342,22 +373,24 @@ const UploadPatientDocument = () => {
         <TouchableOpacity
           style={[
             styles.uploadButton,
-            hasFile ? styles.uploadButtonEnabled : styles.uploadButtonDisabled,
+            canUpload
+              ? styles.uploadButtonEnabled
+              : styles.uploadButtonDisabled,
           ]}
-          activeOpacity={hasFile ? 0.7 : 1}
-          disabled={!hasFile}
+          activeOpacity={canUpload ? 0.7 : 1}
+          disabled={!canUpload}
           onPress={handleUpload}>
           <Feather
             name="upload-cloud"
             size={scale(18)}
-            color={hasFile ? Colors.White : DISABLED_TEXT}
+            color={canUpload ? Colors.White : DISABLED_TEXT}
           />
           <Text
             size={15}
             bold
             style={[
               styles.uploadButtonText,
-              {color: hasFile ? Colors.White : DISABLED_TEXT},
+              {color: canUpload ? Colors.White : DISABLED_TEXT},
             ]}>
             Upload
           </Text>
