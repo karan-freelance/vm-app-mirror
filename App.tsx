@@ -14,6 +14,7 @@ import {setNavigator} from '@configs/NavigationService';
 import Toast from 'react-native-toast-message';
 import {LoadingProvider} from '@context/LoadingContext';
 import {MessagesProvider} from '@context/MessagesContext';
+import {AddPatientPrefillProvider} from '@context/AddPatientPrefillContext';
 import {BottomSheetModalProvider} from '@gorhom/bottom-sheet';
 export default function App() {
   const [mode, setMode] = useState('dark');
@@ -42,10 +43,12 @@ export default function App() {
               ref={navigatorRef => setNavigator(navigatorRef)}>
               <LoadingProvider>
                 <MessagesProvider>
-                  <BottomSheetModalProvider>
-                    <RootStack />
-                    <Toast />
-                  </BottomSheetModalProvider>
+                  <AddPatientPrefillProvider>
+                    <BottomSheetModalProvider>
+                      <RootStack />
+                      <Toast />
+                    </BottomSheetModalProvider>
+                  </AddPatientPrefillProvider>
                 </MessagesProvider>
               </LoadingProvider>
             </NavigationContainer>

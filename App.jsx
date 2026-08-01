@@ -32,6 +32,7 @@ import UpdateModal from './src/components/UpdateModal';
 import UpdateScreen from './src/screens/UpdateScreen';
 import {showToast} from './src/configs/alert';
 import {MessagesProvider} from '@context/MessagesContext';
+import {AddPatientPrefillProvider} from '@context/AddPatientPrefillContext';
 import {BottomSheetModalProvider} from '@gorhom/bottom-sheet';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 
@@ -193,15 +194,17 @@ function App() {
                 ref={navigatorRef => setNavigator(navigatorRef)}>
                 <LoadingProvider>
                   <MessagesProvider>
-                    <BottomSheetModalProvider>
-                      <SafeAreaView
-                        style={{flex: 1, backgroundColor: theme.background}}
-                        edges={['bottom']}>
-                        {/* Show loading screen while initializing */}
-                        {isInitializing ? renderLoadingScreen() : <RootStack />}
-                      </SafeAreaView>
-                      <Toast />
-                    </BottomSheetModalProvider>
+                    <AddPatientPrefillProvider>
+                      <BottomSheetModalProvider>
+                        <SafeAreaView
+                          style={{flex: 1, backgroundColor: theme.background}}
+                          edges={['bottom']}>
+                          {/* Show loading screen while initializing */}
+                          {isInitializing ? renderLoadingScreen() : <RootStack />}
+                        </SafeAreaView>
+                        <Toast />
+                      </BottomSheetModalProvider>
+                    </AddPatientPrefillProvider>
                   </MessagesProvider>
                 </LoadingProvider>
               </NavigationContainer>

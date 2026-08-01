@@ -5,8 +5,12 @@ import DocumentPicker from 'react-native-document-picker';
 import DocumentScanner from 'react-native-document-scanner-plugin';
 
 import {AlertError} from '@configs/alert';
+import {useAddPatientPrefill} from '@context/AddPatientPrefillContext';
 import {useLoading} from '@context/LoadingContext';
-import {extractRegistration} from '@services/ocrService';
+import {
+  ExtractRegistrationResponse,
+  extractRegistration,
+} from '@services/ocrService';
 import {getFileIcon, getFileType, openDocument} from '@utils/fileViewerHelper';
 
 // ─────────────────────────────────────────────────────────────
@@ -23,6 +27,7 @@ export type SelectedFile = {
 
 export const useUploadPatientDocument = () => {
   const {loading, setLoading} = useLoading();
+  const {setAddPatientPrefillFormData} = useAddPatientPrefill();
   const [selectedFile, setSelectedFile] = useState<SelectedFile | null>(null);
 
   // ─────────────────────────────────────────────────────────────
@@ -175,19 +180,25 @@ export const useUploadPatientDocument = () => {
 
     try {
       setLoading(true);
-      const response = await extractRegistration({
+      const response: ExtractRegistrationResponse = await extractRegistration({
         uri: selectedFile.uri,
         name: selectedFile.name,
         type: selectedFile.type || 'image/jpeg',
       });
       console.log('extractRegistration response:', response);
+      if (response.success) {
+        setAddPatientPrefillFormData({
+          structured: response.structured,
+          pages: response.pages,
+        });
+      }
     } catch (error) {
       console.error(error);
       AlertError('Error', 'Failed to process document. Please try again.');
     } finally {
       setLoading(false);
     }
-  }, [selectedFile, loading, setLoading]);
+  }, [selectedFile, loading, setLoading, setAddPatientPrefillFormData]);
 
   // ─────────────────────────────────────────────────────────────
 
