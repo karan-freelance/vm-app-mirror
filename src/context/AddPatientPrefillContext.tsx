@@ -3,6 +3,7 @@ import React, {
   useContext,
   useState,
   useCallback,
+  useRef,
   type ReactNode,
 } from 'react';
 import {
@@ -19,6 +20,8 @@ interface AddPatientPrefillContextValue {
   addPatientPrefillFormData: AddPatientPrefillFormData | null;
   setAddPatientPrefillFormData: (data: AddPatientPrefillFormData) => void;
   clearAddPatientPrefillFormData: () => void;
+  /** Sync read — survives navigate-before-re-render races */
+  getAddPatientPrefillFormData: () => AddPatientPrefillFormData | null;
 }
 
 const AddPatientPrefillContext =
@@ -31,17 +34,25 @@ export const AddPatientPrefillProvider = ({
 }) => {
   const [addPatientPrefillFormData, setAddPatientPrefillFormDataState] =
     useState<AddPatientPrefillFormData | null>(null);
+  const prefillRef = useRef<AddPatientPrefillFormData | null>(null);
 
   const setAddPatientPrefillFormData = useCallback(
     (data: AddPatientPrefillFormData) => {
+      prefillRef.current = data;
       setAddPatientPrefillFormDataState(data);
     },
     [],
   );
 
   const clearAddPatientPrefillFormData = useCallback(() => {
+    prefillRef.current = null;
     setAddPatientPrefillFormDataState(null);
   }, []);
+
+  const getAddPatientPrefillFormData = useCallback(
+    () => prefillRef.current,
+    [],
+  );
 
   return (
     <AddPatientPrefillContext.Provider
@@ -49,6 +60,7 @@ export const AddPatientPrefillProvider = ({
         addPatientPrefillFormData,
         setAddPatientPrefillFormData,
         clearAddPatientPrefillFormData,
+        getAddPatientPrefillFormData,
       }}>
       {children}
     </AddPatientPrefillContext.Provider>

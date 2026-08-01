@@ -364,21 +364,28 @@ const pickOcrString = value => {
   return s || '';
 };
 
+const isValidOcrStructured = structured =>
+  !!structured && typeof structured === 'object';
+
 /**
  * Maps OCR structured registration → Formik formData shape.
  * Returns pendingLabels for dropdowns that need API option ID resolution.
  */
 const mapOcrStructuredToFormData = structured => {
-  const personal = structured?.personal_information || {};
-  const address = structured?.address_details || {};
-  const idProof = structured?.id_proof_details || {};
-  const physical = structured?.physical_data || {};
-  const vital = structured?.vital_data || {};
-  const illness = structured?.illness_history || {};
-  const insurance = structured?.insurance_details || {};
-  const payment = structured?.payment_billing || {};
-  const additional = structured?.additional_information || {};
-  const registration = structured?.registration_details || {};
+  if (!isValidOcrStructured(structured)) {
+    return {formData: {}, pendingLabels: {}};
+  }
+
+  const personal = structured.personal_information || {};
+  const address = structured.address_details || {};
+  const idProof = structured.id_proof_details || {};
+  const physical = structured.physical_data || {};
+  const vital = structured.vital_data || {};
+  const illness = structured.illness_history || {};
+  const insurance = structured.insurance_details || {};
+  const payment = structured.payment_billing || {};
+  const additional = structured.additional_information || {};
+  const registration = structured.registration_details || {};
 
   const formData = {};
   const pendingLabels = {};
@@ -521,8 +528,12 @@ const PatientWizardForm = ({navigation, route}) => {
     // software_type = 1,
   } = route?.params || {};
   const {dirtyRef, markFormDirty} = useFormDirtyTracker();
-  const {addPatientPrefillFormData, clearAddPatientPrefillFormData} =
-    useAddPatientPrefill();
+  const {
+    addPatientPrefillFormData,
+    clearAddPatientPrefillFormData,
+    getAddPatientPrefillFormData,
+  } = useAddPatientPrefill();
+  console.log('addPatientPrefillFormData: ', addPatientPrefillFormData);
   const ocrPendingLabelsRef = useRef(null);
   const [ocrResolveTick, setOcrResolveTick] = useState(0);
 
@@ -748,13 +759,25 @@ const PatientWizardForm = ({navigation, route}) => {
         setFormData(patientResult.value);
       } else if (initialPatient) {
         setFormData(initialPatient);
-      } else if (!isEdit && addPatientPrefillFormData?.structured) {
-        const {formData: ocrFormData, pendingLabels} =
-          mapOcrStructuredToFormData(addPatientPrefillFormData.structured);
-        setFormData(ocrFormData);
-        ocrPendingLabelsRef.current = pendingLabels;
-        clearAddPatientPrefillFormData();
-        setOcrResolveTick(t => t + 1);
+      } else if (!isEdit) {
+        // Prefer React state; fall back to sync ref (set before navigate may re-render)
+        const prefillData =
+          addPatientPrefillFormData ?? getAddPatientPrefillFormData();
+        const structured = prefillData?.structured;
+
+        if (isValidOcrStructured(structured)) {
+          const {formData: ocrFormData, pendingLabels} =
+            mapOcrStructuredToFormData(structured);
+          if (
+            Object.keys(ocrFormData).length ||
+            Object.keys(pendingLabels).length
+          ) {
+            setFormData(ocrFormData);
+            ocrPendingLabelsRef.current = pendingLabels;
+            setOcrResolveTick(t => t + 1);
+          }
+          clearAddPatientPrefillFormData();
+        }
       }
 
       setIsInitialized(true);
