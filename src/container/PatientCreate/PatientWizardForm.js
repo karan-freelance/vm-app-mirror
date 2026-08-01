@@ -266,6 +266,252 @@ const buildPatientPayload = (data, user) => {
   return fd;
 };
 
+const OCR_BLOOD_GROUPS = [
+  {id: '1', name: 'A+'},
+  {id: '2', name: 'A-'},
+  {id: '3', name: 'B+'},
+  {id: '4', name: 'B-'},
+  {id: '5', name: 'AB+'},
+  {id: '6', name: 'AB-'},
+  {id: '7', name: 'O+'},
+  {id: '8', name: 'O-'},
+];
+
+const OCR_PATIENT_TYPES = [
+  {id: '1', name: 'Vulnerable'},
+  {id: '2', name: 'Emergency'},
+];
+
+const OCR_PAYMENT_MODES = [
+  {id: '1', name: 'Cash'},
+  {id: '2', name: 'Credit Card'},
+  {id: '3', name: 'Debit Card'},
+  {id: '4', name: 'UPI'},
+  {id: '5', name: 'Net Banking'},
+];
+
+const OCR_PREVIOUS_TREATMENTS = [
+  {id: 'Allopathy', name: 'Allopathy'},
+  {id: 'Ayurved', name: 'Ayurved'},
+  {id: 'Homeopathy', name: 'Homeopathy'},
+  {id: 'Naturopathy', name: 'Naturopathy'},
+  {id: 'Accupunture', name: 'Accupunture'},
+  {id: 'Home Remedies', name: 'Home Remedies'},
+  {id: 'Other', name: 'Other'},
+];
+
+const normalizeOcrDate = dateString => {
+  if (!dateString) return '';
+  const s = String(dateString).trim();
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    const testDate = new Date(s);
+    return isNaN(testDate.getTime()) ? '' : s;
+  }
+
+  const match = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (match) {
+    const [, day, month, year] = match;
+    const formatted = `${year}-${month.padStart(2, '0')}-${day.padStart(
+      2,
+      '0',
+    )}`;
+    const testDate = new Date(formatted);
+    return isNaN(testDate.getTime()) ? '' : formatted;
+  }
+
+  return '';
+};
+
+const findOptionByLabel = (options, label) => {
+  if (!label || !options?.length) return null;
+  const needle = String(label).trim().toLowerCase();
+  return (
+    options.find(o => {
+      const name = String(o.name || o.title || '')
+        .trim()
+        .toLowerCase();
+      return name === needle;
+    }) || null
+  );
+};
+
+const mapGenderFromOcr = gender => {
+  if (!gender) return undefined;
+  const g = String(gender).trim().toLowerCase();
+  if (g === 'male' || g === 'm') {
+    return {id: 1, title: 'Male', icon: 'male'};
+  }
+  if (g === 'female' || g === 'f') {
+    return {id: 0, title: 'Female', icon: 'female'};
+  }
+  if (g === 'other' || g === 'others') {
+    return {id: 2, title: 'Other', icon: 'transgender-alt'};
+  }
+  return undefined;
+};
+
+const isOcrTruthy = value => {
+  if (value == null || value === '') return false;
+  if (typeof value === 'boolean') return value;
+  const s = String(value).trim().toLowerCase();
+  return ['yes', 'true', '1', 'y'].includes(s);
+};
+
+const pickOcrString = value => {
+  if (value == null) return '';
+  const s = String(value).trim();
+  return s || '';
+};
+
+/**
+ * Maps OCR structured registration → Formik formData shape.
+ * Returns pendingLabels for dropdowns that need API option ID resolution.
+ */
+const mapOcrStructuredToFormData = structured => {
+  const personal = structured?.personal_information || {};
+  const address = structured?.address_details || {};
+  const idProof = structured?.id_proof_details || {};
+  const physical = structured?.physical_data || {};
+  const vital = structured?.vital_data || {};
+  const illness = structured?.illness_history || {};
+  const insurance = structured?.insurance_details || {};
+  const payment = structured?.payment_billing || {};
+  const additional = structured?.additional_information || {};
+  const registration = structured?.registration_details || {};
+
+  const formData = {};
+  const pendingLabels = {};
+
+  const setIf = (key, value) => {
+    if (value === undefined || value === null || value === '') return;
+    formData[key] = value;
+  };
+
+  setIf(
+    'registration_date',
+    normalizeOcrDate(registration.registration_date) || undefined,
+  );
+  setIf('first_name', pickOcrString(personal.first_name) || undefined);
+  setIf('middle_name', pickOcrString(personal.middle_name) || undefined);
+  setIf('last_name', pickOcrString(personal.last_name) || undefined);
+  setIf('dob', normalizeOcrDate(personal.date_of_birth) || undefined);
+  setIf('age', pickOcrString(personal.age) || undefined);
+
+  const gender = mapGenderFromOcr(personal.gender);
+  if (gender) formData.gender = gender;
+
+  setIf('email', pickOcrString(personal.email_id) || undefined);
+  setIf('photopath', pickOcrString(personal.profile_picture) || undefined);
+
+  if (pickOcrString(personal.occupation)) {
+    pendingLabels.occupation = pickOcrString(personal.occupation);
+  }
+  if (pickOcrString(personal.marital_status)) {
+    pendingLabels.marital_status = pickOcrString(personal.marital_status);
+  }
+
+  setIf('addressline1', pickOcrString(address.address_line_1) || undefined);
+  setIf('area', pickOcrString(address.area_locality) || undefined);
+  setIf('pincode', pickOcrString(address.pincode) || undefined);
+  setIf('city_name', pickOcrString(address.city_town) || undefined);
+
+  if (pickOcrString(address.country)) {
+    pendingLabels.country = pickOcrString(address.country);
+  }
+  if (pickOcrString(address.state)) {
+    pendingLabels.state = pickOcrString(address.state);
+  }
+
+  if (pickOcrString(idProof.id_proof_type)) {
+    pendingLabels.id_proof = pickOcrString(idProof.id_proof_type);
+  }
+  setIf('id_proof_no', pickOcrString(idProof.id_proof_number) || undefined);
+  setIf(
+    'id_proof_issue_date',
+    normalizeOcrDate(idProof.issue_date) || undefined,
+  );
+  setIf(
+    'id_proof_expiry_date',
+    normalizeOcrDate(idProof.expiry_date) || undefined,
+  );
+  setIf('id_proof_photo', pickOcrString(idProof.id_proof_photo) || undefined);
+
+  setIf('weight', pickOcrString(physical.weight_kg) || undefined);
+  setIf('height', pickOcrString(physical.height) || undefined);
+  setIf('bmi', pickOcrString(physical.bmi) || undefined);
+
+  const bloodGroup = findOptionByLabel(OCR_BLOOD_GROUPS, physical.blood_group);
+  if (bloodGroup) formData.blood_group = bloodGroup.id;
+
+  setIf('temperature', pickOcrString(vital.temperature_c) || undefined);
+  if (vital.temperature_c) formData.temperature_type = '0';
+  setIf('spo2', pickOcrString(vital.spo2_percent) || undefined);
+  setIf('blood_pressure', pickOcrString(vital.blood_pressure) || undefined);
+  setIf('pulse', pickOcrString(vital.pulse_rate) || undefined);
+
+  const illnessName = pickOcrString(illness.illness_medical_history);
+  if (illnessName) {
+    formData.present_illness = [{name: illnessName}];
+  }
+  setIf(
+    'present_illness_duration',
+    pickOcrString(illness.duration) || undefined,
+  );
+
+  if (Array.isArray(illness.previous_treatment)) {
+    const matched = illness.previous_treatment
+      .map(t => findOptionByLabel(OCR_PREVIOUS_TREATMENTS, t)?.id)
+      .filter(Boolean);
+    if (matched.length) formData.previous_treatment = matched;
+  }
+
+  const patientType = findOptionByLabel(
+    OCR_PATIENT_TYPES,
+    illness.type_of_patient,
+  );
+  if (patientType) formData.patient_type = patientType.id;
+
+  const insuranceText = pickOcrString(insurance.insurance_details);
+  if (insuranceText) {
+    formData.has_insurance = true;
+    formData.insurance_remarks = insuranceText;
+  }
+
+  setIf(
+    'consulting_amount',
+    pickOcrString(payment.consulting_amount) || undefined,
+  );
+  setIf('discount', pickOcrString(payment.discount_percent) || undefined);
+  setIf('total_amount', pickOcrString(payment.total_amount) || undefined);
+  setIf('paid_amount', pickOcrString(payment.paid_amount) || undefined);
+  setIf('remark', pickOcrString(payment.remark) || undefined);
+  setIf('transaction_no', pickOcrString(payment.transaction_no) || undefined);
+
+  const paymentMode = findOptionByLabel(
+    OCR_PAYMENT_MODES,
+    payment.payment_mode,
+  );
+  if (paymentMode) formData.payment_mode = paymentMode.id;
+
+  if (payment.print_payment_receipt != null) {
+    formData.print_receipt = isOcrTruthy(payment.print_payment_receipt);
+  }
+
+  if (pickOcrString(additional.reference_from)) {
+    pendingLabels.reference_from = pickOcrString(additional.reference_from);
+  }
+  setIf(
+    'reference_more_info',
+    pickOcrString(additional.reference_remarks) || undefined,
+  );
+  if (pickOcrString(additional.source_panel)) {
+    pendingLabels.source_panel = pickOcrString(additional.source_panel);
+  }
+
+  return {formData, pendingLabels};
+};
+
 const PatientWizardForm = ({navigation, route}) => {
   const {
     isEdit = false,
@@ -275,8 +521,10 @@ const PatientWizardForm = ({navigation, route}) => {
     // software_type = 1,
   } = route?.params || {};
   const {dirtyRef, markFormDirty} = useFormDirtyTracker();
-  const {addPatientPrefillFormData} = useAddPatientPrefill();
-  console.log('addPatientPrefillFormData: ', addPatientPrefillFormData.structured);
+  const {addPatientPrefillFormData, clearAddPatientPrefillFormData} =
+    useAddPatientPrefill();
+  const ocrPendingLabelsRef = useRef(null);
+  const [ocrResolveTick, setOcrResolveTick] = useState(0);
 
   const {user} = useContext(AuthContext);
   const software_type = user?.software_type || 1;
@@ -500,6 +748,13 @@ const PatientWizardForm = ({navigation, route}) => {
         setFormData(patientResult.value);
       } else if (initialPatient) {
         setFormData(initialPatient);
+      } else if (!isEdit && addPatientPrefillFormData?.structured) {
+        const {formData: ocrFormData, pendingLabels} =
+          mapOcrStructuredToFormData(addPatientPrefillFormData.structured);
+        setFormData(ocrFormData);
+        ocrPendingLabelsRef.current = pendingLabels;
+        clearAddPatientPrefillFormData();
+        setOcrResolveTick(t => t + 1);
       }
 
       setIsInitialized(true);
@@ -650,6 +905,119 @@ const PatientWizardForm = ({navigation, route}) => {
       }
     })();
   }, [isEdit, formData, countries.length]); // Removed fetchStates from dependency array
+
+  // Resolve OCR label strings → dropdown option IDs once form-settings options load
+  useEffect(() => {
+    if (isEdit) return;
+    const pending = ocrPendingLabelsRef.current;
+    if (!pending || !Object.keys(pending).length) return;
+
+    let cancelled = false;
+
+    const resolvePendingLabels = async () => {
+      const updates = {};
+      const resolvedKeys = [];
+
+      if (pending.occupation && occupation.length) {
+        const match = findOptionByLabel(occupation, pending.occupation);
+        if (match) {
+          updates.occupation = match.id;
+          resolvedKeys.push('occupation');
+        }
+      }
+
+      if (pending.marital_status && maritalstatus.length) {
+        const match = findOptionByLabel(maritalstatus, pending.marital_status);
+        if (match) {
+          updates.marital_status = match.id;
+          resolvedKeys.push('marital_status');
+        }
+      }
+
+      if (pending.id_proof && idProofTypes.length) {
+        const match = findOptionByLabel(idProofTypes, pending.id_proof);
+        if (match) {
+          updates.id_proof = match.id;
+          resolvedKeys.push('id_proof');
+        }
+      }
+
+      if (pending.reference_from && referencefroms.length) {
+        const match = findOptionByLabel(referencefroms, pending.reference_from);
+        if (match) {
+          updates.reference_from_id = match.id;
+          resolvedKeys.push('reference_from');
+        }
+      }
+
+      if (pending.source_panel && sourcePanels.length) {
+        const match = findOptionByLabel(sourcePanels, pending.source_panel);
+        if (match) {
+          updates.source_panel_id = match.id;
+          resolvedKeys.push('source_panel');
+        }
+      }
+
+      if (pending.country && countries.length) {
+        const matchCountry = findOptionByLabel(countries, pending.country);
+        if (matchCountry) {
+          updates.country_id = matchCountry.id;
+          resolvedKeys.push('country');
+          try {
+            const response = await api.state(matchCountry.id);
+            if (response.status === 200) {
+              const stateList = response.data.data || [];
+              setStates(stateList);
+              if (pending.state) {
+                const matchState = findOptionByLabel(stateList, pending.state);
+                if (matchState) {
+                  updates.state_id = matchState.id;
+                }
+                resolvedKeys.push('state');
+              }
+            }
+          } catch (error) {
+            console.error('Error resolving OCR country/state:', error);
+            if (pending.state) resolvedKeys.push('state');
+          }
+        }
+      }
+
+      if (cancelled) return;
+
+      if (resolvedKeys.length) {
+        const nextPending = {...ocrPendingLabelsRef.current};
+        resolvedKeys.forEach(key => {
+          delete nextPending[key];
+        });
+        ocrPendingLabelsRef.current = Object.keys(nextPending).length
+          ? nextPending
+          : null;
+
+        if (Object.keys(updates).length) {
+          setFormData(prev => ({...prev, ...updates}));
+          Object.entries(updates).forEach(([key, value]) => {
+            formRef.current?.setFieldValue(key, value, false);
+          });
+        }
+      }
+    };
+
+    resolvePendingLabels();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    isEdit,
+    countries,
+    occupation,
+    maritalstatus,
+    idProofTypes,
+    referencefroms,
+    sourcePanels,
+    ocrResolveTick,
+  ]);
 
   const handleCitySelect = async (city, setFieldValue) => {
     setSelectedCity(city);
