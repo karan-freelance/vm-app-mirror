@@ -1,7 +1,6 @@
 import axios from 'axios';
 
-// const BASE_URL = 'https://95jsgqqv-5002.inc1.devtunnels.ms';
-const BASE_URL = 'https://blogs-garcia-ignored-sega.trycloudflare.com';
+const BASE_URL = 'https://ocr-dev.ayushmanager.com';
 
 export interface OcrImageFile {
   uri: string;
@@ -131,7 +130,7 @@ export const extractRegistration = async (
   console.log('imageList - 1: ', imageList);
 
   imageList.forEach((image, index) => {
-    formData.append('image', {
+    formData.append('images', {
       uri: image.uri,
       name: image.name || `image_${index}.jpg`,
       type: image.type || 'image/jpeg',
@@ -140,11 +139,11 @@ export const extractRegistration = async (
   console.log('formData: ', formData);
 
   const {data} = await axios.post<ExtractRegistrationResponse>(
-    `${BASE_URL}/api/ocr`,
+    `${BASE_URL}/api/extract/registration`,
     formData,
     {
       headers: {
-        'X-API-Key': 'rlSXcCkA1TgytJc3vZkFHzqg4X8o4PmjTjLYZ52jDvM',
+        'X-API-Key': 'BKwKtw2hAU7pHWwGa9-4vmfNRLXr4qxKM4NLzDt88js',
         'Content-Type': 'multipart/form-data',
       },
       maxBodyLength: Infinity,
